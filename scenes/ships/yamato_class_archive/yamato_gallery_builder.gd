@@ -31,6 +31,21 @@ func mount(pos: Vector3, heading: float, small: bool, count: int, secondary: boo
 	super.mount(pos,heading,small,count,secondary,shield_variant,profile_override,
 		host_deck_y,station_id,follows_hull_deck)
 
+func underwater_appendages() -> void:
+	# Archive uses the sister shell, not the incompatible legacy display props.
+	# Omit isolated pieces rather than presenting the placeholder underwater art.
+	pass
+
+func _group_new_parts(first_index: int, module_name: String) -> Node3D:
+	if module_name == "Hull":
+		# Remove the old separate bow sphere before the legacy hull is batched.
+		for node: Node in get_children().slice(first_index):
+			var part := node as MeshInstance3D
+			if part != null and part.mesh is SphereMesh and part.position.is_equal_approx(Vector3(0,-5.5,-126)):
+				part.free()
+				break
+	return super._group_new_parts(first_index,module_name)
+
 func build_ship() -> Node3D:
 	var model := super.build_ship()
 	# Adjust only the two inert gallery silhouettes and their display seats.

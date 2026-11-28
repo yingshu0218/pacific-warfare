@@ -38,6 +38,12 @@ func _run() -> void:
 				match_points=false
 				break
 		_check(match_points,"Visible "+part_name+" differs across gallery ships")
+	var gallery_hull := yamato.find_child("Hull",true,false)
+	_check(gallery_hull!=null and _legacy_submerged_vertices(gallery_hull)==0,
+		"No disconnected submerged legacy props in the gallery sister shell")
+	var legacy_hull := base.find_child("Hull",true,false)
+	_check(legacy_hull!=null and _legacy_submerged_vertices(legacy_hull)>0,
+		"Gallery cleanup must leave the baseline exterior undisturbed")
 	var fore_a := yamato.find_child("Station_main_01",true,false) as Node3D
 	var fore_b := yamato.find_child("Station_main_02",true,false) as Node3D
 	var prior := base.find_child("Station_main_01",true,false) as Node3D
@@ -76,3 +82,14 @@ func _check(value: bool,label: String) -> void:
 	if not value:
 		errors+=1
 		push_error(label)
+
+
+func _legacy_submerged_vertices(hull: Node) -> int:
+	var count: int = 0
+	for child: Node in hull.get_children():
+		var part := child as MeshInstance3D
+		if part==null or part.mesh==null: continue
+		for point: Vector3 in part.mesh.get_faces():
+			if (part.transform*point).y < -0.8:
+				count += 1
+	return count
