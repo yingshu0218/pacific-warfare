@@ -31,6 +31,23 @@ func mount(pos: Vector3, heading: float, small: bool, count: int, secondary: boo
 	super.mount(pos,heading,small,count,secondary,shield_variant,profile_override,
 		host_deck_y,station_id,follows_hull_deck)
 
+func build_ship() -> Node3D:
+	var model := super.build_ship()
+	# Adjust only the two inert gallery silhouettes and their display seats.
+	# The original builder, source layout and runtime model are not modified.
+	var display_z := {"main_01":OUTLINE.FIRST_FORE_EXHIBIT_Z,"main_02":OUTLINE.SECOND_FORE_EXHIBIT_Z}
+	for assembly: Dictionary in weapons:
+		var id: String = str(assembly.station_id)
+		if not display_z.has(id):
+			continue
+		var station: Node3D = assembly.station
+		var p: Vector3 = model.to_local(station.global_position)
+		var next_z: float = display_z[id]
+		p.y += exterior._deck_height(next_z)-exterior._deck_height(p.z)
+		p.z = next_z
+		station.global_position = model.to_global(p)
+	return model
+
 func bow_anchor(side: int) -> void:
 	var first: int = get_child_count()
 	super.bow_anchor(side)

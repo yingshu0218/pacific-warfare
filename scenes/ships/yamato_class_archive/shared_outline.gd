@@ -7,15 +7,20 @@ const PROFILE := [
 	Vector4(-1.,.009,11.10,.003),Vector4(-.998,.045,11.088,.012),
 	Vector4(-.994,.080,11.057,.027),Vector4(-.987,.112,10.995,.047),
 	Vector4(-.975,.150,10.87,.074),Vector4(-.958,.197,10.67,.110),
-	Vector4(-.938,.243,10.43,.145),Vector4(-.916,.290,10.17,.185),
-	Vector4(-.886,.329,9.87,.241),Vector4(-.850,.407,9.55,.319),
-	Vector4(-.812,.480,9.26,.409),Vector4(-.777,.564,9.03,.504),
-	Vector4(-.745,.648,8.87,.603),
-	Vector4(-.636,.824,8.86,.772),Vector4(-.505,.928,9.09,.899),Vector4(-.32,.988,9.91,.979),
+	Vector4(-.938,.243,10.43,.145),Vector4(-.916,.273,10.17,.178),
+	Vector4(-.886,.308,9.87,.226),Vector4(-.850,.369,9.55,.285),
+	Vector4(-.812,.433,9.26,.369),Vector4(-.777,.507,9.03,.451),
+	Vector4(-.745,.573,8.87,.529),
+	Vector4(-.636,.766,8.86,.732),Vector4(-.505,.901,9.09,.863),Vector4(-.32,.982,9.91,.973),
 	Vector4(-.16,1.,10.31,1.),Vector4(.07,1.,10.38,1.),Vector4(.27,.981,10.28,.971),
 	Vector4(.42,.936,10.13,.923),Vector4(.52,.882,9.68,.861),Vector4(.56,.858,7.28,.827),
 	Vector4(.67,.767,6.68,.73),Vector4(.78,.643,6.24,.588),Vector4(.87,.515,6.26,.463),
 	Vector4(.943,.387,6.53,.328),Vector4(.98,.251,6.70,.198),Vector4(1.,.083,6.81,.047)]
+# Shared artistic placement on the dry display deck, not plan dimensions.
+const FIRST_FORE_EXHIBIT_Z := -45.0
+const SECOND_FORE_EXHIBIT_Z := -25.1
+const FORE_STEEL_EDGE_Z := -86.0
+
 var stations: Array[Vector4] = []
 
 func _half_length() -> float: return 131.5
@@ -77,3 +82,26 @@ func draw_reference(shell_paint: Color,deck_paint: Color) -> void:
 	_deck = _paint(deck_paint.to_html(false))
 	_group = _layer("Common Yamato-class shell")
 	_hull()
+
+
+func _hull() -> void:
+	super._hull()
+	_forecastle_finish()
+
+func _forecastle_finish() -> void:
+	# Paint inset panels over the existing identical mesh, so palette does not alter the hull.
+	var fore := SurfaceTool.new()
+	fore.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := _stations()
+	for i: int in range(rows.size()-1):
+		var a := rows[i]
+		var b := rows[i+1]
+		if a.x >= FORE_STEEL_EDGE_Z:
+			break
+		if b.x > FORE_STEEL_EDGE_Z:
+			b = a.lerp(b,inverse_lerp(a.x,b.x,FORE_STEEL_EDGE_Z))
+		var wa := maxf(.01,a.y-.055)
+		var wb := maxf(.01,b.y-.055)
+		_quad(fore,Vector3(-wa,a.z+.032,a.x),Vector3(wa,a.z+.032,a.x),
+			Vector3(wb,b.z+.032,b.x),Vector3(-wb,b.z+.032,b.x),Vector3.UP)
+	_commit("Inset steel forecastle finish",fore,_paint("636c71"))

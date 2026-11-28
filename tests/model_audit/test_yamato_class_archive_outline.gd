@@ -38,6 +38,20 @@ func _run() -> void:
 				match_points=false
 				break
 		_check(match_points,"Visible "+part_name+" differs across gallery ships")
+	var fore_a := yamato.find_child("Station_main_01",true,false) as Node3D
+	var fore_b := yamato.find_child("Station_main_02",true,false) as Node3D
+	var prior := base.find_child("Station_main_01",true,false) as Node3D
+	var m_fore_a := musashi.find_child("Main01",true,false) as Node3D
+	var m_fore_b := musashi.find_child("Main02",true,false) as Node3D
+	_check(fore_a!=null and fore_b!=null and prior!=null and m_fore_a!=null and m_fore_b!=null,
+		"Forward gallery markers exist on both sisters")
+	if fore_a!=null and fore_b!=null and prior!=null and m_fore_a!=null and m_fore_b!=null:
+		_check(fore_a.global_position.z > prior.global_position.z+4., "More open forecastle on the Yamato gallery revision")
+		_check(is_equal_approx(fore_a.global_position.z,m_fore_a.global_position.z) and
+			is_equal_approx(fore_b.global_position.z,m_fore_b.global_position.z),"Both fixed forward display pairs use one plan")
+		_check(fore_b.global_position.z-fore_a.global_position.z>17., "Read both display housings separately from overhead")
+	for sister: Node3D in [yamato,musashi]:
+		_check(sister.find_child("Inset steel forecastle finish",true,false)!=null,"Show steel / wood boundary at the bow")
 	var yard: Node = yamato.find_child("SharedArchiveHull",true,false)
 	if yard != null:
 		for z: float in [-131.5,-126.,-120.,-105.,-90.,-76.,-45.,0.,54.,95.,129.]:
