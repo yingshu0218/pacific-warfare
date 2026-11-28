@@ -21,6 +21,7 @@ var arrived_count: int = 0
 var last_command: String = "assembly"
 var use_role_bands: bool = false
 var auto_open_water: bool = false
+var auto_spread_done: bool = false
 var auto_height_shift: bool = false
 var auto_profile_done: bool = false
 var delayed_slot: int = -1
@@ -41,6 +42,7 @@ func _init(is_air: bool, center: Vector3, with_roles: bool = false) -> void:
 			"min_speed":24.0 if airborne else 0.0, "max_speed":57.0 if airborne else 24.0,
 			"active":not airborne, "queued":airborne, "finished":false, "state":"queued" if airborne else "joining",
 			"pitch":0.0, "bank":0.0, "goal":p, "error":0.0, "drift_ticks":0,
+			"vertical_speed":0.0, "descent_reserve":0.0,
 			"role":ROLES.air_role(i) if airborne else "ship", "profile_phase":"cruise_band"})
 	_select_lead()
 
@@ -79,6 +81,7 @@ func remove_lead() -> bool:
 func set_auto_open_water() -> bool:
 	if airborne or phase in ["return","released"]: return false
 	auto_open_water = not auto_open_water
+	auto_spread_done = false
 	last_command = "auto_open_water" if auto_open_water else "manual_layout"
 	return true
 
@@ -159,8 +162,10 @@ func step(dt: float) -> void:
 	if active.is_empty(): return
 	if auto_height_shift and not auto_profile_done and phase=="cruise" and distance/radius>=1.05:
 		auto_profile_done = demonstrate_height_change()
-	if auto_open_water and phase=="cruise" and distance/radius>=1.18 and layout=="column":
-		set_layout("line")
+	if auto_open_water and not auto_spread_done and phase=="cruise" and distance/radius>=1.18:
+		auto_spread_done = true
+		if set_layout("line"):
+			last_command = "route_open_water"
 	if phase!="return" and distance/radius>=3.06:
 		send_home()
 	var base_speed: float = cruise
@@ -228,16 +233,29 @@ func _move(body: Dictionary, cmd: Dictionary, dt: float) -> void:
 	var delta: Vector3 = goal-p
 	var wanted := Vector3(delta.x,0.0,delta.z)
 	var yaw: float = previous.signed_angle_to(wanted.normalized(),Vector3.UP) if wanted.length_squared()>0.04 else 0.0
-	var limit: float = (0.27 if airborne else 0.145)*dt
+	var tune: Dictionary = ROLES.handling(body,use_role_bands) if airborne else {}
+	var naval_lead: bool = not airborne and body.slot==0
+	var yaw_rate: float = float(tune.yaw) if airborne else (.113 if naval_lead else .152)
+	var limit: float = yaw_rate*dt
 	var change: float = clampf(yaw,-limit,limit)
 	var direction := previous.rotated(Vector3.UP,change)
-	var speed: float = move_toward(float(body.speed),clampf(float(cmd.speed),float(body.min_speed),float(body.max_speed)),dt*(5.2 if airborne else 2.5))
-	var climb: float = clampf(delta.y*.57,-7.0,8.0) if airborne else 0.0
+	var accel: float = float(tune.accel) if airborne else (1.45 if naval_lead else 2.5)
+	var speed: float = move_toward(float(body.speed),clampf(float(cmd.speed),float(body.min_speed),float(body.max_speed)),dt*accel)
+	var climb: float = 0.0
+	if airborne:
+		var wanted_rate: float = clampf(delta.y*.47,-float(tune.descent),float(tune.climb))
+		climb = move_toward(float(body.vertical_speed),wanted_rate,dt*float(tune.vertical_accel))
+		body.vertical_speed = climb
+		var reserve: float = float(body.descent_reserve)
+		if use_role_bands and body.role=="fighter" and body.profile_phase=="descending" and phase!="return":
+			reserve += maxf(0.0,-climb)*dt*.105
+		reserve = clampf(reserve-dt*(.28+maxf(climb,0.)*.14),0.0,3.8)
+		body.descent_reserve = reserve
 	body.speed = speed
 	body.heading = direction
 	body.position = p+(direction*speed+Vector3.UP*climb)*dt
 	body.pitch = move_toward(float(body.pitch),atan2(climb,maxf(1.0,speed)),dt*.51)
-	var bank_target: float = clampf(change/dt*1.5,-.46,.46) if airborne else clampf(change/dt*.19,-.035,.035)
+	var bank_target: float = clampf(change/dt*1.5,-float(tune.bank_limit),float(tune.bank_limit)) if airborne else clampf(change/dt*.19,-.035,.035)
 	body.bank = move_toward(float(body.bank),bank_target,dt*.50)
 
 func _measure_spacing(list: Array[Dictionary]) -> void:

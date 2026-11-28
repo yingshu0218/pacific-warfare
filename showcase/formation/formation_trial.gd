@@ -218,7 +218,9 @@ func _refresh(delta: float) -> void:
 			var suffix: String = "队首" if lead else ("归队" if unit.state in ["joining","climb"] else "")
 			if view_air:
 				suffix = "%s · H%03d" % [ROLES.NAMES[unit.role],roundi((unit.position as Vector3).y)]
-				if unit.profile_phase in ["descending","recovering"]: suffix += " · 换层"
+				var maneuver: String = ROLES.state_label(unit)
+				if not maneuver.is_empty(): suffix += " · "+maneuver
+				suffix += " / V%02d" % roundi(float(unit.speed))
 			tag.text = "%02d  %s" % [i+1,suffix]
 	state_label.text = ("%s  /  %s  ·  %s" % ["飞行小队" if view_air else "水面舰队",LABELS[focus.phase],FORMS[focus.layout]])
 	var leader: String = "—" if focus.leader_slot<0 else "%02d" % (focus.leader_slot+1)
