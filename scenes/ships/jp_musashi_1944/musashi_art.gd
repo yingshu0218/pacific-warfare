@@ -1,71 +1,10 @@
-extends "res://scenes/ships/visual_study/archival_cruiser_art.gd"
+extends "res://scenes/ships/yamato_class_archive/shared_outline.gd"
 ## Interpretive, nonfunctional October 1944 gallery exterior. No simulation dependencies.
 const POSE := preload("res://scripts/presentation/models/archive_gun_rig.gd")
 
 var rim: StandardMaterial3D
 var glass: StandardMaterial3D
 var seam: StandardMaterial3D
-
-# Normalized artistic hull loft: along the ship, deck breadth, sheer, waterline breadth.
-const PROFILE := [
-	Vector4(-1.,.009,11.10,.003),Vector4(-.998,.045,11.088,.012),
-	Vector4(-.994,.080,11.057,.027),Vector4(-.987,.112,10.995,.047),
-	Vector4(-.975,.150,10.87,.074),Vector4(-.958,.197,10.67,.110),
-	Vector4(-.938,.243,10.43,.145),Vector4(-.916,.290,10.17,.185),
-	Vector4(-.886,.359,9.87,.252),Vector4(-.850,.445,9.55,.337),
-	Vector4(-.812,.536,9.26,.440),Vector4(-.777,.627,9.03,.550),
-	Vector4(-.745,.705,8.87,.64),
-	Vector4(-.636,.849,8.86,.79),Vector4(-.505,.934,9.09,.906),Vector4(-.32,.988,9.91,.979),
-	Vector4(-.16,1.,10.31,1.),Vector4(.07,1.,10.38,1.),Vector4(.27,.981,10.28,.971),
-	Vector4(.42,.936,10.13,.923),Vector4(.52,.882,9.68,.861),Vector4(.56,.858,7.28,.827),
-	Vector4(.67,.767,6.68,.73),Vector4(.78,.643,6.24,.588),Vector4(.87,.515,6.26,.463),
-	Vector4(.943,.387,6.53,.328),Vector4(.98,.251,6.70,.198),Vector4(1.,.083,6.81,.047)]
-var stations: Array[Vector4] = []
-
-func _half_length() -> float: return 131.5
-func _draft() -> float: return 10.2
-func _stations() -> Array[Vector4]:
-	if stations.is_empty():
-		for v: Vector4 in PROFILE:
-			stations.append(Vector4(v.x*_half_length(),v.y*19.45,v.z,v.w*19.45))
-	return stations
-func _section(row: Vector4,side: float) -> PackedVector3Array:
-	var points := _draw_section(row,side,9.65,6.05)
-	# Only the visible forward skin is adjusted; no hydrodynamic or internal model.
-	var blend: float = 1.0-smoothstep(-129.0,-94.5,row.x)
-	var tip: float = 1.0-smoothstep(-131.5,-115.,row.x)
-	var water: Vector3 = points[3]
-	water.z += 2.11*tip
-	water.x *= 1.0-.17*blend
-	points[3]=water
-	var join: Vector3 = points[2]
-	join.z += 2.11*tip
-	join.x *= 1.0-.17*blend
-	points[2]=join
-	var shoulder: Vector3 = points[4]
-	shoulder.x=side*lerpf(absf(shoulder.x),lerpf(absf(water.x),row.y,.31),blend)
-	shoulder.z -= .39*tip
-	points[4]=shoulder
-	var lower: Vector3 = water.lerp(shoulder,.48)
-	var upper: Vector3 = shoulder.lerp(points[5],.55)
-	lower.x -= side*.36*blend*clampf(row.y/5.0,0.,1.)
-	lower.z += .47*tip
-	upper.x += side*.44*blend*clampf(row.y/5.0,0.,1.)
-	upper.z -= .39*tip
-	# Resample the exposed stem curve to avoid breaking the highlight at the rings.
-	var control := PackedVector3Array([water,lower,shoulder,upper,points[5]])
-	var skin := PackedVector3Array([points[0],points[1],points[2],water])
-	for i: int in range(control.size()-1):
-		var a: Vector3 = control[i]
-		var b: Vector3 = control[i+1]
-		var prev: Vector3 = control[i-1] if i>0 else a+(a-b)
-		var next: Vector3 = control[i+2] if i+2<control.size() else b+(b-a)
-		for j: int in range(1,5):
-			var t: float = float(j)*.25
-			var q: Vector3 = a.lerp(b,t).lerp(a.cubic_interpolate(b,prev,next,t),blend*.86)
-			q.z = maxf(row.x,q.z) if blend>0. else q.z
-			skin.append(q)
-	return skin
 
 func _ready() -> void:
 	_hull_side = _paint("5d656b")
@@ -110,13 +49,6 @@ func _draw_planks() -> void:
 			_quad(mesh,Vector3(x-.019,start.z+.019,start.x),Vector3(x+.019,start.z+.019,start.x),
 				Vector3(x+.019,finish.z+.019,finish.x),Vector3(x-.019,finish.z+.019,finish.x),Vector3.UP)
 	_commit("Inset longitudinal planking cues",mesh,seam)
-
-func _beam_at(z: float) -> float:
-	var rows := _stations()
-	for i: int in range(1,rows.size()):
-		if z<=rows[i].x:
-			return lerpf(rows[i-1].y,rows[i].y,inverse_lerp(rows[i-1].x,rows[i].x,z))
-	return rows[-1].y
 
 func _bow_and_anchors() -> void:
 	var rows:=_stations()

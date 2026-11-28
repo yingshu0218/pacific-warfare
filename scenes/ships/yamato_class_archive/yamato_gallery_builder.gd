@@ -1,0 +1,47 @@
+extends "res://scripts/ship_geometry.gd"
+## The shared shell and weather deck are picked only by the Yamato archive scene.
+const OUTLINE := preload("res://scenes/ships/yamato_class_archive/shared_outline.gd")
+var exterior := OUTLINE.new()
+var original_profile: Node3D = preload("res://scripts/ship_geometry.gd").new()
+
+func _exit_tree() -> void:
+	if is_instance_valid(original_profile):
+		original_profile.free()
+
+func hull_width(z: float) -> float:
+	return exterior._beam_at(z)
+
+func deck_height(z: float) -> float:
+	return exterior._deck_height(z)
+
+func deck_surface_height(z: float) -> float:
+	return exterior._deck_height(z)
+
+func hull() -> void:
+	exterior.name = "SharedArchiveHull"
+	add_child(exterior)
+	exterior.draw_reference(Color("5a6269"),deck.albedo_color)
+
+func mount(pos: Vector3, heading: float, small: bool, count: int, secondary: bool = false,
+		shield_variant: String = "enclosed", profile_override: String = "", host_deck_y: float = -1.0,
+		station_id: String = "", follows_hull_deck: bool = false) -> void:
+	if follows_hull_deck:
+		# Carry each gallery assembly with the visual deck, preserving its seat.
+		pos.y += deck_surface_height(pos.z)-original_profile.deck_surface_height(pos.z)
+	super.mount(pos,heading,small,count,secondary,shield_variant,profile_override,
+		host_deck_y,station_id,follows_hull_deck)
+
+func bow_anchor(side: int) -> void:
+	var first: int = get_child_count()
+	super.bow_anchor(side)
+	var z: float = -119.
+	var profile: Array[Vector4] = exterior._stations()
+	for i: int in range(1,profile.size()):
+		if z>profile[i].x: continue
+		var a: PackedVector3Array = exterior._section(profile[i-1],float(side))
+		var b: PackedVector3Array = exterior._section(profile[i],float(side))
+		var f: float = inverse_lerp(profile[i-1].x,profile[i].x,z)
+		var inset: Vector3 = a[11].lerp(b[11],f)
+		var delta := Vector3(inset.x+side*.16-side*(hull_width(z)+.15),inset.y-4.6,inset.z-z)
+		shift_new_parts(first,delta)
+		return

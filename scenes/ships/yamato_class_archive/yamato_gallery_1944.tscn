@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ships/yamato_1944_04.tscn" id="1"]
+
+[node name="YamatoArchive1944" instance=ExtResource("1")]
+use_archive_sister_shell = true

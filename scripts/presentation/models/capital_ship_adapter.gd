@@ -7,6 +7,8 @@ const IOWA_SCENE: PackedScene = preload("res://assets/naval/models/us_iowa_1944/
 
 @export_enum("jp_yamato_1944_04", "us_iowa_bb61_1944_12_28") var model_id: String = "jp_yamato_1944_04"
 
+@export var use_archive_sister_shell: bool = false
+
 var model_root: Node3D
 var mount_visuals: Dictionary = {}
 var _builder: Node3D
@@ -22,7 +24,10 @@ func _ready() -> void:
 		apply_weapon_state(record.station_id, {"train_rad":0.0, "elevation_rad":0.0})
 
 func _build_yamato() -> void:
-	_builder = YAMATO_BUILDER.new() as Node3D
+	var factory: Script = YAMATO_BUILDER
+	if use_archive_sister_shell:
+		factory = load("res://scenes/ships/yamato_class_archive/yamato_gallery_builder.gd") as Script
+	_builder = factory.new() as Node3D
 	_builder.name = "YamatoModelBuilder"
 	add_child(_builder)
 	model_root = _builder.build_ship() as Node3D
