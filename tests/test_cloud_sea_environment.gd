@@ -2,6 +2,7 @@ extends SceneTree
 
 var failures: PackedStringArray = []
 var checks: Array[Dictionary] = []
+var fixture_path: String
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -12,6 +13,13 @@ func check(ok: bool, label_value: String) -> void:
 
 func run() -> void:
 	var game: FirstPlayableGame = (load("res://showcase/island_harbor.tscn") as PackedScene).instantiate() as FirstPlayableGame
+	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(game.scenario_path))
+	fixture.presentation.visual_wind_xz = [-10, 0]
+	fixture_path = "user://visual_wind_fixture_%d.json" % OS.get_process_id()
+	var file := FileAccess.open(fixture_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(fixture))
+	file.close()
+	game.scenario_path = fixture_path
 	root.add_child(game)
 	game.set_process(false)
 	check(game.running, "actual Showcase loads with cloud/sea component")
@@ -20,6 +28,20 @@ func run() -> void:
 		return
 	var view: CloudSeaEnvironment = game.environment_view
 	var initial: Dictionary = game.session.world.snapshot()
+	var cloud_wind: Vector2 = view.sky_material.get_shader_parameter("wind_direction")
+	check(game.effects.smoke_wind_direction==Vector2.LEFT and view.visual_wind_direction==Vector2.LEFT,
+		"normal scenario startup reads the authored visual wind vector")
+	game.set_visual_wind(Vector2(0,-10.))
+	check(view.water_material.get_shader_parameter("wind_direction")==Vector2.UP and game.effects.smoke_wind_direction==Vector2.UP,
+		"shared normalized direction reaches wave shader and smoke")
+	check(view.sky_material.get_shader_parameter("wind_direction")==cloud_wind and game.session.world.snapshot()==initial,
+		"wind change does not touch clouds, weather or simulation")
+	game._action("visual_wind", null)
+	check(game.effects.smoke_wind_direction==Vector2.RIGHT and game.hud.wind_button.text=="烟浪 → 东",
+		"observer wind control updates the smoke and the displayed direction")
+	game.set_visual_wind(Vector2.ZERO)
+	check(game.effects.smoke_wind_direction.is_equal_approx(CloudSeaEnvironment.WIND.normalized()),
+		"zero direction returns to the default, never a zero shader vector")
 	var resources: Dictionary = view.snapshot()
 	for iteration: int in 10:
 		view.advance(float(iteration) * 37.0)
@@ -35,10 +57,13 @@ func run() -> void:
 	game.session.world.set_paused(false)
 	game.session.world.set_time_scale(1.0)
 	for frame: int in 30: game.apply_presentation(game.session.advance(1.0 / 60.0))
-	check(is_equal_approx(view.presentation_time_s, 0.5), "1x advances both materials by simulation half second")
+	check(absf(view.presentation_time_s-0.5)<=game.session.world.fixed_delta_s()+.00001 and view.presentation_time_s==game.session.presentation_time_s,
+		"1x advances the shared interpolated clock by half a second within one tick")
 	game.session.world.set_time_scale(4.0)
 	for frame: int in 30: game.apply_presentation(game.session.advance(1.0 / 60.0))
-	check(is_equal_approx(view.presentation_time_s, 2.5), "4x advances materials by four times wall interval")
+	check(absf(game.session.world.time_s()-2.5)<.0001 and absf(view.presentation_time_s-2.5)<=game.session.world.fixed_delta_s()*4.+.00001
+		and view.presentation_time_s==game.session.presentation_time_s,
+		"4x advances world by the expected interval and both materials follow the interpolated clock within one frame")
 	check(view.snapshot().sky_time_s == view.snapshot().water_time_s, "sky and ocean share exact same time")
 	var children: int = game.get_child_count()
 	for iteration: int in 3:
@@ -46,7 +71,10 @@ func run() -> void:
 		check(view.presentation_time_s == 0.0, "restart returns visual phase to zero " + str(iteration))
 		check(game.get_child_count() == children and view.get_child_count() == 3, "restart retains one environment " + str(iteration))
 		check(view.snapshot().sky_id == resources.sky_id and view.snapshot().water_id == resources.water_id, "restart reuses material resources " + str(iteration))
-	check((view.water.mesh as PlaneMesh).size == Vector2(800000, 800000) and view.water.position.y == 0.0, "sea stays at simulation y=0 and covers camera far range")
+	var sea: AABB = view.water.mesh.get_aabb()
+	check(sea.size.x >= game.camera.far*2. and sea.size.z >= game.camera.far*2.
+		and absf(sea.size.y)<.001 and view.water.position.y == 0.0,
+		"sea stays at simulation y=0 and covers camera far range including chart-clipped water")
 	check(not "TIME" in FileAccess.get_file_as_string("res://scripts/presentation/ocean.gdshader").split("void vertex")[1], "ocean does not depend on engine wall clock")
 	var clone: FirstPlayableSession = FirstPlayableSession.new()
 	check(clone.load_battle(game.scenario_path).is_empty(), "control simulation installs without environment")
@@ -66,4 +94,5 @@ func finish(game: FirstPlayableGame) -> void:
 	for failure: String in failures: push_error("S13 environment: " + failure)
 	print("S13 environment checks: ", "PASS" if failures.is_empty() else failures)
 	game.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(fixture_path))
 	quit(0 if failures.is_empty() else 1)

@@ -9,6 +9,7 @@ var sky_material: ShaderMaterial
 var water_material: ShaderMaterial
 var world_environment: WorldEnvironment
 var water: MeshInstance3D
+var visual_wind_direction: Vector2 = WIND.normalized()
 var presentation_time_s: float = 0.0
 var clouds_enabled: bool = true
 var _observer_position: Vector3 = Vector3.INF
@@ -71,12 +72,21 @@ func _ready() -> void:
 	water_material = ShaderMaterial.new()
 	water_material.shader = preload("res://scripts/presentation/ocean.gdshader")
 	water_material.set_shader_parameter("wave_noise", preload("res://scripts/presentation/environment/wave_slopes.png"))
-	water_material.set_shader_parameter("wind_direction", WIND)
+	water_material.set_shader_parameter("wind_direction", visual_wind_direction)
 	water_material.set_shader_parameter("sun_direction", sun_direction)
 	water_material.set_shader_parameter("horizon_color", HORIZON_COLOR)
 	water.material_override = water_material
 	add_child(water)
 	advance(0.0)
+
+static func normalized_wind(direction: Vector2) -> Vector2:
+	return direction.normalized() if direction.is_finite() and direction.length_squared() > .000001 else WIND.normalized()
+
+## Point toward where the wind carries an object in world X/Z coordinates.
+func set_visual_wind(direction: Vector2) -> void:
+	visual_wind_direction = normalized_wind(direction)
+	if water_material != null:
+		water_material.set_shader_parameter("wind_direction", visual_wind_direction)
 
 func advance(time_s: float) -> void:
 	# Absolute simulation time freezes on pause, scales with playback, resets to 0.
@@ -104,6 +114,6 @@ func set_clouds_enabled(value: bool) -> void:
 	sky_material.set_shader_parameter("clouds_enabled", value)
 
 func snapshot() -> Dictionary:
-	return {"time_s": presentation_time_s, "sky_time_s": sky_material.get_shader_parameter("simulation_time"),
+	return {"time_s": presentation_time_s, "visual_wind_direction":visual_wind_direction, "sky_time_s": sky_material.get_shader_parameter("simulation_time"),
 		"water_time_s": water_material.get_shader_parameter("simulation_time"), "clouds_enabled": clouds_enabled,
 		"children": get_child_count(), "sky_id": sky_material.get_instance_id(), "water_id": water_material.get_instance_id()}

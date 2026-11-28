@@ -52,6 +52,11 @@ func _ready() -> void:
 		hud.show_error("无法装配场景，请查看交付说明中的资源检查。\n" + "\n".join(errors))
 		push_error("S07 initialization: " + str(errors))
 		return
+	var direction: Variant = session.scenario.presentation.get("visual_wind_xz", [])
+	if direction is Array and direction.size() == 2 and SimData.finite_number(direction[0]) and SimData.finite_number(direction[1]):
+		set_visual_wind(Vector2(float(direction[0]),float(direction[1])))
+	else:
+		set_visual_wind(CloudSeaEnvironment.WIND)
 	if session.world.shared_state.has("terrain"):
 		var terrain: Dictionary = session.world.shared_state.terrain
 		environment_view.set_terrain(terrain)
@@ -184,6 +189,10 @@ func _action(kind: String, value: Variant) -> void:
 			_sound_enabled = not _sound_enabled
 			effects.sound_enabled = _sound_enabled
 			hud.sound_button.text = "关闭声音" if _sound_enabled else "启用声音"
+		"visual_wind":
+			var choices: Array[Vector2] = [Vector2.UP,Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT]
+			var current: int = choices.find(environment_view.visual_wind_direction)
+			set_visual_wind(choices[(current+1)%choices.size()])
 		"salvo_replay":
 			salvo_replay = not salvo_replay
 			if salvo_replay:
@@ -302,6 +311,12 @@ func observer_frame() -> Dictionary:
 	var model: Node3D = models[subject]
 	var point: Vector2 = camera.unproject_position(model.global_position)
 	return {"id":subject,"generation":session.world.generation,"tick":session.world.tick,"presentation_time_s":session.presentation_time_s,"alpha":session.presentation_alpha,"model_m":SimData.array3(model.global_position),"focus_m":SimData.array3(camera.focus),"camera_m":SimData.array3(camera.position),"screen_px":[point.x,point.y],"viewport_px":[get_viewport().get_visible_rect().size.x,get_viewport().get_visible_rect().size.y]}
+
+## Visual setting only. No write back to scenario, weather or simulation modules.
+func set_visual_wind(direction: Vector2) -> void:
+	if environment_view != null: environment_view.set_visual_wind(direction)
+	if effects != null: effects.set_smoke_wind(direction)
+	if hud != null: hud.set_visual_wind(CloudSeaEnvironment.normalized_wind(direction))
 
 func _build_environment() -> void:
 	environment_view = CloudSeaEnvironment.new()

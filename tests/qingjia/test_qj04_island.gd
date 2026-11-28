@@ -35,7 +35,38 @@ func _run() -> void:
 		expect(facing.dot(off.normalized())>.995,"Facade faces street: " + obj.id)
 		expect(TerrainQueries.land_data(chart,at) and TerrainQueries.land_data(chart,SimData.vec3(obj.frontage_m)), "Street parcel on main island")
 		facades[roundi(rad_to_deg(obj.heading_rad))]=true
-	expect(facades.size()>=16 and map.island_view.statistics.frontage_houses==84,"Streets do not all share a building orientation")
+	expect(facades.size()>=16 and map.island_view.statistics.frontage_houses==124,"Streets do not all share a building orientation")
+	var infill: Array = source.objects.filter(func(o: Dictionary)->bool: return o.get("infill",false))
+	expect(infill.size()==40 and map.island_view.statistics.infill_houses==40,"Forty street-facing infill homes in addition to the original 84")
+	var districts := {}
+	for obj: Dictionary in infill:
+		var house := _lot_outline(obj)
+		var valid := true
+		for other: Dictionary in source.objects:
+			if other.id != obj.id and not Geometry2D.intersect_polygons(house,_lot_outline(other)).is_empty():
+				valid = false
+				break
+		expect(valid,"Added home roof does not overlap neighboring structure: "+obj.id)
+		for road: Dictionary in source.roads:
+			if str(obj.id).begins_with("civil_infill_"+str(road.id)+"_"):
+				districts[road.id] = true
+			for i: int in road.points_m.size()-1:
+				var start := Vector2(road.points_m[i][0],road.points_m[i][2])
+				var end := Vector2(road.points_m[i+1][0],road.points_m[i+1][2])
+				var across := (end-start).normalized().orthogonal()*float(road.width_m)*.5
+				var ribbon := PackedVector2Array([start-across,start+across,end+across,end-across])
+				if not Geometry2D.intersect_polygons(house,ribbon).is_empty():
+					valid = false
+		expect(valid,"Added home roof leaves walkable road width intact: "+obj.id)
+	expect(districts.size()>=6,"Infill appears in several connected street clusters")
+	var yards: Dictionary = map.island_view.statistics.concrete_yards
+	expect(yards.size()==4,"Four separate usage-driven concrete yards")
+	for row: Dictionary in source.concrete_yards:
+		expect(int(yards.get(row.id,0))>40,"Concrete yard is surfaced in terrain-following panels: "+row.id)
+		for corner: Array in row.points_xz_m:
+			expect(TerrainQueries.land_data(chart,Vector3(corner[0],0,corner[1])),"Concrete boundary stays on land: "+row.id)
+	var paving: MeshInstance3D = map.island_view.get_node("QJ04_ConcreteYards")
+	expect(paving.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and paving.mesh.get_surface_count()==1,"Paving is one non-shadowing visual mesh")
 	for id: String in ["shrine_honden","shrine_haiden","shrine_office","shrine_store",
 			"upland_weather","upland_keeper","upland_water_house","upland_rest",
 			"east_reclamation","quay_extension_n","east_cargo_annex","hospital_main","fire_station","supply_store"]:
@@ -61,6 +92,17 @@ func _run() -> void:
 		expect(map.camera.position.y>TerrainQueries.height_data(chart,map.camera.position,true)+.3,"Observation camera stays above terrain")
 	print("QJ04_ISLAND checked=",checks," failures=",failures," roads=",source.roads.size()," facades=",facades.size()," houses=",map.island_view.statistics.frontage_houses)
 	quit(0 if failures==0 else 1)
+
+func _lot_outline(obj: Dictionary) -> PackedVector2Array:
+	var at := Vector2(obj.position_m[0],obj.position_m[2])
+	var size: Array = obj.get("visual_size_m",obj.size_m)
+	var bx := float(size[0])*.56
+	var bz := float(size[2])*.60
+	var yaw := -float(obj.get("heading_rad",0.))
+	var outline := PackedVector2Array()
+	for p: Vector2 in [Vector2(-bx,-bz),Vector2(bx,-bz),Vector2(bx,bz),Vector2(-bx,bz)]:
+		outline.append(at+p.rotated(yaw))
+	return outline
 
 func expect(ok: bool, detail: String) -> void:
 	checks += 1

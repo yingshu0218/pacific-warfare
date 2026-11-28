@@ -55,7 +55,7 @@ func _check_model_anchor(definition: String) -> void:
 	unit.active=false
 	unit.module_data["ship_motion"]={"exited":true}
 	effects.apply_snapshot({"units":{"ship":unit.snapshot()}})
-	effects.advance(4.)
+	effects.advance(13.)
 	expect(effects.statistics().active==0,definition+" exposed anchor does not continue emitting after actual ship departure")
 	evidence.append(record)
 	effects.free()

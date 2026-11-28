@@ -4,7 +4,6 @@ extends Node3D
 ## Rendering-only bounded consumer. Caller supplies simulation-scaled elapsed time.
 const GEOMETRY: Script = preload("res://scripts/presentation/effects/combat_effect_geometry.gd")
 const SURFACE: Shader = preload("res://scripts/presentation/effects/effect_surface.gdshader")
-const HARBOR_WIND: Vector2 = CloudSeaEnvironment.WIND
 const EVENT_SMOKE: Array[String] = ["muzzle_smoke", "impact_smoke", "impact_dust", "burst", "self_destruct"]
 const DIRECTIONAL_FLASH: Array[String] = ["muzzle_flash", "blast_flash"]
 const SHELL_CALIBER_M: float = .075
@@ -16,6 +15,7 @@ enum BudgetGroup { SHARED, MUZZLE, SHELL, TRACER }
 const RESERVED_SHARE: Array[float] = [0., .18, .08, .12]
 @export var effect_capacity: int = 144
 @export var sound_capacity: int = 8
+var smoke_wind_direction: Vector2 = CloudSeaEnvironment.WIND.normalized()
 var effects_enabled: bool = true
 var sound_enabled: bool = true
 var generation: int = -1
@@ -200,19 +200,43 @@ func _splash(point: Vector3, size: float) -> void:
 		_emit("mist",point+Vector3(float(side)*size*.3,size*.4,0),Vector3(float(side)*size*.45,size*.9,0),size*1.4,2.1)
 	_emit("foam",point,Vector3.ZERO,size*1.5,6.)
 
+func set_smoke_wind(direction: Vector2) -> void:
+	smoke_wind_direction = CloudSeaEnvironment.normalized_wind(direction)
+
+static func smoke_lifetime(kind: String, size: float, minimum_s: float) -> float:
+	# Duration follows the rendered size, never damage or fuse configuration.
+	match kind:
+		"burst": return maxf(minimum_s, 7.0 + size*.98)
+		"muzzle_smoke": return maxf(minimum_s, 5.2 + size*.72)
+		"impact_smoke", "impact_dust": return maxf(minimum_s, 7.0 + size*.63)
+		"smoke": return maxf(minimum_s, 3.5 + size*.72)
+	return minimum_s
+
+static func _wind_response(age: float) -> float:
+	return age-.35*(1.-exp(-age/.35))
+
 func _airburst(point: Vector3, caliber: float, reason: String) -> void:
 	if reason == "tracer_self_destruct":
 		var width: float = clampf(caliber*18.,.5,1.4)
 		_emit("flash",point,Vector3.ZERO,width,.1)
 		_emit("self_destruct",point,Vector3.UP*.45,width,1.45)
 		return
-	var width: float = clampf(caliber*76.,1.8,16.)
+	# Ordered event seed: replay-stable, but adjacent bursts need not share a form.
+	var variation: float = fposmod(emission_seed*3.487+.13,1.)
+	var width: float = clampf(caliber*76.,1.8,16.)*lerpf(.74,1.23,variation)
+	var silhouette: int = posmod(floori(emission_seed*7.7),3)
+	var rotation: float = fposmod(emission_seed*4.07,1.)*TAU
+	var proportions: Vector3 = [Vector3(1.16,.83,1.1),Vector3(.83,1.15,1.),Vector3(1.03,1.,.94)][silhouette]
 	_emit("blast_flash",point,Vector3.ZERO,width*.78,.19)
 	for index: int in 3:
-		var angle: float = emission_seed*TAU+float(index)*TAU/3.
-		var spread: Vector3 = Vector3(cos(angle),sin(angle+.9)*.7,sin(angle))
-		var slot: Dictionary = _emit("burst",point,spread*width*.95+Vector3.UP*.58,width*(1.12-float(index)*.18),6.7+float(index)*.38)
-		if not slot.is_empty(): slot["reason"] = reason
+		var angle: float = rotation+float(index)*TAU/3. + .44*variation*index
+		var spread: Vector3 = Vector3(cos(angle),sin(angle+.9)*.7,sin(angle))*proportions
+		var weight: float = [1.10,.87,.67][index]
+		if silhouette == 1 and index == 1: weight = 1.02
+		if silhouette == 2 and index == 2: weight = .46
+		var darkness: float = lerpf(.09,.16,fposmod(variation+float(index)*.19,1.))
+		_emit("burst",point,spread*width*.76+Vector3.UP*.58,width*weight,0.,{
+			"profile":silhouette, "proportions":proportions, "darkness":darkness, "reason":reason})
 
 func _priority(kind: String) -> int:
 	if kind in ["water","foam","burst","impact_smoke","impact_dust","blast_flash"]: return 3
@@ -254,7 +278,8 @@ func _hide_slot(slot: Dictionary) -> void:
 	slot.active = false
 	(slot.mesh as MeshInstance3D).visible = false
 
-func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: float) -> Dictionary:
+func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: float, style: Dictionary = {}) -> Dictionary:
+	life = smoke_lifetime(kind,size,life)
 	if not effects_enabled or elapsed_s-emission_time_s >= life: return {}
 	requested_by_kind[kind] = int(requested_by_kind.get(kind,0))+1
 	var group: int = _budget_group(kind)
@@ -285,6 +310,9 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 	active_by_group[group] += 1
 	slot.merge({"active":true,"kind":kind,"group":group,"position":point,"velocity":velocity,"size":maxf(size,.01),"age":maxf(0,elapsed_s-emission_time_s),"born_s":emission_time_s,"life":maxf(life,.01),"gravity":0.,"projectile_id":"","priority":_priority(kind),"jet":0,"seed":fposmod(emission_seed+component_index*.371,1.),"reason":"","emitter_id":"","part_id":"","owner_id":"","anchor_m":Vector3.ZERO},true)
 	slot["air_tracer"] = false
+	slot["burst_proportions"] = style.get("proportions",Vector3.ONE)
+	slot["reason"] = style.get("reason","")
+	slot["wind_distance"] = smoke_wind_direction*_wind_response(float(slot.age))
 	component_index += 1
 	var mesh: MeshInstance3D = slot.mesh
 	var geometry: String = "water" if kind=="water" else "foam" if kind=="foam" else "tracer" if kind in ["tracer", "shell"] else "cloud"
@@ -311,7 +339,8 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 			color = Color(.55,.48,.39,.92)
 		"burst":
 			mode = 7
-			color = Color(.14,.15,.16,.96)
+			var gray: float = float(style.get("darkness",.14))
+			color = Color(gray,gray+.008,gray+.014,.97)
 		"impact_smoke", "impact_dust":
 			mode = 8
 			color = Color(.22,.23,.25,.97) if kind=="impact_smoke" else Color(.59,.47,.33,.88)
@@ -331,6 +360,7 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 	material.set_shader_parameter("air_tracer",false)
 	material.set_shader_parameter("tint",color)
 	material.set_shader_parameter("seed",slot.seed)
+	material.set_shader_parameter("burst_profile", int(style.get("profile",0)))
 	material.set_shader_parameter("trail_axis",Vector3.ZERO)
 	material.set_shader_parameter("trail_stretch",1.)
 	material.set_shader_parameter("water_fade_m",2.5 if kind=="mist" else .75 if kind in EVENT_SMOKE or kind in ["smoke","dust"] else .25 if kind=="fire" else 0.)
@@ -377,14 +407,13 @@ func _draw_slot(slot: Dictionary) -> void:
 		# observer moves, with less drag near the contact/flash.
 		var muzzle: bool = slot.kind=="muzzle_smoke"
 		var spread: float = 1.-exp(-age*(3.3 if muzzle else 4.7))
-		var wind: Vector2 = HARBOR_WIND*(2.7 if slot.kind!="self_destruct" else 1.5)
-		var drift_s: float = age-.35*(1.-exp(-age/.35))
+		var wind: Vector2 = (slot.wind_distance as Vector2)*(2.7 if slot.kind!="self_destruct" else 1.5)
 		var velocity: Vector3 = slot.velocity
 		mesh.position = slot.position+Vector3(velocity.x,0,velocity.z)*spread*.62
-		mesh.position += Vector3(wind.x*drift_s, velocity.y*(spread*.52+age*.43), wind.y*drift_s)
+		mesh.position += Vector3(wind.x, velocity.y*(spread*.52+age*.43), wind.y)
 		var growth: float = .34+spread*(1.0 if muzzle else 1.33)+phase*(.65 if muzzle else .85)
-		mesh.scale = (Vector3(1.45,.76,1.45) if slot.kind=="impact_dust" else Vector3.ONE)*size*growth
-		fade = smoothstep(0.,.065,age)*(1.-smoothstep(.21,1.,phase))*(1.-phase*.23)
+		mesh.scale = (Vector3(1.45,.76,1.45) if slot.kind=="impact_dust" else (slot.burst_proportions as Vector3))*size*growth
+		fade = smoothstep(0.,.065,age)*pow(1.-smoothstep(.09,1.,phase),1.35)*(1.-phase*.30)
 		if muzzle:
 			var material: ShaderMaterial = slot.material
 			material.set_shader_parameter("trail_stretch",lerpf(1.7,1.,smoothstep(0.,1.6,age)))
@@ -400,6 +429,9 @@ func _draw_slot(slot: Dictionary) -> void:
 		var growth: float = .65+(1.-exp(-age*3.))*1.0+phase*.7
 		mesh.scale = Vector3.ONE*size*growth
 		fade *= smoothstep(0,.003 if slot.kind=="smoke" else .05,phase)
+		if slot.kind == "smoke":
+			var drift: Vector2 = (slot.wind_distance as Vector2)*2.7
+			mesh.position += Vector3(drift.x,0.,drift.y)
 		if slot.kind == "mist":
 			mesh.position.y = maxf(float(slot.position.y),point.y-age*age*size*.4)
 	else:
@@ -432,7 +464,11 @@ func advance(delta_s: float) -> void:
 func _update_slots(dt: float) -> void:
 	for slot: Dictionary in slots:
 		if not slot.active: continue
+		var old_age: float = float(slot.age)
 		slot.age = maxf(0,elapsed_s-float(slot.born_s))
+		if slot.kind in EVENT_SMOKE or slot.kind == "smoke":
+			# Turning the wind bends paths from their current positions, not their origin.
+			slot.wind_distance += smoke_wind_direction*(_wind_response(float(slot.age))-_wind_response(old_age))
 		if not effects_enabled or float(slot.age)>=float(slot.life):
 			_hide_slot(slot)
 			continue
@@ -496,7 +532,7 @@ func _smoke_trail(key: String, point: Vector3, size: float, life: float, color: 
 	for index: int in count:
 		var fraction: float = float(index+1)/count
 		emission_time_s=lerpf(begin,now,fraction)
-		result=_emit("smoke",from.lerp(point,fraction),Vector3(1.8,1.4,.4),size,life)
+		result=_emit("smoke",from.lerp(point,fraction),Vector3.UP*1.4,size,life)
 		if not result.is_empty():
 			var material: ShaderMaterial = result.material
 			material.set_shader_parameter("tint",color)

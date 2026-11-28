@@ -8,6 +8,7 @@ func run_test() -> void:
 	_gun_and_wind()
 	_terminals()
 	_bomb_overlap()
+	_variable_bursts_and_wind()
 	_budget()
 	var folder: String = ProjectSettings.globalize_path(OUT.get_base_dir())
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -94,7 +95,7 @@ func _gun_and_wind() -> void:
 	expect(after.is_equal_approx((late_cloud.mesh as MeshInstance3D).position) and is_equal_approx(cloud.opacity,late_cloud.opacity),"Batched event and regular playback reach identical smoke pose and fade")
 	var wind: Vector2 = CloudSeaEnvironment.WIND.normalized()
 	var late_step: Vector3 = after-early_point
-	expect(Vector2(late_step.x,late_step.z).normalized().dot(wind)>.9 and mesh.scale.x>early_scale.x and float(cloud.opacity)<.6,"Puff broadens, thins and travels down the sea/cloud wind")
+	expect(Vector2(late_step.x,late_step.z).normalized().dot(wind)>.9 and mesh.scale.x>early_scale.x and float(cloud.opacity)<paused_fade*.93,"Puff broadens, thins and travels down the shared sea/smoke wind")
 	expect((snapshot.units.shooter.position_m as Vector3).distance_to(ship.world_transform().origin)<.001 and world.snapshot()==snapshot,"Snapshot and visuals leave all simulation state intact")
 	var shown: int = fx.shown_events
 	fx.consume(events,1)
@@ -155,9 +156,10 @@ func _terminals() -> void:
 	var sd: BattleEvent = _event(world.drain_events(),"airburst",.04)
 	expect(sd!=null and sd.data.reason=="tracer_self_destruct","40 mm round reaches its own configured self-destruct")
 	if sd!=null:
+		var number_of_bursts: int = _active(fx,"burst").size()
 		fx.consume([sd],1)
 		var light: Array[Dictionary] = _active(fx,"self_destruct")
-		expect(light.size()==1 and light[0].life<2. and light[0].size<1.5 and _active(fx,"burst").is_empty(),"Small self-destruct never produces heavy black flak; clock catch-up ages previous effect slots")
+		expect(light.size()==1 and light[0].life<2. and light[0].size<1.5 and _active(fx,"burst").size()<=number_of_bursts,"Small self-destruct never creates heavy flak even alongside older clouds")
 	fx.free()
 
 func _bomb_overlap() -> void:
@@ -215,7 +217,49 @@ func _budget() -> void:
 	expect(not _active(fx,"muzzle_smoke").is_empty() and _active(fx,"shell").size()==1 and _active(fx,"tracer").size()==1 and _active(fx,"burst").size()>12,"Muzzle smoke, shell and light tracer reclaim capacity when every slot is occupied by dense flak")
 	expect(fx.active_by_group[CombatEffects.BudgetGroup.TRACER]==1,"Active slot group count survives preemption")
 	expect(stats.allocated==30 and stats.peak_visible==30 and stats.rejected_by_kind.get("burst",0)>0,"Dense unique flak fixture bounds meshes and records suppressed components")
-	fx.advance(8.)
+	fx.advance(24.)
 	expect(_active(fx,"burst").is_empty() and _active(fx,"muzzle_smoke").is_empty() and fx.get_child_count()==30,"Old fire and flak expire without allocating beyond pool")
 	measurements.stress = stats
+	fx.free()
+
+func _variable_bursts_and_wind() -> void:
+	var fx: BombingEffects = _effects()
+	fx.set_smoke_wind(Vector2(0.,-80.))
+	var events: Array[BattleEvent] = []
+	for index: int in 9:
+		var event := BattleEvent.new()
+		event.kind = "airburst"
+		event.sequence = index+1
+		event.time_s = 0.
+		event.position_m = Vector3(index*40.,180.,0.)
+		event.data = {"projectile_id":"vary_%d"%index,"caliber_m":.127,"reason":"time_fuze"}
+		events.append(event)
+	fx.consume(events,1)
+	fx.advance(5.)
+	var slots: Array[Dictionary] = _active(fx,"burst")
+	var forms: Dictionary = {}
+	var sizes: Array[float] = []
+	for index: int in range(0,slots.size(),3):
+		var slot: Dictionary = slots[index]
+		forms[(slot.material as ShaderMaterial).get_shader_parameter("burst_profile")] = true
+		sizes.append(float(slot.size))
+	expect(forms.size()==3 and sizes.size()==9 and float(sizes.max())>float(sizes.min())*1.25,"Equal-caliber bursts show three silhouettes and visibly different sizes")
+	if slots.is_empty():
+		fx.free()
+		return
+	slots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.size) < float(b.size))
+	var small: Dictionary = slots.front()
+	var big: Dictionary = slots.back()
+	expect(float(big.life)>float(small.life)+4.,"Larger visible clouds persist longer")
+	var mesh: MeshInstance3D = big.mesh
+	var before: Vector3 = mesh.position
+	expect((big.wind_distance as Vector2).y < -4.5 and before.z-(big.position as Vector3).z < -3.,"Black cloud drifts along non-default wind")
+	fx.set_smoke_wind(Vector2.RIGHT)
+	fx.advance(0.)
+	expect(mesh.position.is_equal_approx(before),"Changing wind while paused does not teleport existing smoke")
+	fx.advance(2.)
+	expect(is_equal_approx((big.wind_distance as Vector2).x,2.) and absf(mesh.position.z-before.z)<.1 and mesh.position.x>before.x+5.,"Already-emitted smoke follows a wind turn smoothly")
+	fx.advance(float(small.life)-7.+.05)
+	expect(not small.active and big.active,"A small cloud fades and expires while a larger one remains")
+	measurements.flak_variation = {"profiles":forms.keys(),"sizes_m":sizes,"small_life_s":small.life,"large_life_s":big.life}
 	fx.free()

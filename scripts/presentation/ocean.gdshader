@@ -30,7 +30,7 @@ void fragment() {
 	vec2 uv = vec2(dot(p, d) * 0.013, dot(p, e) * 0.009);
 	vec2 broad = wave_slope(uv * 0.23 - vec2(simulation_time * .003, 0.0), 1.0 - smoothstep(2000.0, 14000.0, distance_m));
 	vec2 medium = wave_slope(uv + vec2(-simulation_time * .012, .37), 1.0 - smoothstep(260.0, 2800.0, distance_m));
-	vec2 fine = wave_slope(uv * 3.13 + vec2(-simulation_time * .022, simulation_time * .003), 1.0 - smoothstep(50.0, 650.0, distance_m));
+	vec2 fine = wave_slope(uv * 3.13 + vec2(-simulation_time * .022, 0.0), 1.0 - smoothstep(50.0, 650.0, distance_m));
 	vec2 local_slope = broad * .12 + medium * .055 + fine * .018;
 	vec2 slope = d * local_slope.x + e * local_slope.y * .8;
 	slope *= 1.0 - smoothstep(4000.0, 18000.0, distance_m);

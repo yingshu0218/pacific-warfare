@@ -1,6 +1,6 @@
 shader_type sky;
 
-// The same clock and wind as the sea. No TIME or screen-space cloud positions.
+// The same clock as the sea, but an independent cloud drift. No wall-clock motion.
 uniform float simulation_time = 0.0;
 uniform vec3 observer_position = vec3(0.0);
 uniform vec2 wind_direction = vec2(0.84, 0.54);

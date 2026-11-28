@@ -27,6 +27,7 @@ var camera_hint: Label
 var pause_button: Button
 var salvo_button: Button
 var sound_button: Button
+var wind_button: Button
 var cinema_button: Button
 var map_selector: OptionButton
 var map_data: Dictionary = {}
@@ -66,6 +67,8 @@ func _ready() -> void:
 	header.add_child(title)
 	status = _label("正在装配战场", 17)
 	header.add_child(status)
+	wind_button = _button(header, "烟浪方向", func() -> void: action.emit("visual_wind", null))
+	wind_button.tooltip_text = "点击切换烟雾与海浪吹向：北 / 东 / 南 / 西。不影响舰船、飞机或火力。"
 	cards_scroll = ScrollContainer.new()
 	cards_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(cards_scroll)
@@ -210,6 +213,12 @@ func set_terrain(data: Dictionary, view_points: Variant = null) -> void:
 
 func selected_unit_id() -> String:
 	return str(_selected_unit)
+
+func set_visual_wind(direction: Vector2) -> void:
+	if wind_button == null: return
+	var compass: Array[String] = ["东","东南","南","西南","西","西北","北","东北"]
+	var sector: int = posmod(roundi(direction.angle()/(PI/4.0)),compass.size())
+	wind_button.text = "烟浪 → %s" % compass[sector]
 
 func set_salvo_replay(enabled: bool, count: int, rank: int = 0) -> void:
 	salvo_button.text = ("轨迹 %d" % count if rank == 0 else "早先齐射") if enabled and count > 0 else ("暂无齐射" if enabled else "齐射轨迹")

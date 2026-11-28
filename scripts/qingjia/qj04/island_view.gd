@@ -98,6 +98,8 @@ func _build_civil_and_shrine_details() -> void:
 	statistics["small_support"] = terrain.source.objects.filter(func(o:Dictionary)->bool: return str(o.get("style","")).begins_with("camp_")).size()
 	statistics["traditional_halls"] = terrain.source.objects.filter(func(o:Dictionary)->bool: return o.get("style","")=="wood_hall").size()
 	statistics["frontage_houses"] = terrain.source.objects.filter(func(o:Dictionary)->bool: return o.has("frontage_m")).size()
+	statistics["infill_houses"] = terrain.source.objects.filter(func(o:Dictionary)->bool: return o.get("infill",false)).size()
+	_build_concrete_yards()
 
 func _frontages() -> void:
 	for o: Dictionary in terrain.source.objects:
@@ -386,3 +388,71 @@ func _grade_rect(at: Vector2,s: Vector2,color_value: Color) -> void:
 			for i: int in 4:
 				points[i].y = TerrainQueries.height_data(terrain,points[i])+.15
 			_quad(points[0],points[1],points[2],points[3],color_value.darkened(.035*sin(u*4.+v*2.)))
+
+# Sample cuts against each exact terrain triangle; slab edges follow changes
+# in grade without floating over the ground or paving the water around the port.
+func _build_concrete_yards() -> void:
+	_surface_start()
+	var counts := {}
+	for row: Dictionary in terrain.source.get("concrete_yards",[]):
+		var outline := PackedVector2Array()
+		var bounds := Rect2(Vector2(row.points_xz_m[0][0],row.points_xz_m[0][1]),Vector2.ZERO)
+		for at: Array in row.points_xz_m:
+			var point := Vector2(at[0],at[1])
+			outline.append(point)
+			bounds = bounds.expand(point)
+		var begin := _triangles
+		var panel := Vector2(row.panel_m[0],row.panel_m[1])
+		var columns := ceili(bounds.size.x/panel.x)
+		var rows := ceili(bounds.size.y/panel.y)
+		for tri: Dictionary in terrain.triangles:
+			var a: Vector3 = tri.a
+			var b: Vector3 = tri.b
+			var c: Vector3 = tri.c
+			var footprint := PackedVector2Array([Vector2(a.x,a.z),Vector2(b.x,b.z),Vector2(c.x,c.z)])
+			var footprint_bounds := Rect2(footprint[0],Vector2.ZERO).expand(footprint[1]).expand(footprint[2])
+			if tri.island_id != "qingjia_main" or not bounds.intersects(footprint_bounds):
+				continue
+			for piece: PackedVector2Array in Geometry2D.intersect_polygons(outline,footprint):
+				var normal: Vector3 = tri.normal
+				_paved_face(piece,a,normal,.075,Color(row.edge))
+				var cell := Rect2(piece[0],Vector2.ZERO)
+				for at: Vector2 in piece:
+					cell = cell.expand(at)
+				var low := (cell.position-bounds.position)/panel
+				var high := (cell.end-bounds.position)/panel
+				for x: int in range(maxi(0,floori(low.x)),mini(columns,ceili(high.x))):
+					for z: int in range(maxi(0,floori(low.y)),mini(rows,ceili(high.y))):
+						# The base shows through narrow expansion joints.
+						var origin := bounds.position+Vector2(x,z)*panel+Vector2.ONE*.065
+						var end := origin+panel-Vector2.ONE*.13
+						var form := PackedVector2Array([origin,Vector2(end.x,origin.y),end,Vector2(origin.x,end.y)])
+						var salt := .5+.5*sin(float(x)*12.9898+float(z)*78.233)
+						var shade := Color(row.tint).darkened(salt*.085)
+						for clipped: PackedVector2Array in Geometry2D.intersect_polygons(piece,form):
+							_paved_face(clipped,a,normal,.096,shade)
+		counts[row.id] = _triangles-begin
+	# Joint detail on the pre-existing, flat parking apron. It stays below
+	# the existing parking marks at 16.28 m and does not touch the taxiway.
+	var apron: Dictionary = terrain.source.features.apron
+	var p := SimData.vec3(apron.position_m)
+	var s := SimData.vec3(apron.size_m)
+	var joint := Color("777b70")
+	var top := p.y+.07+s.y*.5+.012
+	for i: int in range(1,18):
+		var x := p.x-s.x*.5+s.x*float(i)/18.
+		_box(Vector3(x,top,p.z),Vector3(.11,.012,s.z-.1),joint)
+	for i: int in range(1,7):
+		var z := p.z-s.z*.5+s.z*float(i)/7.
+		_box(Vector3(p.x,top+.003,z),Vector3(s.x-.1,.011,.12),joint)
+	_surface_finish("QJ04_ConcreteYards",false)
+	statistics["concrete_yards"] = counts
+
+func _paved_face(poly: PackedVector2Array, a: Vector3, normal: Vector3, lift: float, tint: Color) -> void:
+	var indices := Geometry2D.triangulate_polygon(poly)
+	var face: Array[Vector3] = []
+	for p: Vector2 in poly:
+		var y := a.y-(normal.x*(p.x-a.x)+normal.z*(p.y-a.z))/normal.y
+		face.append(Vector3(p.x,y+lift,p.y))
+	for i: int in range(0,indices.size(),3):
+		_tri(face[indices[i]],face[indices[i+1]],face[indices[i+2]],tint)

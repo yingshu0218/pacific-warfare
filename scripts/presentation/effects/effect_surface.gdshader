@@ -8,6 +8,7 @@ uniform vec4 tint : source_color = vec4(1.0);
 uniform float fade = 1.0;
 uniform float phase = 0.0;
 uniform float seed = 0.0;
+uniform int burst_profile = 0;
 uniform vec3 trail_axis = vec3(0.0);
 uniform float trail_stretch = 1.0;
 uniform float water_fade_m = 0.0;
@@ -32,6 +33,17 @@ float lobed_radius(vec2 p, float profile) {
 		return min(jet,shoulder);
 	}
 	if (profile == 7.0) {
+		if (burst_profile == 1) {
+			float core = length((p-vec2(0.06,-0.12))*vec2(1.37,1.06));
+			float peak = length((p-vec2(-0.21,0.33))*vec2(1.71,1.54));
+			return min(core,peak);
+		}
+		if (burst_profile == 2) {
+			float core = length((p-vec2(-0.15,0.08))*vec2(1.14,1.63));
+			float satellite = length((p-vec2(0.39,-0.22))*vec2(1.62,1.89));
+			float tuft = length((p-vec2(0.18,0.41))*1.78);
+			return min(tuft,min(core,satellite));
+		}
 		float left = length((p+vec2(0.32,0.1))*1.5);
 		float right = length((p-vec2(0.27,0.05))*1.35);
 		float crown = length((p-vec2(0.03,0.37))*1.8);
@@ -98,7 +110,9 @@ void fragment() {
 		p.y = -p.y;
 		// Dark cores with soft, broken outer lobes. Later air entrainment
 		// erodes the edge as the CPU grows and fades the world-space volume.
-		float contour = lobed_radius(p,profile)+(grain-.47)*0.40+phase*0.14;
+		float twist = (seed-.5)*3.8 + phase*(seed-.5)*.47;
+		vec2 form_p = effect_mode==7 ? mat2(vec2(cos(twist),sin(twist)),vec2(-sin(twist),cos(twist)))*p : p;
+		float contour = lobed_radius(form_p,profile)+(grain-.47)*0.40+phase*0.14;
 		float edge = mix(0.88,0.71,phase);
 		mask = (1.0-smoothstep(0.24,edge,contour))*mix(0.54,1.0,grain);
 		float lit = smoothstep(-0.6,0.55,p.y-p.x*0.37+(grain-.5)*1.4);
