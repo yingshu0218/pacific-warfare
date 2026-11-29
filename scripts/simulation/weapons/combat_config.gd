@@ -59,6 +59,14 @@ func load_data(record: Dictionary) -> PackedStringArray:
 					for mount_id: Variant in p.mount_limits:
 						if not mount_id is String or not _mount_limit_valid(p.mount_limits[mount_id]):
 							errors.append("invalid_mount_limit:" + id + ":" + str(mount_id))
+			if p.has("mount_cadence_s"):
+				if not p.mount_cadence_s is Dictionary:
+					errors.append("invalid_mount_cadences:" + id)
+				else:
+					for mount_id: Variant in p.mount_cadence_s:
+						var delay: Variant = p.mount_cadence_s[mount_id]
+						if not mount_id is String or str(mount_id).is_empty() or not SimData.finite_number(delay) or float(delay) < .000001 or float(delay) > 3600.0:
+							errors.append("invalid_mount_cadence:" + id + ":" + str(mount_id))
 			if p.has("damage_effects"):
 				for key: String in ["fire_anchor_m","smoke_anchor_m"]:
 					if not SimData.valid_vector(p.damage_effects.get(key)):
@@ -100,7 +108,14 @@ func validate_world(world: SimulationWorld) -> PackedStringArray:
 		var unit: UnitDefinition = world.unit_definition(world.get_unit(id).definition_id)
 		if not data.unit_profiles.has(unit.id):
 			errors.append("missing_combat_unit:" + unit.id)
-		var overrides: Dictionary = data.unit_profiles.get(unit.id, {}).get("mount_limits", {})
+		var unit_config: Dictionary = data.unit_profiles.get(unit.id, {})
+		var cadences: Dictionary = unit_config.get("mount_cadence_s", {})
+		if not cadences.is_empty() and unit.domain != "ship":
+			errors.append("mount_cadence_requires_ship:" + unit.id)
+		for mount_id: String in cadences:
+			if not unit.mounts.any(func(socket: MountSocket) -> bool: return socket.id == mount_id):
+				errors.append("unknown_mount_cadence:" + unit.id + ":" + mount_id)
+		var overrides: Dictionary = unit_config.get("mount_limits", {})
 		for mount_id: String in overrides:
 			if not unit.mounts.any(func(socket: MountSocket) -> bool: return socket.id == mount_id):
 				errors.append("unknown_mount_limit:" + unit.id + ":" + mount_id)
@@ -117,6 +132,13 @@ func validate_world(world: SimulationWorld) -> PackedStringArray:
 			elif float(data.ammo_profiles[ammo_id].burst_radius_m) > 0.0 and effective_ammo(world, ammo_id).caliber_m < 0.075:
 				errors.append("light_ammo_cannot_have_timed_flak:" + ammo_id)
 	return errors
+
+## Fictional gameplay cadence: a ship's named mount may override the shared default.
+## The clock itself belongs to the mounted instance (WeaponState), not its definition.
+func mount_cycle_s(unit_id: String, mount_id: String, gun: WeaponDefinition) -> float:
+	var cadence: Dictionary = data.unit_profiles.get(unit_id, {}).get("mount_cadence_s", {})
+	var profile: Dictionary = data.weapon_profiles.get(gun.id, {})
+	return float(cadence.get(mount_id, profile.get("cycle_s", gun.cycle_s)))
 
 ## Optional per-station constraints only narrow the existing fictional weapon profile.
 func mount_envelope(unit_id: String, mount_id: String, gun: WeaponDefinition) -> Dictionary:

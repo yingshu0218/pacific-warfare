@@ -192,7 +192,7 @@ func _update_mount(world: SimulationWorld, unit: UnitState, mount: MountSocket, 
 			state.remaining_rounds[index] -= 1
 			count += 1
 	if count > 0:
-		state.cycle_remaining_s += float(p.get("cycle_s", gun.cycle_s))
+		state.cycle_remaining_s += config.mount_cycle_s(unit.definition_id, mount.id, gun)
 		fired_per_weapon[state.id] = int(fired_per_weapon.get(state.id, 0)) + count
 		runtime["shots_fired"] = int(runtime.get("shots_fired", 0)) + count
 		runtime.mount_status[mount.id] = "fired"

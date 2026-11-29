@@ -1,7 +1,7 @@
 extends "res://tests/fixtures/combat_test.gd"
 
-func gun_world() -> Dictionary:
-	var c: CombatConfig=FIX.config()
+func gun_world(c: CombatConfig = null) -> Dictionary:
+	if c == null: c=FIX.config()
 	# Durable witness isolates inventory/cadence from the separately tested damage chain.
 	c.data.unit_profiles.us_iowa_bb61_1944_12_28.structure=1000000.
 	c.data.unit_profiles.us_iowa_bb61_1944_12_28.part_durability=1000000.
@@ -50,6 +50,83 @@ func fixed_axis_case() -> void:
 	world.step_ticks(16)
 	expect(not world.drain_events().any(func(event: BattleEvent)->bool: return event.kind=="fired" and event.entity_id=="shooter"),"Side target does not fire the fixed guns by itself")
 
+func independent_cadences() -> void:
+	var config: CombatConfig=FIX.config()
+	var original: Dictionary=config.data.duplicate(true)
+	const YAMATO := "jp_yamato_1944_04"
+	var test_data: Dictionary=original.duplicate(true)
+	# Synthetic timings selected for this game test only.
+	test_data.unit_profiles[YAMATO]["mount_cadence_s"]={"main_01":0.4,"main_02":0.7}
+	expect(config.load_data(test_data).is_empty(),"Two different fictional cadences configure on mounts of the same weapon type")
+	var invalid: Dictionary=test_data.duplicate(true)
+	invalid.unit_profiles[YAMATO].mount_cadence_s.main_01=0
+	expect(not config.load_data(invalid).is_empty(),"Zero duration is rejected without replacing the existing config")
+	var a: Dictionary=gun_world(config)
+	var world: SimulationWorld=a.world
+	var shooter: UnitState=world.get_unit("shooter")
+	var one: WeaponState=shooter.weapons.main_01
+	var two: WeaponState=shooter.weapons.main_02
+	expect(one.definition_id==two.definition_id,"Both mount clocks use the exact same shared weapon definition")
+	var def: WeaponDefinition=a.frame.guns[one.definition_id]
+	expect(is_equal_approx(config.mount_cycle_s(YAMATO,"main_03",def),float(original.weapon_profiles[def.id].get("cycle_s",def.cycle_s))),"Unconfigured mount retains its default cycle")
+	var unknown_config := CombatConfig.new()
+	invalid=test_data.duplicate(true)
+	invalid.unit_profiles[YAMATO].mount_cadence_s["ghost"]=0.7
+	expect(unknown_config.load_data(invalid).is_empty() and unknown_config.validate_world(world).has("unknown_mount_cadence:"+YAMATO+":ghost"),"Unknown mount cadence key is flagged against active definitions")
+	for id: String in shooter.weapons:
+		if id not in ["main_01","main_02"]:
+			shooter.weapons[id].enabled=false
+	one.remaining_rounds.assign([3,0,0])
+	two.remaining_rounds.assign([3,0,0])
+	two.cycle_remaining_s=1.4
+	world.step_ticks(210)
+	var stamps := {"shooter/main_01": [],"shooter/main_02":[]}
+	for event: BattleEvent in world.drain_events():
+		if event.kind=="fired" and stamps.has(event.weapon_id):
+			stamps[event.weapon_id].append(event.tick)
+	var a_ticks: Array = stamps["shooter/main_01"]
+	var b_ticks: Array = stamps["shooter/main_02"]
+	expect(a_ticks.size()==3 and b_ticks.size()==3,"Both distinct clocks sustain all three synthetic events: "+str(stamps))
+	if a_ticks.size()==3 and b_ticks.size()==3:
+		expect(a_ticks[0]<b_ticks[0] and a_ticks[1]<b_ticks[1],"A mount’s initial cooldown does not stall the other mount: "+str(stamps))
+		expect(a_ticks[1]-a_ticks[0]==24 and a_ticks[2]-a_ticks[1]==24,"First mount repeats on its own 24-tick cadence")
+		expect(b_ticks[1]-b_ticks[0]==42 and b_ticks[2]-b_ticks[1]==42,"Second mount repeats on its own 42-tick cadence")
+
+func production_cadences() -> void:
+	for overlay_name: String in ["s14_expansion","s14_bombing"]:
+		var config: CombatConfig=FIX.config()
+		var overlay: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/combat/"+overlay_name+".json"))
+		var combined: Dictionary=config.data.duplicate(true)
+		for section: String in ["unit_profiles","weapon_profiles","ammo_profiles"]:
+			combined[section].merge(overlay.get(section,{}),false)
+		expect(config.load_data(combined).is_empty(),"Production combat config accepts the "+overlay_name+" overlay")
+		_verify_production_cadences(config,overlay_name)
+
+func _verify_production_cadences(config: CombatConfig,overlay_name: String) -> void:
+	var catalog: DefinitionCatalog=FIX.catalog()
+	var all_explicit := true
+	var all_defaults_preserved := true
+	var ship_count := 0
+	var mount_count := 0
+	for file: String in DirAccess.get_files_at("res://data/units"):
+		if not file.ends_with(".json"):
+			continue
+		var id := file.get_basename()
+		var unit: UnitDefinition=catalog.unit(id)
+		if unit.domain!="ship":
+			continue
+		ship_count += 1
+		var assigned: Dictionary=config.unit_profile(id).get("mount_cadence_s",{})
+		all_explicit=all_explicit and assigned.size()==unit.mounts.size()
+		for mount: MountSocket in unit.mounts:
+			mount_count += 1
+			all_explicit=all_explicit and assigned.has(mount.id)
+			var gun: WeaponDefinition=catalog.weapon(mount.weapon_definition_id)
+			var base := float(config.weapon_profile(gun.id).get("cycle_s",gun.cycle_s))
+			all_defaults_preserved=all_defaults_preserved and is_equal_approx(base,config.mount_cycle_s(id,mount.id,gun))
+	expect(ship_count==6 and mount_count==151 and all_explicit,"All 151 gun mounts across six registered ships are set in "+overlay_name)
+	expect(all_defaults_preserved,"All existing game defaults are preserved in "+overlay_name)
+
 func run_test() -> void:
 	var a: Dictionary=gun_world()
 	var world: SimulationWorld=a.world
@@ -97,4 +174,6 @@ func run_test() -> void:
 		remaining+=weapon.remaining_rounds[0]
 	expect(total==1 and remaining==2399 and limited.projectiles.capacity_rejections>0,"Physical projectile capacity is observable; refused shots do not consume ammunition")
 	fixed_axis_case()
+	independent_cadences()
+	production_cadences()
 	finish("weapon cycle")
