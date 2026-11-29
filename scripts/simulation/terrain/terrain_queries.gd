@@ -81,12 +81,13 @@ static func compile(source: Dictionary) -> Dictionary:
 		for v: Array in spec.outline_m: outline.append(SimData.vec3(v))
 		var count: int = outline.size()
 		var rings: int = int(spec.rings)
-		vertices.append(Vector3(center.x,_height_source(center,0.0,spec,source.pads),center.z))
+		var grades := _prepare_grade_areas(spec.get("grade_areas",[]))
+		vertices.append(Vector3(center.x,_height_source(center,0.0,spec,source.pads,grades),center.z))
 		for ring: int in range(1,rings+1):
 			var ratio: float = float(ring)/rings
 			for i: int in count:
 				var p: Vector3 = center.lerp(outline[i],ratio)
-				p.y = _height_source(p,ratio,spec,source.pads) if ring < rings else 0.0
+				p.y = _height_source(p,ratio,spec,source.pads,grades) if ring < rings else 0.0
 				vertices.append(p)
 		var indices: Array[int] = []
 		for i: int in count: indices.append_array([0,1+i,1+(i+1)%count])
@@ -141,12 +142,42 @@ static func compile(source: Dictionary) -> Dictionary:
 		result.max_height_m = maxf(result.max_height_m,center.y+half.y)
 	return result
 
-static func _height_source(p: Vector3, ratio: float, spec: Dictionary, pads: Array) -> float:
+# Authored gentle landforms are sampled with the terrain mesh, not painted on top.
+static func _prepare_grade_areas(rows: Array) -> Array[Dictionary]:
+	var prepared: Array[Dictionary] = []
+	for row: Dictionary in rows:
+		var outline := PackedVector2Array()
+		for v: Array in row.points_xz_m:
+			outline.append(Vector2(v[0],v[1]))
+		var bounds := Rect2(outline[0],Vector2.ZERO)
+		for point: Vector2 in outline:
+			bounds = bounds.expand(point)
+		prepared.append({"outline":outline,"bounds":bounds.grow(float(row.blend_m)),"row":row})
+	return prepared
+
+static func _height_source(p: Vector3, ratio: float, spec: Dictionary, pads: Array, grades: Array[Dictionary]) -> float:
 	var height: float = 9.0
 	for peak: Dictionary in spec.peaks:
 		var center: Vector3 = SimData.vec3(peak.position_m)
 		var distance: float = Vector2(p.x-center.x,p.z-center.z).length()/float(peak.radius_m)
 		height = maxf(height,float(peak.height_m)*exp(-distance*distance*1.8))
+	var xz := Vector2(p.x,p.z)
+	for grade: Dictionary in grades:
+		var bounds: Rect2 = grade.bounds
+		if not bounds.has_point(xz):
+			continue
+		var outline: PackedVector2Array = grade.outline
+		var row: Dictionary = grade.row
+		var weight := 1.0
+		if not Geometry2D.is_point_in_polygon(xz,outline):
+			var nearest_sq := INF
+			for i: int in outline.size():
+				var nearest := Geometry2D.get_closest_point_to_segment(xz,outline[i],outline[(i+1)%outline.size()])
+				nearest_sq = minf(nearest_sq,nearest.distance_squared_to(xz))
+			weight = 1.0-smoothstep(0.,float(row.blend_m),sqrt(nearest_sq))
+		var along := smoothstep(float(row.inland_z_m),float(row.coastal_z_m),p.z)
+		var level := lerpf(float(row.inland_height_m),float(row.coastal_height_m),along)
+		height = lerpf(height,level,weight)
 	# A narrow beach/rock shelf gives way to the mountain; no square plateau mountain.
 	height *= smoothstep(0.0,0.085,1.0-ratio)
 	for pad: Dictionary in pads:
