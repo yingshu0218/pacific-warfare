@@ -156,6 +156,7 @@ func _ready() -> void:
 		_layout())
 	cinema_button = _button(tools, "收起信息", func() -> void: cinema = not cinema; _layout())
 	sound_button = _button(tools, "启用声音", func() -> void: action.emit("sound", null))
+	_button(tools, "音效", func() -> void: action.emit("audio_settings",null))
 	salvo_button = _button(tools, "齐射轨迹", func() -> void: action.emit("salvo_replay",null))
 	set_salvo_replay(false,0)
 	_button(tools, "战报", func() -> void: report_panel.visible = not report_panel.visible)

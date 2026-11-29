@@ -4,6 +4,22 @@ extends Node3D
 ## Rendering-only bounded consumer. Caller supplies simulation-scaled elapsed time.
 const GEOMETRY: Script = preload("res://scripts/presentation/effects/combat_effect_geometry.gd")
 const SURFACE: Shader = preload("res://scripts/presentation/effects/effect_surface.gdshader")
+const AUDIO_MIX: Script = preload("res://scripts/presentation/effects/observer_audio_mix.gd")
+const AUDIO_CLIPS: Dictionary = {
+	"main": preload("res://assets/audio/au01/runtime/gun_heavy_event_shared_v02.wav"),
+	"secondary": preload("res://assets/audio/au01/runtime/gun_medium_event_shared_v01.wav"),
+	"aa": preload("res://assets/audio/au01/runtime/autocannon_event_shared_v01.wav"),
+	"small": preload("res://assets/audio/au01/runtime/machinegun_event_shared_v01.wav"),
+	"airburst": preload("res://assets/audio/au01/runtime/airburst_event_shared_v01.wav"),
+	"water": preload("res://assets/audio/au01/runtime/impact_water_event_shared_v01.wav"),
+	"metal": preload("res://assets/audio/au01/runtime/impact_metal_event_shared_v01.wav"),
+	"land": preload("res://assets/audio/au01/runtime/impact_land_event_shared_v01.wav"),
+	"plane": preload("res://assets/audio/au01/runtime/fighter_radial_power_cruise_shared_v01.wav"),
+	"ship": preload("res://assets/audio/au01/runtime/ship_propulsion_run_shared_v01.wav"),
+	"coast": preload("res://assets/audio/au01/runtime/ambient_coast_loop_shared_v01.ogg"),
+	"wind": preload("res://assets/audio/au01/runtime/ambient_wind_loop_shared_v01.ogg"),
+}
+const AUDIO_TRIM: Dictionary = {"main":-6.,"secondary":-10.,"aa":-15.,"small":-17.,"airburst":-12.,"water":-12.,"metal":-10.,"land":-12.}
 const EVENT_SMOKE: Array[String] = ["muzzle_smoke", "impact_smoke", "impact_dust", "burst", "self_destruct"]
 const DIRECTIONAL_FLASH: Array[String] = ["muzzle_flash", "blast_flash"]
 const SHELL_CALIBER_M: float = .075
@@ -20,7 +36,22 @@ const RESERVED_SHARE: Array[float] = [0., .18, .08, .12]
 @export var sound_capacity: int = 8
 var smoke_wind_direction: Vector2 = CloudSeaEnvironment.WIND.normalized()
 var effects_enabled: bool = true
-var sound_enabled: bool = true
+var sound_enabled: bool = true:
+	set(value):
+		if value==sound_enabled: return
+		sound_enabled=value
+		if not value: _stop_audio()
+		else: _update_ambient()
+var audio_paused: bool = false
+var audio_observer_position: Vector3 = Vector3.ZERO
+var _audio_clock: float = 0.
+var _audio_recent: Dictionary = {}
+var _audio_requests: Dictionary = {}
+var _ambient: Array[AudioStreamPlayer] = []
+var _loop_slots: Array[String] = []
+var _audio_step: float = 0.016
+var audio_routes: Dictionary = {}
+const LOOP_COUNT: int = 4
 var generation: int = -1
 var last_sequence: int = 0
 var dropped_visuals: int = 0
@@ -66,8 +97,17 @@ func _prepare() -> void:
 	else:
 		push_error("CombatEffects requires valid combat presentation profiles")
 	meshes = GEOMETRY.meshes()
-	for kind: String in ["heavy","light","impact","engine"]:
-		streams[kind] = CombatAudioBank.synthesize(kind)
+	streams = AUDIO_CLIPS.duplicate()
+	var ui_chime: AudioStreamWAV = CombatAudioBank.synthesize("interface")
+	streams["interface"] = ui_chime
+	for key: String in ["plane","ship","coast","wind"]:
+		var stream: AudioStream = streams[key].duplicate()
+		if stream is AudioStreamWAV:
+			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			stream.loop_end = maxi(1,roundi(stream.get_length()*stream.mix_rate))
+		elif stream is AudioStreamOggVorbis:
+			stream.loop = true
+		streams[key] = stream
 
 func consume(events: Array[BattleEvent], new_generation: int) -> void:
 	_prepare()
@@ -90,6 +130,7 @@ func consume(events: Array[BattleEvent], new_generation: int) -> void:
 		component_index = 0
 		_consume_event(event)
 		shown_events += 1
+	_flush_audio_requests()
 	_update_peak()
 
 func _consume_event(event: BattleEvent) -> void:
@@ -116,7 +157,7 @@ func _consume_event(event: BattleEvent) -> void:
 				_splash(event.position_m,size)
 			else:
 				_emit("dust",event.position_m,Vector3(1,1,0),size,3.)
-			_play(event.position_m,"impact",0.)
+			_play(event.position_m,"water" if event.data.surface=="sea" else "land",0.)
 
 func _fired(event: BattleEvent) -> void:
 	var caliber: float = float(event.data.caliber_m)
@@ -166,7 +207,14 @@ func _fired(event: BattleEvent) -> void:
 					material.set_shader_parameter("fixed_tracer",true)
 					material.set_shader_parameter("tint",Color(1.0,.51,.16,.99))
 			_draw_slot(slot)
-	_play(point,"heavy" if caliber > .1 else "light",0.)
+	_play(point,shot_audio_key(str(event.data.get("mount_role","")),caliber),0.)
+
+static func shot_audio_key(role: String, caliber: float) -> String:
+	if role=="main" or caliber>=.3: return "main"
+	if role in ["secondary","dual_purpose"]: return "secondary"
+	if role=="dedicated_aa" and caliber>=.02: return "aa"
+	if caliber>=.075: return "secondary"
+	return "small"
 
 func _set_axis(slot: Dictionary, axis: Vector3) -> void:
 	if slot.is_empty(): return
@@ -191,7 +239,10 @@ func _projectile_terminal(event: BattleEvent) -> void:
 				_emit("dust",point,Vector3.UP,clampf(caliber*18.,.25,2.),1.1)
 		_:
 			return
-	_play(point,"impact",-2.)
+	if event.kind=="airburst":
+		_play(point,"airburst",-2.)
+	else:
+		_play(point,{"sea":"water","ship":"metal","aircraft":"metal","ground":"land","building":"land"}.get(surface,"metal"),-2.)
 
 func _contact_blast(point: Vector3, surface: String, width: float, normal: Vector3) -> void:
 	var on_ship: bool = surface == "ship"
@@ -497,6 +548,7 @@ func _observer_width(point: Vector3, physical_width: float, pixels: float, maxim
 	return clampf(metres_per_pixel*pixels,physical_width,maximum_m)
 
 func advance(delta_s: float) -> void:
+	_audio_clock+=_audio_step if not audio_paused else 0.
 	_prepare()
 	var dt: float = maxf(0,delta_s)
 	elapsed_s += dt
@@ -625,55 +677,174 @@ func apply_presentation_units(frame_units: Dictionary) -> void:
 	unit_views = frame_units
 	_prepare()
 	_current_sources()
-	var ids: Array = unit_views.keys()
-	ids.sort()
-	var index: int = 0
-	for id: String in ids:
-		var unit: Dictionary = unit_views[id]
-		if not unit.active or departed_units.has(id) or not CombatPresence.is_present(unit.get("module_data",{})): continue
-		var data: Dictionary = unit.get("module_data",{})
-		if unit_domains.get(str(unit.get("definition_id","")),"")=="ground" or data.has("ground_initial"): continue
-		if float(data.get("damage",{}).get("propulsion_factor",1.))<=.001: continue
-		if index >= 4: break
-		if engine_sources.size() <= index:
-			var engine: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
-			# Fixed Web template sample playback retains many native audio nodes.
-			# The engine mixer keeps the same spatial audio in a bounded output graph.
-			if OS.has_feature("web"): engine.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
-			engine.stream = streams.engine
-			engine.unit_size = 80
-			engine.max_distance = 1800
-			engine.volume_db = -28
-			add_child(engine)
-			engine_sources.append(engine)
-		var engine: AudioStreamPlayer3D = engine_sources[index]
-		engine.position = unit.position_m
-		engine.pitch_scale = .8 + minf((unit.velocity_mps as Vector3).length()/300.,.5)
-		if sound_enabled and not engine.playing: engine.play()
-		if not sound_enabled: engine.stop()
-		index += 1
-	for extra: int in range(index,engine_sources.size()): engine_sources[extra].stop()
+	_update_loop_sources()
+	_update_ambient()
+
+func set_audio_paused(value: bool) -> void:
+	if value==audio_paused: return
+	audio_paused=value
+	_audio_requests.clear()
+	for player: AudioStreamPlayer3D in sounds: player.stream_paused=value
+	for player: AudioStreamPlayer3D in engine_sources: player.stream_paused=value
+	for player: AudioStreamPlayer in _ambient: player.stream_paused=value
+	if not value: _update_ambient()
+
+func set_audio_observer(point: Vector3, delta_s: float) -> void:
+	audio_observer_position=point
+	_audio_step=clampf(delta_s,0.,.1)
+
+func _stop_audio() -> void:
+	_audio_requests.clear()
+	_audio_recent.clear()
+	for player: AudioStreamPlayer3D in sounds: player.stop()
+	for player: AudioStreamPlayer3D in engine_sources: player.stop()
+	for player: AudioStreamPlayer in _ambient: player.stop()
+	var interface: AudioStreamPlayer=get_node_or_null("InterfaceAudio") as AudioStreamPlayer
+	if interface!=null: interface.stop()
+
+func _eligible_engine(id: String) -> bool:
+	if not unit_views.has(id) or departed_units.has(id): return false
+	var unit: Dictionary = unit_views[id]
+	var data: Dictionary = unit.get("module_data",{})
+	return bool(unit.get("active",false)) and CombatPresence.is_present(data) and not data.has("ground_initial") and unit_domains.get(str(unit.get("definition_id","")),"")!="ground" and float(data.get("damage",{}).get("propulsion_factor",1.))>.001
+
+func _update_loop_sources() -> void:
+	if not sound_enabled or audio_paused: return
+	var candidates: Array[String] = []
+	for id: String in unit_views:
+		if _eligible_engine(id) and audio_observer_position.distance_to(unit_views[id].position_m)<4300.:
+			candidates.append(id)
+	candidates.sort_custom(func(a: String,b: String) -> bool:
+		var da: float=audio_observer_position.distance_to(unit_views[a].position_m)-(145. if a in _loop_slots else 0.)
+		var db: float=audio_observer_position.distance_to(unit_views[b].position_m)-(145. if b in _loop_slots else 0.)
+		return a<b if is_equal_approx(da,db) else da<db)
+	while candidates.size()>LOOP_COUNT: candidates.pop_back()
+	for i: int in engine_sources.size():
+		var id: String = _loop_slots[i]
+		if id.is_empty(): continue
+		var engine: AudioStreamPlayer3D = engine_sources[i]
+		if not _eligible_engine(id):
+			engine.stop()
+			_loop_slots[i]=""
+		elif id not in candidates:
+			engine.volume_db=move_toward(engine.volume_db,-60.,_audio_step*150.)
+			if engine.volume_db<=-59.:
+				engine.stop()
+				_loop_slots[i]=""
+	for id: String in candidates:
+		var index: int = _loop_slots.find(id)
+		if index<0:
+			index=_loop_slots.find("")
+			if index<0:
+				if engine_sources.size()>=LOOP_COUNT: continue
+				index=engine_sources.size()
+				var new_engine: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+				new_engine.bus=_audio_bus("Machinery")
+				if OS.has_feature("web"): new_engine.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
+				new_engine.unit_size=180.
+				new_engine.max_distance=5000.
+				add_child(new_engine)
+				engine_sources.append(new_engine)
+				_loop_slots.append("")
+			_loop_slots[index]=id
+			var new_source: AudioStreamPlayer3D = engine_sources[index]
+			var unit: Dictionary=unit_views[id]
+			var is_air: bool=unit_domains.get(str(unit.get("definition_id","")),"")=="aircraft" or unit.module_data.has("aircraft_motion")
+			new_source.stream=streams["plane" if is_air else "ship"]
+			new_source.volume_db=-60.
+		var player: AudioStreamPlayer3D=engine_sources[index]
+		var unit: Dictionary=unit_views[id]
+		var speed: float=(unit.velocity_mps as Vector3).length()
+		player.position=unit.position_m
+		player.pitch_scale=.82+minf(speed/390.,.4)
+		player.volume_db=move_toward(player.volume_db,-23.,_audio_step*105.)
+		if not player.playing:
+			player.stream_paused=false
+			player.play()
+
+func _update_ambient() -> void:
+	if not is_inside_tree() or not sound_enabled or audio_paused or not _has_observer_bus(): return
+	_prepare()
+	if _ambient.is_empty():
+		for key: String in ["coast","wind"]:
+			var layer: AudioStreamPlayer = AudioStreamPlayer.new()
+			layer.bus=_audio_bus("Environment")
+			if OS.has_feature("web"): layer.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
+			layer.stream=streams[key]
+			layer.volume_db=-30.
+			add_child(layer)
+			_ambient.append(layer)
+	var altitude: float=smoothstep(80.,1550.,maxf(0.,audio_observer_position.y))
+	for i: int in _ambient.size():
+		var target: float=lerpf(-24.,-41.,altitude) if i==0 else lerpf(-34.,-25.,altitude)
+		var layer: AudioStreamPlayer=_ambient[i]
+		layer.volume_db=move_toward(layer.volume_db,target,_audio_step*45.)
+		if not layer.playing:
+			layer.stream_paused=false
+			layer.play()
+
+func _has_observer_bus() -> bool:
+	return AudioServer.get_bus_index(AUDIO_MIX.bus_name("Master"))>=0
+
+func _audio_bus(key: String) -> StringName:
+	return AUDIO_MIX.bus_name(key) if _has_observer_bus() else &"Master"
+
+func play_interface() -> void:
+	if not sound_enabled or not is_inside_tree(): return
+	var interface: AudioStreamPlayer= get_node_or_null("InterfaceAudio") as AudioStreamPlayer
+	if interface==null:
+		interface=AudioStreamPlayer.new()
+		interface.name="InterfaceAudio"
+		interface.bus=_audio_bus("Interface")
+		if OS.has_feature("web"): interface.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
+		interface.stream=streams["interface"]
+		interface.volume_db=-24.
+		add_child(interface)
+	interface.play()
 
 func _play(point: Vector3, kind: String, volume_db: float) -> void:
-	if not sound_enabled or elapsed_s-emission_time_s > .25: return
-	var player: AudioStreamPlayer3D
-	for candidate: AudioStreamPlayer3D in sounds:
-		if not candidate.playing:
-			player = candidate
-			break
-	if player == null:
-		if sounds.size() >= sound_capacity: return
-		player = AudioStreamPlayer3D.new()
-		if OS.has_feature("web"): player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
-		player.unit_size = 90
-		player.max_distance = 10000
-		add_child(player)
-		sounds.append(player)
-	player.position = point
-	player.stream = streams[kind]
-	player.volume_db = volume_db - 7.
-	player.pitch_scale = 1.
-	player.play()
+	if not sound_enabled or audio_paused or elapsed_s-emission_time_s>.25: return
+	if kind=="impact": kind="land"
+	if not streams.has(kind): return
+	var d: float = audio_observer_position.distance_to(point)
+	var range_m: float = 950. if kind in ["aa","small"] else 3600. if kind in ["secondary","water","metal","airburst"] else 6500.
+	if d>range_m: return
+	var key: String=kind+":"+str(floori(emission_time_s*(12. if kind in ["aa","small"] else 9.)))
+	var existing: Dictionary=_audio_requests.get(key,{})
+	if existing.is_empty() or d<existing.distance:
+		_audio_requests[key]={"kind":kind,"point":point,"distance":d,"gain":volume_db}
+
+func _flush_audio_requests() -> void:
+	if _audio_requests.is_empty(): return
+	var requests: Array=_audio_requests.values()
+	_audio_requests.clear()
+	requests.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:return float(a.distance)<float(b.distance))
+	for row: Dictionary in requests.slice(0,6):
+		var kind: String=row.kind
+		var throttle: float=.095 if kind in ["aa","small"] else .11
+		if _audio_clock-float(_audio_recent.get(kind,-10.))<throttle: continue
+		var player: AudioStreamPlayer3D
+		for candidate: AudioStreamPlayer3D in sounds:
+			if not candidate.playing:
+				player=candidate
+				break
+		if player==null:
+			if sounds.size()>=sound_capacity: continue
+			player=AudioStreamPlayer3D.new()
+			player.bus=_audio_bus("Combat")
+			if OS.has_feature("web"): player.playback_type=AudioServer.PLAYBACK_TYPE_STREAM
+			add_child(player)
+			sounds.append(player)
+		player.position=row.point
+		player.stream=streams[kind]
+		player.unit_size=270. if kind=="main" else 180. if kind in ["secondary","water","metal","land","airburst"] else 90.
+		player.max_distance=6500. if kind=="main" else 3600.
+		player.volume_db=float(row.gain)+float(AUDIO_TRIM.get(kind,-14.))
+		player.pitch_scale=1.
+		player.stream_paused=false
+		player.play()
+		_audio_recent[kind]=_audio_clock
+		audio_routes[kind]=int(audio_routes.get(kind,0))+1
 
 func _end_tracer(event: BattleEvent) -> void:
 	var id: String = str(event.data.projectile_id)
@@ -720,8 +891,9 @@ func clear(new_generation: int = -1) -> void:
 	for slot: Dictionary in slots:
 		slot.active = false
 		(slot.mesh as MeshInstance3D).visible = false
-	for player: AudioStreamPlayer3D in sounds: player.stop()
-	for player: AudioStreamPlayer3D in engine_sources: player.stop()
+	_stop_audio()
+	audio_routes.clear()
+	_audio_clock=0.
 
 func statistics() -> Dictionary:
 	var active: int = 0

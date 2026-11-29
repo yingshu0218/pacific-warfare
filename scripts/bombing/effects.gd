@@ -11,4 +11,4 @@ func _consume_event(event: BattleEvent) -> void:
 		_splash(event.position_m,clampf(width*.52,.7,17.))
 	else:
 		_contact_blast(event.position_m,surface,width,event.data.get("normal",Vector3.UP))
-	_play(event.position_m,"impact",-2.)
+	_play(event.position_m,"water" if surface=="sea" else "metal" if surface=="ship" else "land",-2.)

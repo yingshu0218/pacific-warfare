@@ -24,6 +24,11 @@ var _ui_timer_s: float = 0.0
 var _last_time_s: float = 0.0
 var _report_shown: bool = false
 var _sound_enabled: bool = false
+const AUDIO_MIX: Script = preload("res://scripts/presentation/effects/observer_audio_mix.gd")
+const AUDIO_DIALOG: Script = preload("res://ui/observer_audio_dialog.gd")
+var audio_mix: AUDIO_MIX
+var audio_dialog: AUDIO_DIALOG
+
 var _web_probe: WebRunProbe
 var presentation_events: Array[BattleEvent] = []
 var _pending_presentation_events: Array[BattleEvent] = []
@@ -36,6 +41,7 @@ func _ready() -> void:
 	get_window().focus_exited.connect(camera.release_input)
 	get_viewport().gui_focus_changed.connect(func(control: Control) -> void:
 		if control != null: camera.release_input())
+	audio_mix = AUDIO_MIX.new()
 	effects = _create_effects()
 	effects.sound_enabled = false
 	effects.effect_capacity = 384
@@ -46,6 +52,10 @@ func _ready() -> void:
 	add_child(hud)
 	hud.action.connect(_action)
 	hud.order_selected.connect(_locate_order)
+	audio_dialog = AUDIO_DIALOG.new()
+	audio_dialog.mix = audio_mix
+	audio_dialog.theme = hud.root.theme
+	hud.root.add_child(audio_dialog)
 	session = FirstPlayableSession.new()
 	var errors: PackedStringArray = session.load_battle(scenario_path)
 	if not errors.is_empty():
@@ -96,6 +106,7 @@ func _ready() -> void:
 func _process(delta_s: float) -> void:
 	if not running: return
 	var begin_us: int = Time.get_ticks_usec()
+	effects.set_audio_observer(camera.global_position,delta_s)
 	var events: Array[BattleEvent] = session.advance(delta_s, 16)
 	var advance_us: int = Time.get_ticks_usec()
 	apply_presentation(events)
@@ -149,15 +160,10 @@ func apply_presentation(events: Array[BattleEvent]) -> void:
 			wake.visible = bool(view.active) and (view.velocity_mps as Vector3).length() > 0.5
 			wake.transform = Transform3D(Basis.from_euler(Vector3(0, view.rotation_rad.y, 0)), view.position_m + Vector3.UP * 0.09)
 	# Age existing visuals first, so newly consumed flashes are visible even at high speed.
+	effects.set_audio_paused(session.world.paused)
 	effects.advance(simulation_delta_s)
 	effects.consume(presentation_events, session.world.generation)
 	effects.apply_presentation_units(session.presentation_units)
-	# Web sample playback resumes by creating a new Web Audio source. Reapplying
-	# false each frame can repeatedly restart looping sources in the fixed engine.
-	for player: AudioStreamPlayer3D in effects.sounds:
-		if player.stream_paused != session.world.paused: player.stream_paused = session.world.paused
-	for player: AudioStreamPlayer3D in effects.engine_sources:
-		if player.stream_paused != session.world.paused: player.stream_paused = session.world.paused
 	camera.consume(presentation_events)
 	environment_view.advance(session.presentation_time_s)
 	if map_view != null: map_view.advance(session.presentation_time_s)
@@ -178,6 +184,7 @@ func _action(kind: String, value: Variant) -> void:
 	match kind:
 		"pause":
 			if session.ended_reason.is_empty(): session.world.set_paused(not session.world.paused)
+			effects.set_audio_paused(session.world.paused)
 		"speed": session.world.set_time_scale(float(value))
 		"camera": camera.set_mode(str(value))
 		"follow": camera.follow(str(value))
@@ -185,6 +192,9 @@ func _action(kind: String, value: Variant) -> void:
 			if map_view != null:
 				for point: Dictionary in map_view.presentation_viewpoints():
 					if point.id == str(value): camera.locate_map(point)
+		"audio_settings":
+			effects.play_interface()
+			audio_dialog.popup_centered()
 		"sound":
 			_sound_enabled = not _sound_enabled
 			effects.sound_enabled = _sound_enabled

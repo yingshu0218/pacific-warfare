@@ -587,7 +587,21 @@
     "scenes/ships/yamato_class_archive/yamato_gallery_builder.gd",
     "scripts/presentation/models/archive_finish.gd",
     "scripts/presentation/models/archive_finish_hook.gd",
-    "scripts/presentation/state/observed_salvos.gd"
+    "scripts/presentation/state/observed_salvos.gd",
+    "assets/audio/au01/runtime/airburst_event_shared_v01.wav",
+    "assets/audio/au01/runtime/ambient_coast_loop_shared_v01.ogg",
+    "assets/audio/au01/runtime/ambient_wind_loop_shared_v01.ogg",
+    "assets/audio/au01/runtime/autocannon_event_shared_v01.wav",
+    "assets/audio/au01/runtime/fighter_radial_power_cruise_shared_v01.wav",
+    "assets/audio/au01/runtime/gun_heavy_event_shared_v02.wav",
+    "assets/audio/au01/runtime/gun_medium_event_shared_v01.wav",
+    "assets/audio/au01/runtime/impact_land_event_shared_v01.wav",
+    "assets/audio/au01/runtime/impact_metal_event_shared_v01.wav",
+    "assets/audio/au01/runtime/impact_water_event_shared_v01.wav",
+    "assets/audio/au01/runtime/machinegun_event_shared_v01.wav",
+    "assets/audio/au01/runtime/ship_propulsion_run_shared_v01.wav",
+    "scripts/presentation/effects/observer_audio_mix.gd",
+    "ui/observer_audio_dialog.gd"
   ],
   "baseline_hashes": {
     "assets/scenery/port_support/prop_mesh.gd": null,
@@ -1166,7 +1180,21 @@
     "scenes/ships/yamato_class_archive/yamato_gallery_builder.gd": "f6c2cde77d7f7d3cbb4b0f9da20b73d1fdd72da7cb9679bf98f783e134561481",
     "scripts/presentation/models/archive_finish.gd": "d57c56deb74d4075afdc4e63ab929cbf1b497dee72ff7cf3f89a23bfef1ae63f",
     "scripts/presentation/models/archive_finish_hook.gd": "0c7c69276b5c0ce41afea3ffbd4bbbfba7f5296ad1170e5f8a51e2f972f96f6b",
-    "scripts/presentation/state/observed_salvos.gd": "23fd197054957de4ff07eb09546920bc26e6677111de339c0605a0813255d63f"
+    "scripts/presentation/state/observed_salvos.gd": "23fd197054957de4ff07eb09546920bc26e6677111de339c0605a0813255d63f",
+    "assets/audio/au01/runtime/airburst_event_shared_v01.wav": null,
+    "assets/audio/au01/runtime/ambient_coast_loop_shared_v01.ogg": null,
+    "assets/audio/au01/runtime/ambient_wind_loop_shared_v01.ogg": null,
+    "assets/audio/au01/runtime/autocannon_event_shared_v01.wav": null,
+    "assets/audio/au01/runtime/fighter_radial_power_cruise_shared_v01.wav": null,
+    "assets/audio/au01/runtime/gun_heavy_event_shared_v02.wav": null,
+    "assets/audio/au01/runtime/gun_medium_event_shared_v01.wav": null,
+    "assets/audio/au01/runtime/impact_land_event_shared_v01.wav": null,
+    "assets/audio/au01/runtime/impact_metal_event_shared_v01.wav": null,
+    "assets/audio/au01/runtime/impact_water_event_shared_v01.wav": null,
+    "assets/audio/au01/runtime/machinegun_event_shared_v01.wav": null,
+    "assets/audio/au01/runtime/ship_propulsion_run_shared_v01.wav": null,
+    "scripts/presentation/effects/observer_audio_mix.gd": null,
+    "ui/observer_audio_dialog.gd": null
   },
   "candidate_source_manifest": "docs/showcase/acceptance/2026-11-21-qingjia-runtime.json"
 }
