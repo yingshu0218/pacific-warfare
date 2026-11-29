@@ -9,8 +9,6 @@ const BOFORS_QUAD_SCENE: PackedScene = preload("../scenes/weapons/bofors_40mm_qu
 const OERLIKON_SINGLE_SCENE: PackedScene = preload("../scenes/weapons/oerlikon_20mm_single.tscn")
 const AIRCRAFT_CATAPULT_SCENE: PackedScene = preload("../scenes/equipment/aircraft_catapult_turntable.tscn")
 const AIRCRAFT_CRANE_SCENE: PackedScene = preload("../scenes/equipment/aircraft_crane_lattice.tscn")
-const MEASURE_32_SHADER: Shader = preload("../shaders/iowa_measure32_1b.gdshader")
-const CAMOUFLAGE_MASK: Script = preload("iowa_camouflage_mask.gd")
 const SIMULATION_SCRIPT = preload("iowa_simulation.gd")
 
 @export var viewer_motion_enabled: bool = true
@@ -28,7 +26,7 @@ var mount_foundations_root: Node3D
 var equipment_root: Node3D
 var simulation: IowaSimulation
 # Gallery can depict date-specific equipment without replacing the abstract game socket.
-var show_archive_aft_roof: bool = true
+var archive_verified_aa_only: bool = true
 var weapon_mounts: Array[IowaWeaponMount] = []
 var mount_index: Dictionary = {}
 var configuration: Dictionary = {}
@@ -48,6 +46,8 @@ func _ready() -> void:
 	geometry_parent = equipment_root
 	_build_deck_equipment()
 	_build_mounts()
+	for mount: IowaWeaponMount in weapon_mounts:
+		mount.apply_fleet_gray(palette.turret)
 	if batch_static_parts:
 		_batch_static_tree(self)
 	if viewer_motion_enabled:
@@ -81,45 +81,28 @@ func _load_configuration() -> Dictionary:
 	return {}
 
 func _make_palette() -> void:
-	var camouflage: Dictionary = configuration.get("camouflage", {})
-	var camouflage_colors: Dictionary = camouflage.get("colors", {})
-	var hull_camo: ShaderMaterial = _create_camouflage_material(camouflage_colors, Color.WHITE, true)
-	var superstructure_camo: ShaderMaterial = _create_camouflage_material(camouflage_colors, Color.WHITE, false)
-	var dark_superstructure_camo: ShaderMaterial = _create_camouflage_material(camouflage_colors, Color("c5cbd0"), false)
+	# Shared fleet gray. Retain historic paint data on disk for research, not as a UI style.
+	var fleet_gray: StandardMaterial3D = GEOMETRY.material(Color("596169"))
 	palette = {
-		"hull": hull_camo,
-		"hull_below": GEOMETRY.material(Color("574f4b"), 0.8),
+		"hull": fleet_gray,
+		"hull_below": fleet_gray,
 		"hull_edge": GEOMETRY.material(Color("454f57"), 0.72),
-		"deck": GEOMETRY.material(Color(str(camouflage_colors.get("deck_blue_20_b", "35434d"))), 0.9),
+		"deck": GEOMETRY.material(Color("474e53"), 0.9),
 		"deck_detail": GEOMETRY.material(Color("46535c"), 0.82),
-		"superstructure": superstructure_camo,
-		"superstructure_dark": dark_superstructure_camo,
-		"mount_camo": _create_camouflage_material(camouflage_colors, Color.WHITE, false),
-		"turret": GEOMETRY.material(Color("707a7f"), 0.78),
-		"turret_roof": GEOMETRY.material(Color("8b9294"), 0.78),
-		"barbettes": GEOMETRY.material(Color("59636a"), 0.78),
+		"superstructure": fleet_gray,
+		"superstructure_dark": GEOMETRY.material(Color("555e66"), 0.82),
+		"turret": fleet_gray,
+		"turret_roof": GEOMETRY.material(Color("596169"), 0.82),
+		"barbettes": fleet_gray,
 		"gunmetal": GEOMETRY.material(Color("414a50"), 0.68, 0.18),
-		"steel": GEOMETRY.material(Color("a0a6a7"), 0.68, 0.12),
-		"railings": GEOMETRY.material(Color("9aa2a3"), 0.74, 0.08),
+		"steel": GEOMETRY.material(Color("778087"), 0.72, 0.12),
+		"railings": GEOMETRY.material(Color("81898d"), 0.74, 0.08),
 		"dark_glass": GEOMETRY.material(Color("202d34"), 0.32, 0.16),
 		"port_buckler": GEOMETRY.material(Color("343d42"), 0.96),
 		"seat": GEOMETRY.material(Color("465056"), 0.86),
-		"mast": GEOMETRY.material(Color("788287"), 0.78),
-		"waterline": GEOMETRY.material(Color("313a40"), 0.72)
+		"mast": GEOMETRY.material(Color("64717b"), 0.78),
+		"waterline": fleet_gray
 	}
-
-func _create_camouflage_material(colors: Dictionary, tint: Color, paint_underwater: bool) -> ShaderMaterial:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = MEASURE_32_SHADER
-	material.set_shader_parameter("camouflage_mask", CAMOUFLAGE_MASK.texture())
-	material.set_shader_parameter("navy_blue", Color(str(colors.get("navy_blue_5_n", "40515b"))))
-	material.set_shader_parameter("light_gray", Color(str(colors.get("light_gray_5_l", "a5acad"))))
-	material.set_shader_parameter("deck_blue", Color(str(colors.get("deck_blue_20_b", "35434d"))))
-	material.set_shader_parameter("anti_fouling_red", Color(str(colors.get("anti_fouling_red", "70463d"))))
-	material.set_shader_parameter("tint", tint)
-	material.set_shader_parameter("paint_underwater", paint_underwater)
-	material.set_shader_parameter("paint_decks", true)
-	return material
 
 func _make_hull_stations() -> void:
 	hull_stations.clear()
@@ -586,20 +569,10 @@ func _build_mounts() -> void:
 		record["initial_heading_deg"] = 0.0
 		_new_modular_mount(record, _create_turret_roof_station_marker(record, "bofors_40mm"), phase_index)
 		phase_index += 1
-	for id: String in ["bofors_01","bofors_02","bofors_13","bofors_18"]:
-		var gun: IowaWeaponMount=mount_index[id] as IowaWeaponMount
-		var at: Vector3=gun.station_marker.position
-		var screen: Array[Dictionary]=[]
-		for index: int in range(13):
-			var a: float=PI*.2+float(index)*PI*1.6/13.
-			var b: float=PI*.2+float(index+1)*PI*1.6/13.
-			var one:=Vector3(at.x+1.80*cos(a),0.,at.z+1.80*sin(a))
-			var two:=Vector3(at.x+1.80*cos(b),0.,at.z+1.80*sin(b))
-			one.y=_deck_height_at(one.z)+.34
-			two.y=_deck_height_at(two.z)+.34
-			var mid: Vector3=(one+two)*.5
-			screen.append({"center":mid,"size":Vector3(.13,.68,one.distance_to(two)+.024),"rotation":Vector3(0.,atan2(two.x-one.x,two.z-one.z),0.)})
-		GEOMETRY.add_box_batch(hull_root,"ForecastleOpenTub_"+id,screen,palette.deck_detail)
+	if not archive_verified_aa_only:
+		for id: String in ["bofors_01","bofors_02","bofors_13","bofors_18"]:
+			var gun: IowaWeaponMount=mount_index[id] as IowaWeaponMount
+			_add_forecastle_tub(id,gun.station_marker.position)
 
 	var oerlikon_count: int = 0
 	for pair_record: Dictionary in configuration.get("oerlikon_20mm_pairs", []):
@@ -626,23 +599,6 @@ func _build_mounts() -> void:
 		phase_index += 1
 		oerlikon_count += 1
 
-	# Complete the gallery silhouette without changing the existing battle inventory.
-	for pair_record: Dictionary in configuration.get("oerlikon_20mm_display_pairs", []):
-		for side: float in [-1.0, 1.0]:
-			var z: float = float(pair_record.z)
-			var half_x: float = minf(float(pair_record.half_x), _half_breadth_at(z) - 1.12)
-			var record: Dictionary = {"id":"oerlikon_%02d" % (oerlikon_count + 1),
-				"name":"20mm Oerlikon Single · display", "type":"oerlikon_20mm", "x":side * half_x,
-				"z":z, "surface":"weather_deck", "initial_heading_deg":70.0 if side < 0.0 else -70.0,
-				"placement_status":"display_only_provisional_1944_fit"}
-			var station: Marker3D = _create_deck_station_marker(record, "oerlikon_20mm")
-			station.set_meta("display_only", true)
-			var mount: IowaWeaponMount = _new_modular_mount(record, station, phase_index)
-			mount.moving = false
-			mount.automatic_demo = false
-			phase_index += 1
-			oerlikon_count += 1
-
 	for source_record: Dictionary in configuration.get("oerlikon_20mm_display_stations", []):
 		var record: Dictionary = source_record.duplicate(true)
 		record["id"] = "oerlikon_%02d" % (oerlikon_count + 1)
@@ -663,22 +619,56 @@ func _build_mounts() -> void:
 		_attach_display_mount(record, station, phase_index)
 		oerlikon_count += 1
 		phase_index += 1
-	# The archive profile shows the aft roof installation without changing the
-	# game definition. Keep the original abstract gameplay socket for compatibility.
-	var aft: Dictionary = configuration.get("bofors_40mm_display_turret_iii", {}).duplicate(true)
-	if show_archive_aft_roof and not aft.is_empty():
-		var old: IowaWeaponMount = mount_index.get(str(aft.replaces_visual)) as IowaWeaponMount
-		if old != null:
-			old.foundation_base_node.hide()
-			old.station_marker.set_meta("historical_hidden",true)
-			aft["id"] = "bofors_roof_display"
-			aft["name"] = "40mm Quad Bofors · Turret III display"
-			aft["type"] = "bofors_40mm"
-			aft["placement_status"] = "nhhc_june_1944_roof_group"
-			var station: Marker3D = _create_turret_roof_station_marker(aft, "bofors_40mm")
-			_attach_display_mount(aft, station, phase_index)
+	# Roof weapons share the same low splinter shield visible in the archive angle.
+	var second: IowaWeaponMount=main_mounts.get("main_02")
+	if second!=null:
+		var host: Node3D=second.housing_root.get_node("StationMountPoints") as Node3D
+		GEOMETRY.add_box(host,"ArchiveT2FrontSplinterShield",Vector3(0.,.32,-6.18),Vector3(5.85,.64,.11),palette.turret)
+		for side: float in [-1.,1.]:
+			GEOMETRY.add_box(host,"ArchiveT2SideSplinterShield",Vector3(side*2.89,.32,-5.03),Vector3(.105,.64,2.35),palette.turret)
+	# In the December evidence view, leave unconstrained regions blank. Preserve
+	# normal gameplay mount counts and transforms in its distinct abstract fit.
+	if archive_verified_aa_only:
+		for mount: IowaWeaponMount in weapon_mounts:
+			if mount.mount_type not in ["bofors_40mm","oerlikon_20mm"]: continue
+			if mount.station_marker.get_meta("display_only",false): continue
+			mount.foundation_base_node.hide()
+			mount.station_marker.set_meta("historical_hidden",true)
+			mount.automatic_demo=false
+			mount.moving=false
+		var fit: int=0
+		for pair: Dictionary in configuration.get("bofors_evidence_bow_pairs",[]):
+			for side: float in [-1.,1.]:
+				var record: Dictionary={"id":"bofors_archive_bow_%02d" % (fit+1),
+					"name":"40mm Quad Bofors · December bow group", "type":"bofors_40mm",
+					"x":side*float(pair.half_x),"z":pair.z,"surface":"weather_deck",
+					"initial_heading_deg":35.0*side,"placement_status":"december_bow_group_visual_estimate"}
+				var station: Marker3D=_create_deck_station_marker(record,"bofors_40mm")
+				_attach_display_mount(record,station,phase_index)
+				_add_forecastle_tub(str(record.id),station.position)
+				var mounted: IowaWeaponMount=mount_index[record.id] as IowaWeaponMount
+				# Separate open front screen; rails at the sides and rear stay open.
+				for panel: int in range(5):
+					var x: float=(float(panel)-2.)*.39
+					GEOMETRY.add_box(mounted.housing_root,"ArchiveBowSlotPanel_%d" % panel,
+						Vector3(x,1.27,-.74),Vector3(.22,.63,.075),palette.turret)
+				fit+=1
+				phase_index+=1
 
 	geometry_parent = hull_root
+
+func _add_forecastle_tub(id: String, at: Vector3) -> void:
+	var screen: Array[Dictionary]=[]
+	for index: int in range(13):
+		var a: float=PI*.18+float(index)*PI*1.64/13.
+		var b: float=PI*.18+float(index+1)*PI*1.64/13.
+		var one:=Vector3(at.x+1.80*cos(a),0.,at.z+1.80*sin(a))
+		var two:=Vector3(at.x+1.80*cos(b),0.,at.z+1.80*sin(b))
+		one.y=_deck_height_at(one.z)+.34
+		two.y=_deck_height_at(two.z)+.34
+		var mid: Vector3=(one+two)*.5
+		screen.append({"center":mid,"size":Vector3(.13,.68,one.distance_to(two)+.024),"rotation":Vector3(0.,atan2(two.x-one.x,two.z-one.z),0.)})
+	GEOMETRY.add_box_batch(hull_root,"ForecastleOpenTub_"+id,screen,palette.deck_detail)
 
 func _attach_display_mount(record: Dictionary, station: Marker3D, phase_index: int) -> void:
 	if station == null: return

@@ -14,7 +14,7 @@ func _run() -> void:
 	root.add_child(ship)
 	await process_frame
 	var failures: PackedStringArray = PackedStringArray()
-	var expected_counts: Dictionary = {"main_16in":3,"secondary_5in":10,"bofors_40mm":19,"oerlikon_20mm":52}
+	var expected_counts: Dictionary = {"main_16in":3,"secondary_5in":10,"bofors_40mm":4,"oerlikon_20mm":6}
 	var actual_counts: Dictionary = ship.get_weapon_counts()
 	if actual_counts != expected_counts:
 		failures.append("mount inventory mismatch: %s" % JSON.stringify(actual_counts))
@@ -35,11 +35,10 @@ func _run() -> void:
 			failures.append("mount or foundation misses declared station: %s (%s)" % [mount.mount_id, mount.support_surface])
 	var light_roof: Array[IowaWeaponMount]=ship.get_weapon_mounts().filter(func(m: IowaWeaponMount) -> bool:
 		return m.mount_type=="oerlikon_20mm" and m.support_target_id=="main_02")
-	var heavy_roof: IowaWeaponMount=ship.get_mount_by_id("bofors_roof_display")
-	if light_roof.size()!=3 or heavy_roof==null or heavy_roof.support_target_id!="main_03":
+	if light_roof.size()!=3:
 		failures.append("archive roof mount groups differ")
-	if ship.get_weapon_mounts().size() != 85:
-		failures.append("expected 85 roots, including the unrendered game-compatible proxy for the aft roof mount")
+	if ship.get_weapon_mounts().size() != 68:
+		failures.append("expected 68 roots: 58 existing and ten display-only archived group estimates")
 	var controlled_mount: IowaWeaponMount = ship.get_mount_by_id("main_01")
 	var untouched_mount: IowaWeaponMount = ship.get_mount_by_id("main_02")
 	if controlled_mount == null or untouched_mount == null:
@@ -66,7 +65,7 @@ func _run() -> void:
 					failures.append("command moved another mount root")
 					break
 	if failures.is_empty():
-		print("PASS: archival fit (84 visible mounts); 3 shared-scene main turrets, installation contact, and per-gun elevation verified")
+		print("PASS: evidence-only fit (23 visible mounts); 3 shared-scene main turrets, installation contact, and per-gun elevation verified")
 		quit(0)
 	else:
 		for failure: String in failures:

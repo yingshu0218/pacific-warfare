@@ -96,6 +96,13 @@ func _apply_turret_camouflage() -> void:
 
 		shell_part.material_override = part_material
 
+func apply_fleet_gray(paint: Material) -> void:
+	if mount_type not in ["main_16in","secondary_5in"]:
+		return
+	for child: Node in housing_root.get_children():
+		if child is MeshInstance3D and _is_camouflaged_shell_part(str(child.name)):
+			(child as MeshInstance3D).material_override=paint
+
 func _is_camouflaged_shell_part(part_name: String) -> bool:
 	return part_name in [
 		"TurretArmor", "TurretRoof", "RearRangefinderHousing", "FrontSightHousing",

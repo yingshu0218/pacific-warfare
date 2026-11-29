@@ -54,7 +54,7 @@ func _build_yamato() -> void:
 func _build_iowa() -> void:
 	model_root = IOWA_SCENE.instantiate() as Node3D
 	model_root.viewer_motion_enabled = false
-	model_root.show_archive_aft_roof = archive_refit_preview
+	model_root.archive_verified_aa_only = archive_refit_preview
 	add_child(model_root)
 	for mount: IowaWeaponMount in model_root.get_weapon_mounts():
 		mount.moving = false

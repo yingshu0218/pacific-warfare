@@ -11,6 +11,8 @@ uniform float fade = 1.0;
 uniform float phase = 0.0;
 uniform float seed = 0.0;
 uniform int burst_profile = 0;
+uniform int muzzle_style = 0;
+uniform float flash_bleed = 0.0;
 uniform vec3 trail_axis = vec3(0.0);
 uniform float trail_stretch = 1.0;
 uniform float water_fade_m = 0.0;
@@ -30,12 +32,18 @@ float cloud(vec2 p) {
 float lobed_radius(vec2 p, float profile) {
 	// Rounded, overlapping eddies with different silhouettes for each profile.
 	if (profile == 6.0) {
-		float shape = float(burst_profile);
+		float shape = mod(float(burst_profile),3.0);
 		float lean = (seed-.5)*.44;
 		float jet = length((p-vec2(.12+lean,-.11+shape*.10))*vec2(1.24,1.06));
 		float shoulder = length((p+vec2(.34,-lean))*vec2(1.65,1.78));
 		float edge_lobe = length((p-vec2(-.04+lean,.37-shape*.24))*vec2(1.72+shape*.18,1.8));
-		return min(min(jet,shoulder),edge_lobe+.04);
+		if (muzzle_style == 1) {
+			float skim = length((p-vec2(-.14+lean,-.06))*vec2(.80,2.5));
+			float curl = length((p-vec2(.52,.12+lean))*vec2(2.85,2.21));
+			return min(skim,curl+.17);
+		}
+		float tuft = length((p-vec2(.41-shape*.25,-.42+lean))*vec2(2.2,1.48));
+		return min(min(min(jet,shoulder),edge_lobe+.04),tuft+.12);
 	}
 	if (profile == 7.0) {
 		if (burst_profile == 1) {
@@ -145,11 +153,25 @@ void fragment() {
 		float lit = smoothstep(-0.6,0.55,p.y-p.x*0.37+(grain-.5)*1.4);
 		color *= mix(.42,1.46,lit);
 		if (effect_mode == 6) {
-			float curl = cloud(form_p*3.6+vec2(seed*21.0,seed*11.0)-vec2(.28,phase*1.28));
-			float pocket = smoothstep(.26,.60,curl);
-			mask *= mix(.67,1.0,pocket);
-			color *= mix(.73,1.19,pocket);
-			color = mix(color,color*vec3(.91,1.00,1.12),smoothstep(.06,.52,phase));
+			vec2 seed_v=vec2(seed*21.0,seed*11.0);
+			float macro = cloud(form_p*2.35+seed_v-vec2(phase*.5,phase*1.13));
+			float detail = cloud(form_p*7.0 + seed_v.yx + vec2(phase*1.09,-phase*.3));
+			// Uneven high-opacity center and a broken, separately lit perimeter.
+			float pocket = smoothstep(.24,.66,macro*.79+detail*.21);
+			float interior = 1.0-smoothstep(.12,.64,contour+(macro-.5)*.19);
+			mask *= mix(.49,.99,pocket) * mix(.80,1.07,interior);
+			color *= mix(.58,1.29,pocket);
+			color = mix(color,color*vec3(.94,1.00,1.095),smoothstep(.06,.61,phase));
+			if (muzzle_style == 1) {
+				mask *= smoothstep(.13,.57,detail)*.83;
+				color=mix(color, vec3(.63,.61,.56), .19);
+			}
+			if (muzzle_style == 3) {
+				mask *= smoothstep(.23,.71,macro)*.81;
+			}
+			float light_core = flash_bleed * interior * smoothstep(.27,.60,macro);
+			color = mix(color,vec3(.94,.74,.43),light_core*.63);
+			EMISSION=vec3(.31,.16,.052)*light_core;
 		}
 	} else if (effect_mode == 9) {
 		float flame = length(p*vec2(.85,1.4));

@@ -87,7 +87,9 @@ func _run() -> void:
 				display_count += 1
 				_check(not model.mount_visuals.has(item.mount_id) and not item.moving and not item.automatic_demo,
 					"Display-only Oerlikon leaked into active adapter sockets: "+item.mount_id)
-			_check(display_count==26 and model.model_root.get_weapon_counts()["oerlikon_20mm"]==52, "Iowa display light AA fit incomplete")
+			_check(display_count==6 and model.model_root.get_weapon_counts()["oerlikon_20mm"]==32, "Iowa display light AA fit incomplete")
+			_check(model.model_root.palette["hull"] is StandardMaterial3D and model.model_root.palette["hull"]==model.model_root.palette["turret"],"Iowa hull and turret structure must use the shared fleet paint")
+
 
 			for mount: IowaWeaponMount in model.model_root.get_weapon_mounts():
 				_check(_host_has_surface(mount.station_marker),model_id+": no actual host face below station "+mount.mount_id)

@@ -491,19 +491,11 @@
 			"surface": "weather_deck"
 		}
 	],
-	"oerlikon_20mm_display_pairs": [
-		{"z": -124, "half_x": 2.8},
-		{"z": -102, "half_x": 5.8},
-		{"z": -62, "half_x": 11.5},
-		{"z": -43, "half_x": 13.3},
-		{"z": 6, "half_x": 14.8},
-		{"z": 33, "half_x": 14.7},
-		{"z": 54, "half_x": 13.9},
-		{"z": 72, "half_x": 13.2},
-		{"z": 89, "half_x": 11.5},
-		{"z": 108, "half_x": 6.7}
-	],
 	"oerlikon_20mm_turret_ii": [],
+	"bofors_evidence_bow_pairs": [
+		{"half_x": 4.0, "z": -94.2},
+		{"half_x": 5.1, "z": -85.8}
+	],
 	"oerlikon_20mm_display_stations": [
 		{"x": 11.3, "z": -25.4, "surface": "weather_deck", "placement_status": "handbook_officers_quarters_group_provisional"},
 		{"x": 11.6, "z": -22.0, "surface": "weather_deck", "placement_status": "handbook_officers_quarters_group_provisional"},
@@ -514,7 +506,6 @@
 		{"turret_id": "main_02", "x": 0.0, "roof_z": -5.15},
 		{"turret_id": "main_02", "x": 2.15, "roof_z": -4.05}
 	],
-	"bofors_40mm_display_turret_iii": {"turret_id": "main_03", "x": 0.0, "roof_z": -3.8, "replaces_visual": "bofors_19"},
 	"aircraft_catapults": [
 		{
 			"id": "aircraft_catapult_port",

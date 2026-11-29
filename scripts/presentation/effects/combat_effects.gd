@@ -20,7 +20,7 @@ const AUDIO_CLIPS: Dictionary = {
 	"wind": preload("res://assets/audio/au01/runtime/ambient_wind_loop_shared_v01.ogg"),
 }
 const AUDIO_TRIM: Dictionary = {"main":-6.,"secondary":-10.,"aa":-15.,"small":-17.,"airburst":-12.,"water":-12.,"metal":-10.,"land":-12.}
-const EVENT_SMOKE: Array[String] = ["muzzle_smoke", "impact_smoke", "impact_dust", "burst", "self_destruct"]
+const EVENT_SMOKE: Array[String] = ["muzzle_smoke", "muzzle_wisp", "impact_smoke", "impact_dust", "burst", "self_destruct"]
 const DIRECTIONAL_FLASH: Array[String] = ["muzzle_flash", "blast_flash"]
 const SHELL_CALIBER_M: float = .075
 # Visual affordances only, sized for compressed spectator footage.
@@ -169,21 +169,27 @@ func _fired(event: BattleEvent) -> void:
 		# Round velocity also includes the ship velocity, so don't use it here.
 		var axis: Vector3 = (event.data.get("muzzle_direction",Vector3.ZERO) as Vector3).normalized()
 		var width: float = clampf(caliber*53.,4.,25.)
-		var flash: Dictionary = _emit("muzzle_flash",point,axis*width*1.55,width,.13 if main_shell else .10)
+		var flash: Dictionary = _emit("muzzle_flash",point,axis*width*1.46,width,.105 if main_shell else .072)
 		_set_axis(flash,axis)
 		var scatter: float = (fposmod(emission_seed,1.)-.5)*.40
 		var sideways: Vector3 = axis.cross(Vector3.UP)
-		var smoke: Dictionary = _emit("muzzle_smoke",point,axis*width*1.17+sideways*width*scatter+Vector3.UP*1.55,width,7.5 if main_shell else 4.4,
-			{"proportions":Vector3(1.+scatter*.6,1.-scatter*.45,1.), "profile":event.sequence%3})
+		var smoke: Dictionary = _emit("muzzle_smoke",point,axis*width*1.25+sideways*width*scatter+Vector3.UP*(1.35 if main_shell else .89),width,7.5 if main_shell else 4.4,
+			{"proportions":Vector3(1.+scatter*.6,1.-scatter*.45,1.), "profile":event.sequence%3, "muzzle_style":0 if main_shell else 2})
 		if not smoke.is_empty(): smoke["muzzle_scale"] = 1. if main_shell else .55
 		_set_axis(smoke,axis)
 		if main_shell:
 			# A second, slower lobe keeps the origin of each barrel's plume readable.
-			var wake: Dictionary = _emit("muzzle_smoke",point,axis*width*.36-sideways*width*(.13+scatter)+Vector3.UP*2.9,width*.72,6.0,
-				{"proportions":Vector3(.84,1.15,1.),"profile":(event.sequence+1)%3})
+			var wake: Dictionary = _emit("muzzle_smoke",point,axis*width*.40-sideways*width*(.13+scatter)+Vector3.UP*1.96,width*.72,6.0,
+				{"proportions":Vector3(1.73,.67,1.),"profile":(event.sequence+1)%3,"muzzle_style":1})
 			_set_axis(wake,(axis+Vector3.UP*.25-sideways*scatter).normalized())
 	else:
-		_emit("flash",point,Vector3.ZERO,clampf(caliber*10,.12,4.),.09)
+		_emit("flash",point,Vector3.ZERO,clampf(caliber*10,.12,4.),.065)
+		# Small automatic deck pieces show a brief, separate wispy cloud;
+		# do not add a billboard for every rapid event in a dense sequence.
+		if ship_gun and event.data.get("mount_role")=="dedicated_aa" and event.sequence%3==1:
+			var axis: Vector3=(event.data.get("muzzle_direction",Vector3.ZERO) as Vector3).normalized()
+			var wisp: Dictionary=_emit("muzzle_wisp",point,axis*.78+Vector3.UP*.36,.72,1.02,{"muzzle_style":3,"profile":event.sequence%5})
+			_set_axis(wisp,axis)
 	# Main-shell marks and tracers follow the fired round's actual ballistic path.
 	# The simulation already marks the tracer subset. A second event-sequence
 	# filter can erase entire aircraft bursts; only retain it for non-airborne AA.
@@ -378,6 +384,7 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 	active_by_group[group] += 1
 	slot.merge({"active":true,"kind":kind,"group":group,"position":point,"velocity":velocity,"size":maxf(size,.01),"age":maxf(0,elapsed_s-emission_time_s),"born_s":emission_time_s,"life":maxf(life,.01),"gravity":0.,"projectile_id":"","priority":_priority(kind),"jet":0,"seed":fposmod(emission_seed+component_index*.371,1.),"reason":"","emitter_id":"","part_id":"","owner_id":"","anchor_m":Vector3.ZERO},true)
 	slot["muzzle_scale"] = 1.
+	slot["muzzle_style"] = int(style.get("muzzle_style",0))
 	slot["air_tracer"] = false
 	slot["fixed_tracer"] = false
 	slot["terminal_age"] = -1.
@@ -406,9 +413,10 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 		"flash", "spark":
 			mode = 5
 			color = Color(1,.85,.28,1)
-		"muzzle_smoke":
+		"muzzle_smoke","muzzle_wisp":
 			mode = 6
-			color = Color(.43,.405,.372,.88)
+			var palette: Array[Color]=[Color(.38,.355,.313,.94),Color(.55,.52,.46,.62),Color(.48,.45,.41,.81),Color(.63,.61,.57,.65)]
+			color = palette[clampi(int(slot.muzzle_style),0,3)]
 		"burst":
 			mode = 7
 			var gray: float = float(style.get("darkness",.14))
@@ -438,6 +446,8 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 	material.set_shader_parameter("tint",color)
 	material.set_shader_parameter("seed",slot.seed)
 	material.set_shader_parameter("burst_profile", int(style.get("profile",0)))
+	material.set_shader_parameter("muzzle_style", int(slot.muzzle_style))
+	material.set_shader_parameter("flash_bleed",0.)
 	material.set_shader_parameter("trail_axis",Vector3.ZERO)
 	material.set_shader_parameter("trail_stretch",1.)
 	material.set_shader_parameter("water_fade_m",2.5 if kind=="mist" else .75 if kind in EVENT_SMOKE or kind in ["smoke","dust"] else .25 if kind=="fire" else 0.)
@@ -494,21 +504,32 @@ func _draw_slot(slot: Dictionary) -> void:
 	elif slot.kind in EVENT_SMOKE:
 		# Initial gas expansion decelerates. Wind remains world-aligned as the
 		# observer moves, with less drag near the contact/flash.
-		var muzzle: bool = slot.kind=="muzzle_smoke"
-		var spread: float = 1.-exp(-age*(3.3 if muzzle else 4.7))
+		var muzzle: bool = slot.kind in ["muzzle_smoke","muzzle_wisp"]
+		var layer: int=int(slot.muzzle_style)
+		var spread: float = 1.-exp(-age*((5.30 if layer!=1 else 3.1) if muzzle else 4.7))
 		var wind: Vector2 = (slot.wind_distance as Vector2)*(2.7 if slot.kind!="self_destruct" else 1.5)
 		var velocity: Vector3 = slot.velocity
 		mesh.position = slot.position+Vector3(velocity.x,0,velocity.z)*spread*.62
 		mesh.position += Vector3(wind.x, velocity.y*(spread*.52+age*.43), wind.y)
 		var growth: float = .34+spread*(1.0 if muzzle else 1.33)+phase*(.65 if muzzle else .85)
+		if muzzle:
+			var start: float=.25 if layer!=1 else .17
+			growth=start+spread*(1.11 if layer==0 else 1.44 if layer==1 else .91)+phase*.78
 		mesh.scale = (Vector3(1.45,.76,1.45) if slot.kind=="impact_dust" else (slot.burst_proportions as Vector3))*size*growth
 		fade = smoothstep(0.,.065,age)*pow(1.-smoothstep(.09,1.,phase),1.35)*(1.-phase*.30)
 		if muzzle:
 			var material: ShaderMaterial = slot.material
-			var soften: float = smoothstep(.10,2.6,age)
+			var soften: float = smoothstep(.095,1.85 if layer==0 else 1.15,age)
 			var weight: float = float(slot.muzzle_scale)
-			material.set_shader_parameter("trail_stretch",lerpf(1.52,1.10,soften))
+			material.set_shader_parameter("trail_stretch",lerpf(1.49 if layer==0 else 1.26,1.03,soften))
 			fade *= lerpf(.74,1.,weight)
+			if layer==1:
+				var drifting: Vector2=slot.wind_distance
+				mesh.position += Vector3(drifting.x*.90,-size*.08*spread,drifting.y*.90)
+				fade *= smoothstep(.02,.19,age)*.86
+			if layer==3:
+				fade *= .78*(1.-smoothstep(.12,1.,phase))
+			material.set_shader_parameter("flash_bleed",1.-smoothstep(.015,.115,age) if layer==0 else 0.)
 	elif slot.kind in DIRECTIONAL_FLASH:
 		mesh.scale = Vector3.ONE*size*(.75+phase*.63)
 		fade = 1.-smoothstep(.18,1.,phase)
