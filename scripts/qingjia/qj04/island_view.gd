@@ -6,10 +6,39 @@ var batch_heading := Basis.IDENTITY
 var batch_origin := Vector3.ZERO
 var angled := false
 var port_decks: Array[Dictionary] = []
+var west_woods_trees := 0
 
 func build(data: Dictionary) -> void:
 	port_decks.assign(data.source.objects.filter(func(row: Dictionary) -> bool: return row.kind == "quay" and str(row.id).begins_with("south_")))
 	super.build(data)
+	statistics["west_woods_trees"] = west_woods_trees
+
+func _build_vegetation(material: Material) -> void:
+	super._build_vegetation(material)
+	# Populate the far-west land without reseeding the existing coast and town.
+	_surface_start()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 512473
+	var planted := 0
+	var main_bounds: Array = terrain.islands[0].bounds
+	for x: int in range(floori(main_bounds[0].x),-125,70):
+		for z: int in range(floori(main_bounds[0].z),ceili(main_bounds[1].z),70):
+			if x>=-1775 and z>=-1925:
+				continue
+			var p := Vector3(x+rng.randf_range(-17.,17.),0,z+rng.randf_range(-17.,17.))
+			var grove := sin(p.x*.010-p.z*.005)*.4+cos(p.z*.016+p.x*.004)*.35
+			if rng.randf()>lerpf(.2,.87,smoothstep(-.53,.67,grove)):
+				continue
+			p.y = TerrainQueries.height_data(terrain,p)
+			if p.y<12. or p.y>342.:
+				continue
+			var tint := Color("31563a").lerp(Color("647e50"),rng.randf())
+			_tree(p,rng.randf_range(5.3,13.8),tint,rng.randf())
+			planted += 1
+	if planted>0:
+		_surface_finish("QJ04_WestForest",false)
+	green_count += planted
+	west_woods_trees = planted
 
 func _object(obj: Dictionary) -> void:
 	batch_origin = SimData.vec3(obj.position_m)

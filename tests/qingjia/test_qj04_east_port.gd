@@ -41,6 +41,21 @@ func _run() -> void:
 			_check(str(hit.get("target_id",""))==id, "Continuous terminal wall and deck: "+id)
 			_check(not TerrainQueries.land_data(chart, sample+Vector3.BACK*12.), "Terminal faces clear water: "+id)
 	_check(area>=51000., "Heavy hardscape was not retained at the relocated port.")
+	var apron_area := 0.
+	for yard: Dictionary in source.concrete_yards:
+		if not str(yard.id).begins_with("south_"):
+			continue
+		var outline: Array = yard.points_xz_m
+		for i: int in outline.size():
+			var a: Array = outline[i]
+			var b: Array = outline[(i+1)%outline.size()]
+			apron_area += (a[0]*b[1]-b[0]*a[1])*.5
+			_check(TerrainQueries.land_data(chart, Vector3(a[0],0.,a[1])), "Paved yard edge must be on land.")
+		_check(scene.island_view.statistics.concrete_yards.get(yard.id,0)>300,"Extended concrete is rendered in panels.")
+	_check(absf(apron_area)>53000.,"South port has a large continuous backland apron, excluding the two seawalls.")
+	for x: float in [-205.,-148.,-84.,-22.,12.,62.,116.,172.,224.]:
+		for z: float in [944.,975.,1005.]:
+			_check(absf(TerrainQueries.height_data(chart,Vector3(x,0.,z))-5.72)<.65,"South port backland stays close to quay deck height.")
 	_check(not objects.has("east_reclamation") and not objects.has("outer_service_apron") and not objects.has("outer_mooring"), "Old industrial platforms must not remain in east bay.")
 	var east: Array[Dictionary] = scene.island_view.shore_berth_sections()
 	var length_m: float = scene.island_view.statistics.east_landing_length_m

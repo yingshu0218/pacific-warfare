@@ -1,6 +1,6 @@
 extends SceneTree
 const PREVIEW := preload("res://scenes/qingjia/qj04_island.tscn")
-const OLD_MAIN_AREA_M2 := 4619389.57465
+const TARGET_MAIN_AREA_M2 := 25000000.0
 var checks := 0
 var failures := 0
 func _initialize() -> void: call_deferred("_run")
@@ -9,19 +9,22 @@ func _run() -> void:
 	root.add_child(map)
 	var chart: Dictionary = map.terrain
 	var source: Dictionary = chart.source
-	var double_signed_area_m2 := 0.0 # Verified against the pre-expansion shoreline.
+	var double_signed_area_m2 := 0.0 # Horizontal polygon, not the area of the terrain triangles.
 	var coastline: Array = chart.islands[0].outline
 	for i: int in coastline.size():
 		var a: Vector3 = coastline[i]
 		var b: Vector3 = coastline[(i+1)%coastline.size()]
 		double_signed_area_m2 += a.x*b.z-b.x*a.z
-	expect(absf(absf(double_signed_area_m2)*.5/OLD_MAIN_AREA_M2-2.)<.001,"The main island has twice its previous horizontal land area")
+	expect(absf(absf(double_signed_area_m2)*.5-TARGET_MAIN_AREA_M2)<100.,"Main island horizontal land area stays within 100 m² of 25 km²")
 	for island: Dictionary in chart.islands.slice(1):
 		var a := PackedVector2Array()
 		var b := PackedVector2Array()
 		for p: Vector3 in coastline: a.append(Vector2(p.x,p.z))
 		for p: Vector3 in island.outline: b.append(Vector2(p.x,p.z))
 		expect(Geometry2D.intersect_polygons(a,b).is_empty(),"Satellite island stays separate: "+island.id)
+	expect(TerrainQueries.land_data(chart,Vector3(-5200,0,-1100)) and TerrainQueries.height_data(chart,Vector3(-5200,0,-1100))>300., "The far-west interior has real elevated terrain")
+	expect(TerrainQueries.land_data(chart,Vector3(-4900,0,475)) and TerrainQueries.height_data(chart,Vector3(-4900,0,475))<315., "A lower western belt separates the ridges")
+	expect(map.island_view.statistics.west_woods_trees>450 and map.island_view.has_node("QJ04_WestForest"), "Wooded far-west terrain is rendered")
 	var seen := {}
 	var remaining: Array = source.roads.duplicate()
 	var first: Dictionary = remaining.pop_front()
