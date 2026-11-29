@@ -7,9 +7,15 @@ var batch_origin := Vector3.ZERO
 var angled := false
 var port_decks: Array[Dictionary] = []
 var west_woods_trees := 0
+var waterfront_outline := PackedVector2Array()
+var waterfront_y := 0.
 
 func build(data: Dictionary) -> void:
 	port_decks.assign(data.source.objects.filter(func(row: Dictionary) -> bool: return row.kind == "quay" and str(row.id).begins_with("south_")))
+	waterfront_outline.clear()
+	for at: Array in data.source.south_waterfront.profile_xz_m:
+		waterfront_outline.append(Vector2(at[0],at[1]))
+	waterfront_y = float(data.source.south_waterfront.deck_y_m)
 	super.build(data)
 	statistics["west_woods_trees"] = west_woods_trees
 
@@ -41,6 +47,8 @@ func _build_vegetation(material: Material) -> void:
 	west_woods_trees = planted
 
 func _object(obj: Dictionary) -> void:
+	if obj.get("profile_only",false):
+		return
 	batch_origin = SimData.vec3(obj.position_m)
 	batch_heading = Basis(Vector3.UP,float(obj.get("heading_rad",0.)))
 	angled = obj.has("heading_rad")
@@ -53,6 +61,8 @@ func _object(obj: Dictionary) -> void:
 			_canvas_tent(row)
 		"camp_one", "camp_two":
 			_camp_house(row,style=="camp_two")
+		"port_warehouse":
+			_port_warehouse(row)
 		"wood_hall":
 			_timber_hall(row)
 		_:
@@ -108,6 +118,8 @@ func _strip(a: Vector3,b: Vector3,s: Vector3,width: float,height: float,color: C
 
 func _visual_grade(p: Vector3) -> float:
 	var y := TerrainQueries.height_data(terrain,p)
+	if p.z>=992. and p.z<1151. and p.x>-302. and p.x<300. and Geometry2D.is_point_in_polygon(Vector2(p.x,p.z),waterfront_outline):
+		y = maxf(y,waterfront_y)
 	if p.z > 1016. and p.z < 1155.:
 		for deck: Dictionary in port_decks:
 			var center := SimData.vec3(deck.position_m)
@@ -292,6 +304,7 @@ func _build_harbor_details() -> void:
 	_surface_finish("QJ04_EastLanding",true)
 
 	_surface_start()
+	_build_contiguous_terrace()
 	for deck: Dictionary in port_decks:
 		if deck.id == "south_port_link":
 			continue
@@ -390,22 +403,93 @@ func _cargo_coaster(p: Vector3,hull: Color) -> void:
 	for x: float in [-3.,-1.5,0.,1.5,3.]:
 		_box(p+Vector3(x,7.6,20.35),Vector3(.8,.66,.14),Color("434e55"))
 
-func _port_hardscape() -> void:
-	# Road and service markings are part of the destination quays, not the former east port.
-	for deck: Dictionary in port_decks:
-		if deck.id == "south_port_link":
+func _port_warehouse(row: Dictionary) -> void:
+	var p := SimData.vec3(row.position_m)
+	var s := SimData.vec3(row.size_m)
+	var tin := Color(row.color)
+	var roof := Color("5e6b6e").lerp(Color("8a7761"),.46+.45*sin(p.x))
+	var hx := s.x*.5
+	var hz := s.z*.5
+	_footing(p,s,float(row.foundation_bottom_m),Color("827f6e"))
+	_box(p+Vector3.UP*s.y*.5,s,tin)
+	_box(p+Vector3.UP*.45,Vector3(s.x+.45,.9,s.z+.43),Color("a49d89"))
+	var fl := p+Vector3(-hx-.55,s.y,hz+.6)
+	var fr := p+Vector3(hx+.55,s.y,hz+.6)
+	var bl := p+Vector3(-hx-.55,s.y,-hz-.6)
+	var br := p+Vector3(hx+.55,s.y,-hz-.6)
+	var ridge_a := p+Vector3(-hx-.52,s.y+2.8,0)
+	var ridge_b := p+Vector3(hx+.52,s.y+2.8,0)
+	_quad(fl,fr,ridge_b,ridge_a,roof)
+	_quad(ridge_a,ridge_b,br,bl,roof.darkened(.16))
+	_tri(fl,ridge_a,bl,tin.darkened(.15))
+	_tri(fr,br,ridge_b,tin.darkened(.10))
+	for i: int in range(1,maxi(2,int(s.x/4.))):
+		var at := -hx+float(i)*4.
+		if at>hx-1.:
+			break
+		_rod(p+Vector3(at,s.y+.04,hz+.51),p+Vector3(at,s.y+2.85,0),.10,roof.lightened(.16))
+		_rod(p+Vector3(at,s.y+.04,-hz-.51),p+Vector3(at,s.y+2.85,0),.10,roof.lightened(.12))
+	var bays := maxi(2,int(s.x/10.))
+	for n: int in bays:
+		var x := s.x*((float(n)+.5)/bays-.5)
+		_box(p+Vector3(x,2.1,hz+.05),Vector3(3.8,4.0,.18),Color("3d4944"))
+		_box(p+Vector3(x,4.23,hz+.12),Vector3(4.2,.29,.25),Color("a09b88"))
+		_box(p+Vector3(x,5.9,hz+.07),Vector3(3.9,1.03,.20),Color("6c7874"))
+	_box(p+Vector3(0,4.45,hz+1.4),Vector3(s.x*.89,.24,2.8),Color("797764"))
+
+func _build_contiguous_terrace() -> void:
+	var y := waterfront_y
+	var joints := Color("83867e")
+	var xs := -302
+	var zs := 991
+	var step := 11
+	for x: int in range(xs,299,step):
+		for z: int in range(zs,1151,step):
+			var lo := Vector2(x,z)+Vector2.ONE*.065
+			var hi := lo+Vector2.ONE*(step-.13)
+			var panel := PackedVector2Array([lo,Vector2(hi.x,lo.y),hi,Vector2(lo.x,hi.y)])
+			for cut: PackedVector2Array in Geometry2D.intersect_polygons(waterfront_outline,panel):
+				var base := Color("aaa79a") if x<4 else Color("9c9f95")
+				if z<1037:
+					base = Color("92918a")
+				var weathering := float(posmod((x*73727) ^ (z*92821),997))/997.
+				_paved_face(cut,Vector3(0,y+.014,0),Vector3.UP,0.,base.darkened(.046*weathering))
+	_paved_face(waterfront_outline,Vector3(0,y,0),Vector3.UP,0.,joints)
+	for i: int in waterfront_outline.size():
+		var a2 := waterfront_outline[i]
+		var b2 := waterfront_outline[(i+1)%waterfront_outline.size()]
+		if maxf(a2.y,b2.y)<1035.:
 			continue
-		var p := SimData.vec3(deck.position_m)
-		var s := SimData.vec3(deck.size_m)
-		var y := p.y+s.y+.035
-		var seam := Color("767c72")
-		for x: int in range(16,int(s.x),18):
-			_box(Vector3(p.x-s.x*.5+x,y,p.z),Vector3(.13,.025,s.z-2.),seam)
-		for z: int in range(12,int(s.z),16):
-			_box(Vector3(p.x,y,p.z-s.z*.5+z),Vector3(s.x-2.,.026,.13),seam)
-		var edge := p.z+s.z*.5
-		for x: int in range(12,int(s.x)-5,15):
-			_box(Vector3(p.x-s.x*.5+x,y+.017,edge-8.),Vector3(8.8,.036,.39),Color("c8bb98"))
+		var a := Vector3(a2.x,y,a2.y)
+		var b := Vector3(b2.x,y,b2.y)
+		_quad(a,b,b-Vector3.UP*6.35,a-Vector3.UP*6.35,Color("676f6e"))
+		var runs := maxi(1,ceili(a.distance_to(b)/5.5))
+		for j: int in runs:
+			var at := a.lerp(b,float(j)/runs)
+			var to := a.lerp(b,float(j+1)/runs)
+			_rod(at-Vector3.UP*.28,to-Vector3.UP*.28,.31,Color("8f9184"))
+			if minf(a.z,b.z)>1075. and j%3==1:
+				_rod(at-Vector3.UP*1.05,at-Vector3.UP*4.45,.15,Color("3d4744"))
+	var slip: Dictionary = terrain.source.south_waterfront.slip
+	var cx := (float(slip.left_m)+float(slip.right_m))*.5
+	var head := float(slip.head_m)
+	# A low service landing at the recessed waterline. The mouth stays open.
+	for i: int in range(5):
+		_box(Vector3(cx,waterfront_y-float(i)*.76,head+2.3+float(i)*2.0),Vector3(17.2,1.05,2.2),Color("929189").darkened(float(i)*.047))
+	_small_boat(Vector3(cx-3.,.18,head+28.),18.,4.8,Color("616b64"))
+
+func _port_hardscape() -> void:
+	var avenue := float(terrain.source.south_waterfront.inner_lane_z_m)
+	var edge := Color("bfb094")
+	for x: int in range(-235,208,18):
+		for side: float in [-1.,1.]:
+			_box(Vector3(x,waterfront_y+.29,avenue+side*4.4),Vector3(8.,.022,.23),edge)
+	for at: Vector2 in [Vector2(-235,1046),Vector2(-151,1046),Vector2(-56,1046),Vector2(56,1048),Vector2(128,1048),Vector2(233,1048)]:
+		var p := Vector3(at.x,waterfront_y,at.y)
+		_box(p+Vector3.UP*.24,Vector3(1.25,.49,1.25),Color("7e7e71"))
+		_rod(p,p+Vector3.UP*8.2,.14,Color("4f5954"))
+		_rod(p+Vector3.UP*8.2,p+Vector3(1.25,8.2,0),.11,Color("4f5954"))
+		_box(p+Vector3(1.33,8.08,0),Vector3(.44,.28,.38),Color("bfb395"))
 
 func _dress_main_quay(deck: Dictionary, freight: bool) -> void:
 	var p := SimData.vec3(deck.position_m)
@@ -421,21 +505,44 @@ func _dress_main_quay(deck: Dictionary, freight: bool) -> void:
 	if not freight:
 		# No gameplay or weapon mounting. Distinguish the two terminals by silhouette.
 		_moored_coaster(Vector3(p.x+19,0,z_edge+15.),Color("68756e"))
-		for x: float in [-72.,-39.,12.,66.]:
-			_box(Vector3(p.x+x,y+.64,z_edge-27.),Vector3(12.,1.28,4.4),Color("7d816f"))
+		_port_jib(Vector3(p.x-68.,y,z_edge-20.),8.8,12.5,Color("697874"))
+		_port_jib(Vector3(p.x+53.,y,z_edge-19.),8.0,11.2,Color("6a7470"))
+		for at: Vector2 in [Vector2(-52,-42),Vector2(-24,-48),Vector2(29,-49),Vector2(71,-36)]:
+			var base := Vector3(p.x+at.x,y,z_edge+at.y)
+			_box(base+Vector3.UP*.22,Vector3(8.8,.44,3.3),Color("8d8778"))
+			for dx: float in [-2.8,0.,2.8]:
+				_crate(base+Vector3(dx,.9,0),1.92,Color("8c7c5f").lightened(.042*dx))
 		return
 	_moored_coaster(Vector3(p.x-9,0,z_edge+13.),Color("435560"))
 	for cx: float in [-71.,-15.,59.]:
 		for i: int in range(12):
 			_crate(Vector3(p.x+cx+i%4*6.2,y+.85+(1.7 if i>=8 else 0.),p.z+4.+(int(i/4)%2)*4.8),5.2,Color("9f8260").lightened(.051*(i%4)))
 	for x: float in [-76.,0.,74.]:
-		var root := Vector3(p.x+x,y,z_edge-21.)
-		var ochre := Color("978365")
-		for dx: float in [-4.2,4.2]:
-			_box(root+Vector3(dx,5.1,0),Vector3(1.06,10.2,1.28),ochre)
-			_box(root+Vector3(dx,.31,0),Vector3(2.85,.62,5.6),iron)
-		_box(root+Vector3(0,10.37,9.),Vector3(.89,1.01,36.),ochre.lightened(.16))
-		_box(root+Vector3(0,8.45,25.),Vector3(.20,3.4,.20),iron)
+		_port_jib(Vector3(p.x+x,y,z_edge-13.),12.6,16.,Color("998362"))
+
+func _port_jib(p: Vector3,height: float,reach: float,tint: Color) -> void:
+	var iron := Color("4d5550")
+	_box(p+Vector3.UP*.45,Vector3(5.5,.91,4.9),iron)
+	for dx: float in [-2.05,2.05]:
+		for dz: float in [-1.8,1.8]:
+			var foot := p+Vector3(dx,.75,dz)
+			var seat := p+Vector3(dx*.48,3.2,dz*.45)
+			_rod(foot,seat,.34,tint.darkened(.15))
+	_box(p+Vector3.UP*3.4,Vector3(3.8,1.15,3.45),tint)
+	_box(p+Vector3(-.88,4.3,-.9),Vector3(1.82,1.47,2.13),tint.lightened(.13))
+	var pivot := p+Vector3(0,4.7,.3)
+	var apex := p+Vector3(0,height,-2.9)
+	var tip := p+Vector3(0,height*.85,reach)
+	_rod(pivot,apex,.25,tint)
+	_rod(apex,tip,.33,tint.lightened(.14))
+	_rod(pivot,tip,.29,tint)
+	for j: int in range(1,6):
+		var t := float(j)/6.
+		var u := float(j+1)/6.
+		_rod(pivot.lerp(tip,t),apex.lerp(tip,u),.14,tint.darkened(.12))
+		_rod(pivot.lerp(tip,t),apex.lerp(tip,t),.116,tint.darkened(.08))
+	_rod(tip,tip-Vector3.UP*4.7,.068,iron)
+	_box(tip-Vector3.UP*4.7,Vector3(.34,.49,.27),iron)
 
 func _moored_coaster(p: Vector3, hull: Color) -> void:
 	batch_origin = p
@@ -671,23 +778,27 @@ func _build_concrete_yards() -> void:
 			if tri.island_id != "qingjia_main" or not bounds.intersects(footprint_bounds):
 				continue
 			for piece: PackedVector2Array in Geometry2D.intersect_polygons(outline,footprint):
-				var normal: Vector3 = tri.normal
-				_paved_face(piece,a,normal,.075,Color(row.edge))
-				var cell := Rect2(piece[0],Vector2.ZERO)
-				for at: Vector2 in piece:
-					cell = cell.expand(at)
-				var low := (cell.position-bounds.position)/panel
-				var high := (cell.end-bounds.position)/panel
-				for x: int in range(maxi(0,floori(low.x)),mini(columns,ceili(high.x))):
-					for z: int in range(maxi(0,floori(low.y)),mini(rows,ceili(high.y))):
-						# The base shows through narrow expansion joints.
-						var origin := bounds.position+Vector2(x,z)*panel+Vector2.ONE*.065
-						var end := origin+panel-Vector2.ONE*.13
-						var form := PackedVector2Array([origin,Vector2(end.x,origin.y),end,Vector2(origin.x,end.y)])
-						var salt := .5+.5*sin(float(x)*12.9898+float(z)*78.233)
-						var shade := Color(row.tint).darkened(salt*.085)
-						for clipped: PackedVector2Array in Geometry2D.intersect_polygons(piece,form):
-							_paved_face(clipped,a,normal,.096,shade)
+				var cuts: Array[PackedVector2Array] = [piece]
+				if str(row.id).begins_with("south_"):
+					cuts = Geometry2D.clip_polygons(piece,waterfront_outline)
+				for visible_panel: PackedVector2Array in cuts:
+					var normal: Vector3 = tri.normal
+					_paved_face(visible_panel,a,normal,.075,Color(row.edge))
+					var cell := Rect2(visible_panel[0],Vector2.ZERO)
+					for at: Vector2 in visible_panel:
+						cell = cell.expand(at)
+					var low := (cell.position-bounds.position)/panel
+					var high := (cell.end-bounds.position)/panel
+					for x: int in range(maxi(0,floori(low.x)),mini(columns,ceili(high.x))):
+						for z: int in range(maxi(0,floori(low.y)),mini(rows,ceili(high.y))):
+							# The base shows through narrow expansion joints.
+							var origin := bounds.position+Vector2(x,z)*panel+Vector2.ONE*.065
+							var end := origin+panel-Vector2.ONE*.13
+							var form := PackedVector2Array([origin,Vector2(end.x,origin.y),end,Vector2(origin.x,end.y)])
+							var salt := .5+.5*sin(float(x)*12.9898+float(z)*78.233)
+							var shade := Color(row.tint).darkened(salt*.085)
+							for clipped: PackedVector2Array in Geometry2D.intersect_polygons(visible_panel,form):
+								_paved_face(clipped,a,normal,.096,shade)
 		counts[row.id] = _triangles-begin
 	# Joint detail on the pre-existing, flat parking apron. It stays below
 	# the existing parking marks at 16.28 m and does not touch the taxiway.
