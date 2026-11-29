@@ -101,6 +101,80 @@ func _build_civil_and_shrine_details() -> void:
 	statistics["infill_houses"] = terrain.source.objects.filter(func(o:Dictionary)->bool: return o.get("infill",false)).size()
 	_build_concrete_yards()
 
+func _build_airfield_details() -> void:
+	_surface_start()
+	var pavement := Color("777971")
+	var dusty := Color("887e64")
+	var paint := Color("e5ddbe")
+	var glyph := Color("d9c8a0")
+	for key: String in ["runway","secondary_runway","apron"]:
+		var row: Dictionary = terrain.source.features[key]
+		var p := SimData.vec3(row.position_m)
+		var s := SimData.vec3(row.size_m)
+		_box(p+Vector3.UP*.07,s,(pavement if key=="runway" else pavement.lightened(.105)) if key.ends_with("runway") else Color("99998a"))
+		if key.ends_with("runway"):
+			for sg: float in [-1.,1.]:
+				_box(p+Vector3(0,.035,sg*(s.z*.5+5.3)),Vector3(s.x,.14,11),dusty)
+				_box(p+Vector3(0,.33,sg*(s.z*.5-2.1)),Vector3(s.x-15,.03,1.25),paint)
+				for offset: float in [-14.,-10.,-6.,6.,10.,14.]:
+					_box(p+Vector3(sg*(s.x*.5-22.),.28,offset),Vector3(19,.03,2.2),paint)
+				for l: float in [0.,6.,12.]:
+					_box(p+Vector3(sg*(s.x*.5-57.+l),.28,-7.5),Vector3(2.3,.035,10.0),glyph)
+			for x: int in range(-int(s.x*.5-54),int(s.x*.5-54),43):
+				_box(p+Vector3(x,.34,0),Vector3(22,.03,2.1),paint)
+		if key == "apron":
+			for x: int in range(-77,100,31):
+				_box(p+Vector3(x,.32,5.0),Vector3(.9,.025,34),glyph)
+	# A short service spur closes the existing coast road to the apron edge.
+	_box(Vector3(380.,16.102,443.),Vector3(12.,.17,9.),Color("827c69"))
+	for route: Dictionary in terrain.source.features.taxiways:
+		_airfield_taxiway(route)
+	for i: int in 22:
+		var c := Vector3(112.+float(i%6)*4.4,16.9,415.+float((i/6)%2)*5.0)
+		if i >= 12: c.y += 1.6
+		_crate(c,3.55, Color("968361").lightened(float(i%4)*.06))
+	for x: float in [212.,282.]:
+		var y := TerrainQueries.height_data(terrain,Vector3(x,0,392))
+		_box(Vector3(x,y+3.6,406.22),Vector3(22.,7.2,.45),Color("5a6a63"))
+		for rib: float in [-9.,-6.,-3.,0.,3.,6.,9.]:
+			_box(Vector3(x+rib,y+3.6,406.50),Vector3(.16,7.2,.11),Color("889384"))
+		_box(Vector3(x,y+6.6,406.55),Vector3(22.,.3,.06),Color("9aa396"))
+	var pylon := Vector3(147,16,423)
+	_box(pylon+Vector3.UP*5,Vector3(.6,10.,.6),Color("687267"))
+	_box(pylon+Vector3(1.45,9.6,0),Vector3(2.8,.85,.87),Color("c17b52"))
+	_surface_finish("AirfieldRoadMarkingsAndDetails",false)
+	statistics["airfield_runways"] = 2
+	statistics["airfield_taxiways"] = terrain.source.features.taxiways.size()
+
+func _airfield_taxiway(route: Dictionary) -> void:
+	# Isolated static airfield dressing, not a navigation network. Mitered
+	# shoulders share vertices along bends so no terrain-colored gaps appear.
+	var points: Array[Vector3] = []
+	for p: Array in route.points_m:
+		points.append(SimData.vec3(p))
+	var width: float = float(route.width_m)*.5
+	var sides: Array[Vector3] = []
+	for i: int in points.size():
+		var incoming := (points[i]-points[i-1]).normalized() if i>0 else (points[1]-points[0]).normalized()
+		var outgoing := (points[i+1]-points[i]).normalized() if i<points.size()-1 else incoming
+		var a := incoming.cross(Vector3.UP)
+		var b := outgoing.cross(Vector3.UP)
+		var miter := (a+b).normalized()
+		sides.append(miter*width/maxf(.68,miter.dot(a)))
+	var pavement := Color("93978d")
+	var paint := Color("cdb273")
+	for i: int in points.size()-1:
+		var p := points[i]+Vector3.UP*.224
+		var q := points[i+1]+Vector3.UP*.224
+		_quad(p-sides[i],p+sides[i],q+sides[i+1],q-sides[i+1],pavement)
+		var d := q-p
+		var length := d.length()
+		var across := d.normalized().cross(Vector3.UP)*.34
+		for offset: int in range(6,maxi(6,int(length)-4),13):
+			var a := p+d*(float(offset)/length)+Vector3.UP*.028
+			var b := p+d*(minf(float(offset)+7.,length-2.)/length)+Vector3.UP*.028
+			_quad(a-across,a+across,b+across,b-across,paint)
+
 func _frontages() -> void:
 	for o: Dictionary in terrain.source.objects:
 		if not o.has("frontage_m"):
@@ -166,26 +240,84 @@ func _torii(p: Vector3,wood: Color,roof: Color) -> void:
 	_box(p+Vector3(0,5.79,0),Vector3(8.2,.22,1.),roof)
 	_box(p+Vector3(0,4.86,0),Vector3(.66,.86,.17),wood.lightened(.23))
 
+func _build_harbor_details() -> void:
+	# QJ04 replaces the old short apron dressing; geometry comes from its chart.
+	_surface_start()
+	var iron := Color("4d5654")
+	var joint := Color("706e64")
+	var pale := Color("a29f92")
+	# Northern berth: keep a cooler, uncluttered deck separate from the cargo apron.
+	for x: int in range(1149,1465,23):
+		_box(Vector3(x,6.480,82),Vector3(.16,.035,40.0),joint)
+		_box(Vector3(x,6.80,101.9),Vector3(.95,.78,.89),iron)
+		_box(Vector3(x,4.08,103.78),Vector3(1.6,3.32,.66),iron.darkened(.30))
+		_box(Vector3(x+4,6.493,99.2),Vector3(5.4,.037,.18),pale)
+	# Lower service marina lies outside both deck footprints, connected by a stair.
+	for i: int in range(10):
+		var x := 1309.65+float(i)*1.5
+		_box(Vector3(x,5.41-float(i)*.54,239),Vector3(1.49,.75,4.3),Color("877e70"))
+	_small_boat(Vector3(1371,.20,220),13.0,4.0,Color("ad9270"))
+	_small_boat(Vector3(1372,.20,256),11.,3.5,Color("788482"))
+	_small_boat(Vector3(1401,.20,323),32.,7.3,Color("66757a"))
+	_cargo_coaster(Vector3(1327,0,175))
+	_surface_finish("QJ04_EastPort_Berths",true)
+
+func _cargo_coaster(p: Vector3) -> void:
+	# A non-interactive coastal freighter silhouette provides scale at the freight berth.
+	var hull := Color("435560")
+	var rail := Color("aeaaa0")
+	var deck := Color("817364")
+	var outline: Array[Vector2] = [
+		Vector2(0,-36),Vector2(4.3,-30),Vector2(7.0,-20),Vector2(7.2,28),
+		Vector2(5.2,34),Vector2(-5.2,34),Vector2(-7.2,28),Vector2(-7.0,-20),
+		Vector2(-4.3,-30)]
+	for i: int in outline.size():
+		var a := outline[i]
+		var b := outline[(i+1)%outline.size()]
+		var aa := Vector3(a.x,4.25,a.y)
+		var bb := Vector3(b.x,4.25,b.y)
+		_quad(p+Vector3(a.x*.84,-.52,a.y),p+aa,p+bb,p+Vector3(b.x*.84,-.52,b.y),hull)
+		_tri(p+Vector3(0,4.25,0),p+bb,p+aa,deck)
+		_quad(p+aa-Vector3.UP*.36,p+aa,p+bb,p+bb-Vector3.UP*.36,rail)
+	for z: float in [-15.,0.,14.]:
+		_box(p+Vector3(0,4.66,z),Vector3(9.5,.82,9.4),Color("5e665a"))
+		_box(p+Vector3(0,5.09,z),Vector3(9.9,.17,9.8),Color("9b9380"))
+	_box(p+Vector3(0,6.45,25),Vector3(10.4,4.4,9.2),rail)
+	_box(p+Vector3(0,8.77,24),Vector3(10.7,.35,9.4),Color("555d5c"))
+	_box(p+Vector3(0,10.05,28),Vector3(2.25,2.5,2.6),hull)
+	for x: float in [-3.,-1.5,0.,1.5,3.]:
+		_box(p+Vector3(x,7.6,20.35),Vector3(.8,.66,.14),Color("434e55"))
+
 func _port_hardscape() -> void:
-	# Distinct landside cargo apron and the exterior-facing concrete edge.
-	var concrete := Color("92948b")
-	var seam := Color("6d716d")
-	for x: float in [1125,1148,1171,1194,1215]:
-		_box(Vector3(x,6.148,171),Vector3(.16,.035,108),seam)
-	for z: float in [119,143,166,190,212]:
-		_box(Vector3(1175,6.150,z),Vector3(77,.04,.14),seam)
-	for x: float in [1129,1154,1180,1205]:
-		_box(Vector3(x,6.175,199),Vector3(.31,.06,17),Color("ccc3a4"))
-	for z: int in range(81,230,8):
-		_box(Vector3(1240,6.22,z),Vector3(.53,.70,.66),seam.darkened(.2))
-	_box(Vector3(1241.4,3.1,151),Vector3(.56,.36,135),concrete.darkened(.30))
-	for i: int in 16:
-		_crate(Vector3(1159+(i%4)*4.8,6.84+float(i/8)*1.4,119+(i%8/4)*5.0),4.2,Color("9b7c54").lightened(.025*(i%4)))
-	# Low shed, visible room for lorry circulation and paired edge cranes as art silhouettes.
-	for x: float in [1186,1212]:
-		_box(Vector3(x,12.4,171),Vector3(.62,12.4,.71),Color("8b7557"))
-		_box(Vector3(x+5.7,18.6,171),Vector3(12.8,.53,.42),Color("877252"))
-		_box(Vector3(x+10.7,16.5,171),Vector3(.15,3.72,.17),Color("646053"))
+	var seam := Color("76786d")
+	var edge := Color("515a55")
+	var paint := Color("c5b994")
+	# Concrete panels and traffic strip cover the deeper cargo deck, not the basin.
+	for x: int in range(1122,1308,20):
+		_box(Vector3(x,6.222,204),Vector3(.15,.025,176),seam)
+	for z: int in range(116,300,18):
+		_box(Vector3(1216,6.232,z),Vector3(185,.025,.15),seam)
+	for z: int in range(119,301,16):
+		_box(Vector3(1302,6.244,z),Vector3(.29,.035,10),paint)
+		_box(Vector3(1308.4,6.48,z),Vector3(.58,.72,.68),edge)
+		_box(Vector3(1310.4,3.82,z),Vector3(.9,3.12,1.35),edge.darkened(.36))
+	# Freight is grouped farther inland, leaving a clear strip alongside the water.
+	for zone: Vector2 in [Vector2(1167,125),Vector2(1176,240),Vector2(1235,182)]:
+		for i: int in 14:
+			var x: float = zone.x+float(i%5)*5.8
+			var z: float = zone.y+float((i/5)%2)*5.0
+			_crate(Vector3(x,7.0+float(i/10)*1.7,z),4.9,Color("947a55").lightened(.046*(i%5)))
+	for z: float in [141.,218.,283.]:
+		var bronze := Color("988060")
+		for dx: float in [-4.9,4.9]:
+			_box(Vector3(1283+dx,11.8,z),Vector3(1.05,11.4,1.2),bronze)
+			_box(Vector3(1283+dx,6.45,z),Vector3(3.1,.63,5.9),edge)
+		_box(Vector3(1297,17.45,z),Vector3(39.5,.89,.71),bronze.lightened(.12))
+		_box(Vector3(1312,14.9,z),Vector3(.19,4.7,.22),edge)
+	# South service pier: simple joints, darker cap and an unbroken mooring edge.
+	for x: int in range(1240,1361,15):
+		_box(Vector3(x,5.612,326),Vector3(.17,.036,23.3),seam)
+		_box(Vector3(x,6.02,337.2),Vector3(.77,1.02,1.12),edge)
 
 func _landing_details() -> void:
 	for i: int in 21:
