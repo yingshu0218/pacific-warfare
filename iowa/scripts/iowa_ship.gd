@@ -27,6 +27,8 @@ var aft_tower_root: Node3D
 var mount_foundations_root: Node3D
 var equipment_root: Node3D
 var simulation: IowaSimulation
+# Gallery can depict date-specific equipment without replacing the abstract game socket.
+var show_archive_aft_roof: bool = true
 var weapon_mounts: Array[IowaWeaponMount] = []
 var mount_index: Dictionary = {}
 var configuration: Dictionary = {}
@@ -223,6 +225,19 @@ func _build_hull_bulwarks() -> void:
 			var second_point: Vector3 = Vector3(side * (float(second["breadth"]) - 0.08), float(second["deck_y"]) + 0.3, float(second["z"]))
 			GEOMETRY.add_beam(geometry_parent, "DeckEdgeBulwark", first_point, second_point, 0.2, palette.superstructure_dark, 6)
 
+	# Thin, batched railings show the deck edge in close inspection without hundreds of nodes.
+	var lines: Array[Dictionary]=[]
+	for side: float in [-1.,1.]:
+		for index: int in range(95):
+			var z1: float=-131.+float(index)*2.74
+			var z2: float=z1+2.74
+			var one:=Vector3(side*(_half_breadth_at(z1)-.26),_deck_height_at(z1),z1)
+			var two:=Vector3(side*(_half_breadth_at(z2)-.26),_deck_height_at(z2),z2)
+			lines.append({"from":one,"to":one+Vector3.UP*.96,"diameter":.043})
+			for height: float in [.47,.94]:
+				lines.append({"from":one+Vector3.UP*height,"to":two+Vector3.UP*height,"diameter":.028})
+	GEOMETRY.add_beam_batch(geometry_parent,"WeatherDeckRailings",lines,palette.railings,5)
+
 func _build_propulsion_and_rudder() -> void:
 	for shaft_index: int in range(4):
 		var side: float = -1.0 if shaft_index < 2 else 1.0
@@ -260,6 +275,12 @@ func _build_superstructure() -> void:
 	geometry_parent = mast_root
 	_build_forward_mast()
 	_build_after_mast()
+	var rigging: Array[Dictionary]=[]
+	for side: float in [-1.,1.]:
+		rigging.append({"from":Vector3(0.,43.7,-3.1),"to":Vector3(side*5.4,37.8,-3.1),"diameter":.041})
+		rigging.append({"from":Vector3(side*4.4,37.8,-3.1),"to":Vector3(side*4.4,31.6,30.3),"diameter":.036})
+		rigging.append({"from":Vector3(side*4.4,31.6,30.3),"to":Vector3(side*5.2,22.0,49.8),"diameter":.036})
+	GEOMETRY.add_beam_batch(mast_root,"DisplayMastRigging",rigging,palette.mast,6)
 	geometry_parent = funnel_root
 	_build_funnel()
 	geometry_parent = aft_tower_root
@@ -272,11 +293,14 @@ func _build_forward_bridge() -> void:
 	_add_rounded_house("ForwardBridgeBase", -12.0, Vector2(10.6, 27.0), Vector2(8.8, 24.0), 10.5, 14.1, 4.0, 3.5, palette.superstructure, 0.0)
 	GEOMETRY.add_cylinder(geometry_parent, "ArmoredConningTower", Vector3(0.0, 15.6, -16.0), 3.2, 5.0, palette.superstructure_dark, 32)
 	_add_rounded_deck("OpenNavigationDeck", -13.0, 18.4, 20.0, 17.5, 17.8, palette.deck_detail)
+	_add_platform_railings(bridge_root,_rounded_outline(17.8,19.5,-13.),17.8,.80)
 	_add_tapered_deckhouse("PilotHouse1944", -9.2, Vector2(8.0, 7.4), Vector2(7.6, 6.8), 17.8, 20.1, 1.7, 1.6, palette.superstructure, 0.0)
 	# Slender director-support tower behind the open bridge; no stacked broad boxes.
 	_add_rounded_house("DirectorSupportTower", -3.6, Vector2(7.6, 10.6), Vector2(6.0, 8.0), 14.1, 33.0, 1.3, 1.0, palette.superstructure_dark, 0.7)
 	_add_rounded_deck("LowerDirectorGallery", -3.5, 10.8, 10.7, 23.0, 23.28, palette.deck_detail)
 	_add_rounded_deck("UpperDirectorGallery", -3.1, 10.2, 9.2, 29.5, 29.8, palette.deck_detail)
+	_add_platform_railings(bridge_root,_rounded_outline(10.4,10.3,-3.5),23.28,.80)
+	_add_platform_railings(bridge_root,_rounded_outline(9.8,8.8,-3.1),29.80,.80)
 	_add_tapered_deckhouse("ForwardMk38Director", -3.1, Vector2(6.6, 7.0), Vector2(5.6, 6.2), 33.0, 35.7, 1.0, 0.8, palette.superstructure, 0.0)
 	GEOMETRY.add_box(geometry_parent, "Mk38OpticalRangefinder", Vector3(0.0, 34.8, -3.1), Vector3(9.1, 0.5, 0.65), palette.superstructure)
 	for y_value: float in [19.1, 25.1, 30.9]:
@@ -380,10 +404,17 @@ func _build_forward_mast() -> void:
 	mast.position.z = -3.1
 	GEOMETRY.add_beam(mast, "MastPole", Vector3(0.0, 34.9, 0.0), Vector3(0.0, 44.3, 0.0), 0.30, palette.mast, 10)
 	GEOMETRY.add_box(mast, "MastYard", Vector3(0.0, 37.8, 0.0), Vector3(11.5, 0.23, 0.3), palette.mast)
-	GEOMETRY.add_box(mast, "SKRadarFrame", Vector3(0.0, 41.0, 0.0), Vector3(5.4, 3.7, 0.20), palette.mast)
-	GEOMETRY.add_box(mast, "SKRadarFace", Vector3(0.0, 41.0, -0.12), Vector3(5.0, 3.3, 0.06), palette.dark_glass)
-	for x_value: float in [-1.6, 0.0, 1.6]:
-		GEOMETRY.add_box(mast, "RadarGrid", Vector3(x_value, 41.0, -0.18), Vector3(0.05, 3.3, 0.04), palette.mast)
+	# Preserve the dated open-screen silhouette, not the fully enclosed later optics.
+	var mesh_lattice: Array[Dictionary]=[]
+	for row: int in range(10):
+		var level: float=39.29+float(row)*.38
+		mesh_lattice.append({"from":Vector3(-2.66,level,-.13),"to":Vector3(2.66,level,-.13),"diameter":.060 if row in [0,9] else .029})
+	for column: int in range(14):
+		var x: float=-2.66+float(column)*5.32/13.
+		mesh_lattice.append({"from":Vector3(x,39.29,-.13),"to":Vector3(x,42.71,-.13),"diameter":.060 if column in [0,13] else .031})
+	for side: float in [-1.,1.]:
+		mesh_lattice.append({"from":Vector3(0.,40.10,.71),"to":Vector3(side*2.54,42.6,-.13),"diameter":.071})
+	GEOMETRY.add_beam_batch(mast,"SKRadarOpenScreen",mesh_lattice,palette.mast,5)
 
 func _build_funnel() -> void:
 	_build_single_funnel("ForwardFunnel", 4.8, 26.2, Vector2(9.5, 13.0), Vector2(8.3, 11.8), Vector2(7.8, 10.4), Vector2(7.0, 9.6), 15.0, 0.6)
@@ -405,6 +436,7 @@ func _build_after_tower() -> void:
 	var tower_z: float = 49.8
 	_add_tapered_deckhouse("AfterDirectorSupport", tower_z, Vector2(7.6, 12.5), Vector2(5.2, 7.6), 10.5, 20.1, 1.4, 1.0, palette.superstructure, 0.0)
 	_add_deckhouse("AfterDirectorGallery", tower_z, 10.6, 11.6, 18.0, 18.28, palette.deck_detail, 1.8)
+	_add_platform_railings(aft_tower_root,GEOMETRY.chamfered_outline(10.25,11.24,1.80,tower_z),18.28,.78)
 	_add_tapered_deckhouse("AfterMk38Director", tower_z, Vector2(6.2, 6.8), Vector2(5.4, 6.0), 20.1, 22.7, 0.9, 0.8, palette.superstructure_dark, 0.0)
 	GEOMETRY.add_box(geometry_parent, "AfterMk38Rangefinder", Vector3(0.0, 21.8, tower_z), Vector3(9.1, 0.45, 0.6), palette.superstructure)
 	GEOMETRY.add_box(geometry_parent, "AfterDirectorRadar", Vector3(0.0, 23.1, tower_z), Vector3(3.0, 0.8, 0.16), palette.mast)
@@ -501,8 +533,20 @@ func _build_anchors_and_deck_fittings() -> void:
 		for bollard_z: float in [-114.0, -97.0, -54.0, -6.0, 42.0, 75.0, 114.0]:
 			var x_value: float = side * maxf(3.0, _half_breadth_at(bollard_z) - 1.2)
 			GEOMETRY.add_cylinder(geometry_parent, "MooringBollard", Vector3(x_value, _deck_height_at(bollard_z) + 0.25, bollard_z), 0.26, 0.5, palette.gunmetal, 10)
-		GEOMETRY.add_beam(geometry_parent, "ForedeckBreakwater", Vector3(side * 6.7, 10.15, -111.0), Vector3(side * 7.6, 9.05, -101.0), 0.45, palette.deck_detail, 8)
+		# These pieces must follow the actual sheered deck instead of floating.
+		var forward: Vector3=Vector3(side*1.85,_deck_height_at(-112.)+.29,-112.)
+		var after: Vector3=Vector3(side*5.75,_deck_height_at(-108.3)+.29,-108.3)
+		GEOMETRY.add_beam(geometry_parent,"ForedeckBreakwaterCap",forward+Vector3.UP*.14,after+Vector3.UP*.14,.095,palette.steel,10)
+		var center: Vector3=(forward+after)*.5
+		GEOMETRY.add_box(geometry_parent,"ForedeckBreakwater",center,Vector3(.15,.61,forward.distance_to(after)),palette.deck_detail,Vector3(0.,atan2(after.x-forward.x,after.z-forward.z),0.))
 		GEOMETRY.add_box(geometry_parent, "HawsePipeRim", Vector3(side * 7.1, 5.3, -119.2), Vector3(0.5, 0.25, 1.1), palette.gunmetal)
+
+	for side: float in [-1.,1.]:
+		var capstan_z: float=-116.2
+		var base: Vector3=Vector3(side*1.5,_deck_height_at(capstan_z),capstan_z)
+		GEOMETRY.add_cylinder(geometry_parent,"ForedeckCapstanBase",base+Vector3.UP*.10,.47,.19,palette.deck_detail,18)
+		GEOMETRY.add_cylinder(geometry_parent,"ForedeckCapstanDrum",base+Vector3.UP*.33,.31,.39,palette.steel,18,.27)
+		GEOMETRY.add_cylinder(geometry_parent,"ForedeckCapstanHead",base+Vector3.UP*.56,.37,.095,palette.steel,18)
 
 func _build_mounts() -> void:
 	var phase_index: int = 0
@@ -542,6 +586,21 @@ func _build_mounts() -> void:
 		record["initial_heading_deg"] = 0.0
 		_new_modular_mount(record, _create_turret_roof_station_marker(record, "bofors_40mm"), phase_index)
 		phase_index += 1
+	for id: String in ["bofors_01","bofors_02","bofors_13","bofors_18"]:
+		var gun: IowaWeaponMount=mount_index[id] as IowaWeaponMount
+		var at: Vector3=gun.station_marker.position
+		var screen: Array[Dictionary]=[]
+		for index: int in range(13):
+			var a: float=PI*.2+float(index)*PI*1.6/13.
+			var b: float=PI*.2+float(index+1)*PI*1.6/13.
+			var one:=Vector3(at.x+1.80*cos(a),0.,at.z+1.80*sin(a))
+			var two:=Vector3(at.x+1.80*cos(b),0.,at.z+1.80*sin(b))
+			one.y=_deck_height_at(one.z)+.34
+			two.y=_deck_height_at(two.z)+.34
+			var mid: Vector3=(one+two)*.5
+			screen.append({"center":mid,"size":Vector3(.13,.68,one.distance_to(two)+.024),"rotation":Vector3(0.,atan2(two.x-one.x,two.z-one.z),0.)})
+		GEOMETRY.add_box_batch(hull_root,"ForecastleOpenTub_"+id,screen,palette.deck_detail)
+
 	var oerlikon_count: int = 0
 	for pair_record: Dictionary in configuration.get("oerlikon_20mm_pairs", []):
 		for side: float in [-1.0, 1.0]:
@@ -567,7 +626,66 @@ func _build_mounts() -> void:
 		phase_index += 1
 		oerlikon_count += 1
 
+	# Complete the gallery silhouette without changing the existing battle inventory.
+	for pair_record: Dictionary in configuration.get("oerlikon_20mm_display_pairs", []):
+		for side: float in [-1.0, 1.0]:
+			var z: float = float(pair_record.z)
+			var half_x: float = minf(float(pair_record.half_x), _half_breadth_at(z) - 1.12)
+			var record: Dictionary = {"id":"oerlikon_%02d" % (oerlikon_count + 1),
+				"name":"20mm Oerlikon Single · display", "type":"oerlikon_20mm", "x":side * half_x,
+				"z":z, "surface":"weather_deck", "initial_heading_deg":70.0 if side < 0.0 else -70.0,
+				"placement_status":"display_only_provisional_1944_fit"}
+			var station: Marker3D = _create_deck_station_marker(record, "oerlikon_20mm")
+			station.set_meta("display_only", true)
+			var mount: IowaWeaponMount = _new_modular_mount(record, station, phase_index)
+			mount.moving = false
+			mount.automatic_demo = false
+			phase_index += 1
+			oerlikon_count += 1
+
+	for source_record: Dictionary in configuration.get("oerlikon_20mm_display_stations", []):
+		var record: Dictionary = source_record.duplicate(true)
+		record["id"] = "oerlikon_%02d" % (oerlikon_count + 1)
+		record["type"] = "oerlikon_20mm"
+		record["name"] = "20mm Oerlikon Single · display"
+		record["initial_heading_deg"] = -80.0
+		var station: Marker3D = _create_deck_station_marker(record, "oerlikon_20mm")
+		_attach_display_mount(record, station, phase_index)
+		oerlikon_count += 1
+		phase_index += 1
+	for source_record: Dictionary in configuration.get("oerlikon_20mm_display_turret_ii", []):
+		var record: Dictionary = source_record.duplicate(true)
+		record["id"] = "oerlikon_%02d" % (oerlikon_count + 1)
+		record["type"] = "oerlikon_20mm"
+		record["name"] = "20mm Oerlikon · Turret II display"
+		record["placement_status"] = "handbook_december_1944_roof_group"
+		var station: Marker3D = _create_turret_roof_station_marker(record, "oerlikon_20mm")
+		_attach_display_mount(record, station, phase_index)
+		oerlikon_count += 1
+		phase_index += 1
+	# The archive profile shows the aft roof installation without changing the
+	# game definition. Keep the original abstract gameplay socket for compatibility.
+	var aft: Dictionary = configuration.get("bofors_40mm_display_turret_iii", {}).duplicate(true)
+	if show_archive_aft_roof and not aft.is_empty():
+		var old: IowaWeaponMount = mount_index.get(str(aft.replaces_visual)) as IowaWeaponMount
+		if old != null:
+			old.foundation_base_node.hide()
+			old.station_marker.set_meta("historical_hidden",true)
+			aft["id"] = "bofors_roof_display"
+			aft["name"] = "40mm Quad Bofors · Turret III display"
+			aft["type"] = "bofors_40mm"
+			aft["placement_status"] = "nhhc_june_1944_roof_group"
+			var station: Marker3D = _create_turret_roof_station_marker(aft, "bofors_40mm")
+			_attach_display_mount(aft, station, phase_index)
+
 	geometry_parent = hull_root
+
+func _attach_display_mount(record: Dictionary, station: Marker3D, phase_index: int) -> void:
+	if station == null: return
+	station.set_meta("display_only", true)
+	var mount: IowaWeaponMount = _new_modular_mount(record, station, phase_index)
+	mount.moving = false
+	mount.automatic_demo = false
 
 func _new_main_mount(record: Dictionary, phase_index: int) -> IowaWeaponMount:
 	var marker: Marker3D = _create_deck_station_marker(record, "main_16in")
@@ -654,7 +772,7 @@ func _create_turret_roof_station_marker(record: Dictionary, mount_type: String) 
 		push_error("No turret host for roof station %s" % str(record.get("id", "unknown")))
 		return null
 	var host: Node3D = turret.get_node("TrainPivot/HousingAndControls/StationMountPoints") as Node3D
-	var local_position: Vector3 = Vector3(float(record.get("x", 0.0)), 0.0, float(record.get("z", 0.0)) - turret.station_marker.position.z)
+	var local_position: Vector3 = Vector3(float(record.get("x", 0.0)), 0.0, float(record.get("roof_z", float(record.get("z", 0.0)) - turret.station_marker.position.z)))
 	return _create_station_marker(record, mount_type, host, local_position)
 
 func _create_station_marker(record: Dictionary, mount_type: String, host: Node3D, local_position: Vector3) -> Marker3D:
@@ -701,6 +819,7 @@ func get_mount_audit_records() -> Array[Dictionary]:
 func get_weapon_counts() -> Dictionary:
 	var result: Dictionary = {"main_16in":0,"secondary_5in":0,"bofors_40mm":0,"oerlikon_20mm":0}
 	for mount: IowaWeaponMount in weapon_mounts:
+		if mount.station_marker.get_meta("historical_hidden",false): continue
 		var mount_type: String = str(mount.mount_type)
 		result[mount_type] = int(result.get(mount_type, 0)) + 1
 	return result

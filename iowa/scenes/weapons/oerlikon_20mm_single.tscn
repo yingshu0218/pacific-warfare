@@ -1,156 +1,198 @@
-[gd_scene format=3]
+[gd_scene format=4]
 
-[ext_resource type="Script" path="../../scripts/iowa_weapon_mount.gd" id="1_gvyh1"]
+[ext_resource type="Script" path="res://assets/naval/models/us_iowa_1944/scripts/iowa_weapon_mount.gd" id="1_7tued"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vfhka"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5dqy2"]
 cull_mode = 2
 albedo_color = Color(0.627451, 0.6509804, 0.654902, 1)
 metallic = 0.12
 roughness = 0.68
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_y8e8k"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_2w5ba"]
+top_radius = 0.105
+bottom_radius = 0.2
+height = 0.78
+radial_segments = 16
 rings = 0
-top_radius = 0.16
-bottom_radius = 0.16
-height = 0.64
-radial_segments = 12
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q5nhs"]
-cull_mode = 2
-albedo_color = Color(0.27450982, 0.3137255, 0.3372549, 1)
-roughness = 0.86
-
-[sub_resource type="BoxMesh" id="BoxMesh_6j6yp"]
-size = Vector3(0.7, 0.16, 0.62)
-
-[sub_resource type="BoxMesh" id="BoxMesh_nuwq7"]
-size = Vector3(0.7, 0.5, 0.13)
-
-[sub_resource type="BoxMesh" id="BoxMesh_236ul"]
-size = Vector3(0.82, 0.16, 0.18)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_45kpv"]
-rings = 0
+[sub_resource type="CylinderMesh" id="CylinderMesh_vsect"]
 top_radius = 0.03
 bottom_radius = 0.03
 height = 0.45000005
 radial_segments = 8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_f5c30"]
 rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5mouq"]
 top_radius = 0.03
 bottom_radius = 0.03
 height = 0.45000005
 radial_segments = 8
+rings = 0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r3bx4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qglwd"]
 cull_mode = 2
 albedo_color = Color(0.25490198, 0.2901961, 0.3137255, 1)
 metallic = 0.18
 roughness = 0.68
 
-[sub_resource type="BoxMesh" id="BoxMesh_8sc3l"]
+[sub_resource type="BoxMesh" id="BoxMesh_lsa6e"]
 size = Vector3(0.34, 0.42, 0.8)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_rbuap"]
-rings = 0
+[sub_resource type="CylinderMesh" id="CylinderMesh_lc5b8"]
 top_radius = 0.21
 bottom_radius = 0.21
 height = 0.36
 radial_segments = 14
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_qtsyo"]
 rings = 0
-top_radius = 0.3
-bottom_radius = 0.3
-height = 0.22
-radial_segments = 16
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_w6csa"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_nhvvy"]
+top_radius = 0.26
+bottom_radius = 0.26
+height = 0.21
+radial_segments = 24
 rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cvixo"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.24
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7aeb0"]
+top_radius = 0.0295
+bottom_radius = 0.0295
+height = 0.55767375
+radial_segments = 8
+rings = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_148hd"]
+cull_mode = 2
+albedo_color = Color(0.4392157, 0.47843137, 0.49803922, 1)
+roughness = 0.78
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_18tin"]
+_surfaces = [{
+"aabb": AABB(-0.37, -0.026, -0.12, 0.73, 0.052, 0.32),
+"format": 34359738375,
+"material": SubResource("StandardMaterial3D_148hd"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("pHC9vvT91LyPwvW97FG4PvT91LyPwvW97FG4PvT91LzNzMw9pHC9vvT91DyPwvW97FG4PvT91DzNzMw97FG4PvT91DyPwvW9pHC9vvT91LyPwvW97FG4PvT91LzNzMw9PQpXPvT91LzNzEw+pHC9vvT91DyPwvW9PQpXPvT91DzNzEw+7FG4PvT91DzNzMw9pHC9vvT91LyPwvW9PQpXPvT91LzNzEw+pHC9vvT91LzNzEw+pHC9vvT91DyPwvW9pHC9vvT91DzNzEw+PQpXPvT91DzNzEw+pHC9vvT91LyPwvW97FG4PvT91DyPwvW97FG4PvT91LyPwvW9pHC9vvT91LyPwvW9pHC9vvT91DyPwvW97FG4PvT91DyPwvW97FG4PvT91LyPwvW97FG4PvT91DzNzMw97FG4PvT91LzNzMw97FG4PvT91LyPwvW97FG4PvT91DyPwvW97FG4PvT91DzNzMw97FG4PvT91LzNzMw9PQpXPvT91DzNzEw+PQpXPvT91LzNzEw+7FG4PvT91LzNzMw97FG4PvT91DzNzMw9PQpXPvT91DzNzEw+PQpXPvT91LzNzEw+pHC9vvT91DzNzEw+pHC9vvT91LzNzEw+PQpXPvT91LzNzEw+PQpXPvT91DzNzEw+pHC9vvT91DzNzEw+pHC9vvT91LzNzEw+pHC9vvT91DyPwvW9pHC9vvT91LyPwvW9pHC9vvT91LzNzEw+pHC9vvT91DzNzEw+pHC9vvT91DyPwvW9VJX/v+Q1oLz/P/+fOI6qqlYsO9F0Ql2jqqr/P+Q1a6iFL7Q8JFYWz/9f/18ys8yMVJX/v+Q1oLxWLDvRdEJdo4Uv0PJDOsaRqqr/P+Q1a6hWLJgYmE8Fr4UvtDwkVhbPVJX/v+Q1oLyFL9DyQzrGkf/f/7+ZmczMqqr/P+Q1a6j/3/8fOI5xnFYsmBiYTwWvVJX/v+Q1oLz/X/9fMrPMjP8//584jqqqVJX/v+Q1oLyqqv8/5DVrqP9f/18ys8yM/z//nziOqqqFL7Q8JFYWz1YsO9F0Ql2j/z//nziOqqr/X/9fMrPMjIUvtDwkVhbPViw70XRCXaNWLJgYmE8Fr4Uv0PJDOsaRViw70XRCXaOFL7Q8JFYWz1YsmBiYTwWvhS/Q8kM6xpH/3/8fOI5xnP/f/7+ZmczMhS/Q8kM6xpFWLJgYmE8Fr//f/x84jnGc/9//v5mZzMyqqv8/5DVrqFSV/7/kNaC8/9//v5mZzMz/3/8fOI5xnKqq/z/kNWuo")
+}]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7otk0"]
+top_radius = 0.0295
+bottom_radius = 0.0295
+height = 0.55767375
+radial_segments = 8
+rings = 0
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_vae6v"]
+_surfaces = [{
+"aabb": AABB(-0.37, -0.026, -0.12, 0.73, 0.052, 0.32),
+"format": 34359738375,
+"material": SubResource("StandardMaterial3D_148hd"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("pHC9vvT91LyPwvW97FG4PvT91LyPwvW97FG4PvT91LzNzMw9pHC9vvT91DyPwvW97FG4PvT91DzNzMw97FG4PvT91DyPwvW9pHC9vvT91LyPwvW97FG4PvT91LzNzMw9PQpXPvT91LzNzEw+pHC9vvT91DyPwvW9PQpXPvT91DzNzEw+7FG4PvT91DzNzMw9pHC9vvT91LyPwvW9PQpXPvT91LzNzEw+pHC9vvT91LzNzEw+pHC9vvT91DyPwvW9pHC9vvT91DzNzEw+PQpXPvT91DzNzEw+pHC9vvT91LyPwvW97FG4PvT91DyPwvW97FG4PvT91LyPwvW9pHC9vvT91LyPwvW9pHC9vvT91DyPwvW97FG4PvT91DyPwvW97FG4PvT91LyPwvW97FG4PvT91DzNzMw97FG4PvT91LzNzMw97FG4PvT91LyPwvW97FG4PvT91DyPwvW97FG4PvT91DzNzMw97FG4PvT91LzNzMw9PQpXPvT91DzNzEw+PQpXPvT91LzNzEw+7FG4PvT91LzNzMw97FG4PvT91DzNzMw9PQpXPvT91DzNzEw+PQpXPvT91LzNzEw+pHC9vvT91DzNzEw+pHC9vvT91LzNzEw+PQpXPvT91LzNzEw+PQpXPvT91DzNzEw+pHC9vvT91DzNzEw+pHC9vvT91LzNzEw+pHC9vvT91DyPwvW9pHC9vvT91LyPwvW9pHC9vvT91LzNzEw+pHC9vvT91DzNzEw+pHC9vvT91DyPwvW9VJX/v+Q1oLz/P/+fOI6qqlYsO9F0Ql2jqqr/P+Q1a6iFL7Q8JFYWz/9f/18ys8yMVJX/v+Q1oLxWLDvRdEJdo4Uv0PJDOsaRqqr/P+Q1a6hWLJgYmE8Fr4UvtDwkVhbPVJX/v+Q1oLyFL9DyQzrGkf/f/7+ZmczMqqr/P+Q1a6j/3/8fOI5xnFYsmBiYTwWvVJX/v+Q1oLz/X/9fMrPMjP8//584jqqqVJX/v+Q1oLyqqv8/5DVrqP9f/18ys8yM/z//nziOqqqFL7Q8JFYWz1YsO9F0Ql2j/z//nziOqqr/X/9fMrPMjIUvtDwkVhbPViw70XRCXaNWLJgYmE8Fr4Uv0PJDOsaRViw70XRCXaOFL7Q8JFYWz1YsmBiYTwWvhS/Q8kM6xpH/3/8fOI5xnP/f/7+ZmczMhS/Q8kM6xpFWLJgYmE8Fr//f/x84jnGc/9//v5mZzMyqqv8/5DVrqFSV/7/kNaC8/9//v5mZzMz/3/8fOI5xnKqq/z/kNWuo")
+}]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xlc41"]
 top_radius = 0.045
 bottom_radius = 0.045
 height = 1.23
 radial_segments = 12
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ih8d0"]
 rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2mn0x"]
 top_radius = 0.065
 bottom_radius = 0.065
 height = 0.14999998
 radial_segments = 12
+rings = 0
 
-[sub_resource type="BoxMesh" id="BoxMesh_2opyh"]
+[sub_resource type="BoxMesh" id="BoxMesh_ebib5"]
 size = Vector3(0.46, 0.12, 0.12)
 
-[node name="WeaponInstance" type="Node3D" unique_id=1868270853]
-script = ExtResource("1_gvyh1")
+[node name="WeaponInstance" type="Node3D" unique_id=41573404]
+script = ExtResource("1_7tued")
 
-[node name="TrainPivot" type="Node3D" parent="." unique_id=570920529]
+[node name="TrainPivot" type="Node3D" parent="." unique_id=1965439343]
 
-[node name="HousingAndControls" type="Node3D" parent="TrainPivot" unique_id=48081114]
+[node name="HousingAndControls" type="Node3D" parent="TrainPivot" unique_id=2016501419]
 
-[node name="OerlikonColumn" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=1736467979]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
-material_override = SubResource("StandardMaterial3D_vfhka")
-mesh = SubResource("CylinderMesh_y8e8k")
+[node name="OerlikonColumn" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=291881143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, 0)
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("CylinderMesh_2w5ba")
 
-[node name="OerlikonSeat" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=803906672]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 0.52, 0.54)
-material_override = SubResource("StandardMaterial3D_q5nhs")
-mesh = SubResource("BoxMesh_6j6yp")
-
-[node name="OerlikonSeatBack" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=933586657]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 0.84, 0.82)
-material_override = SubResource("StandardMaterial3D_q5nhs")
-mesh = SubResource("BoxMesh_nuwq7")
-
-[node name="ShoulderRest" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=386792419]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0.72)
-material_override = SubResource("StandardMaterial3D_vfhka")
-mesh = SubResource("BoxMesh_236ul")
-
-[node name="ElevationYoke_Port" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=1350074168]
+[node name="ElevationYoke_Port" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=1383355222]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.3, 1.125, 0)
-material_override = SubResource("StandardMaterial3D_vfhka")
-mesh = SubResource("CylinderMesh_45kpv")
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("CylinderMesh_vsect")
 
-[node name="ElevationYoke_Starboard" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=1618380275]
+[node name="ElevationYoke_Starboard" type="MeshInstance3D" parent="TrainPivot/HousingAndControls" unique_id=1808079096]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.3, 1.125, 0)
-material_override = SubResource("StandardMaterial3D_vfhka")
-mesh = SubResource("CylinderMesh_f5c30")
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("CylinderMesh_5mouq")
 
-[node name="ElevationPivot" type="Node3D" parent="TrainPivot" unique_id=814496137]
+[node name="ElevationPivot" type="Node3D" parent="TrainPivot" unique_id=594001102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, 0)
 
-[node name="GunsAndCradle" type="Node3D" parent="TrainPivot/ElevationPivot" unique_id=1196843900]
+[node name="GunsAndCradle" type="Node3D" parent="TrainPivot/ElevationPivot" unique_id=238506721]
 
-[node name="OerlikonReceiver" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=1731445975]
+[node name="OerlikonReceiver" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=2072831499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -0.36)
-material_override = SubResource("StandardMaterial3D_r3bx4")
-mesh = SubResource("BoxMesh_8sc3l")
+material_override = SubResource("StandardMaterial3D_qglwd")
+mesh = SubResource("BoxMesh_lsa6e")
 
-[node name="OerlikonBreech" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=864649063]
+[node name="OerlikonBreech" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=1068461686]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.09)
-material_override = SubResource("StandardMaterial3D_vfhka")
-mesh = SubResource("CylinderMesh_rbuap")
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("CylinderMesh_lc5b8")
 
-[node name="OerlikonDrumMagazine" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=1054218254]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, -0.27)
-material_override = SubResource("StandardMaterial3D_vfhka")
-mesh = SubResource("CylinderMesh_qtsyo")
+[node name="OerlikonDrumMagazine" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=955824954]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.46, -0.28)
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("CylinderMesh_nhvvy")
 
-[node name="OerlikonBarrel" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=1382843250]
+[node name="OerlikonDrumHub" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=403650542]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 0, 0.46, -0.28)
+material_override = SubResource("StandardMaterial3D_qglwd")
+mesh = SubResource("CylinderMesh_cvixo")
+
+[node name="ShoulderRestRail" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=615988428]
+transform = Transform3D(0.9678225, -0.2331112, 0.09475633, 0, -0.37656423, -0.9263905, 0.25163385, 0.89658153, -0.36444736, -0.185, 0.055, 0.45)
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("CylinderMesh_7aeb0")
+
+[node name="SplinterShieldQuarter" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=63013200]
+transform = Transform3D(-1, 8.742278e-08, 0, 3.821371e-15, 4.371139e-08, -1, -8.742278e-08, -1, -4.371139e-08, -0.39, 0.13, -0.68)
+mesh = SubResource("ArrayMesh_18tin")
+
+[node name="@MeshInstance3D@17" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=72216629]
+transform = Transform3D(0.9678225, 0.2331112, -0.09475633, 0, -0.37656423, -0.9263905, -0.25163385, 0.89658153, -0.36444736, 0.185, 0.055, 0.45)
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("CylinderMesh_7otk0")
+
+[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=737241546]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.39, 0.13, -0.68)
+mesh = SubResource("ArrayMesh_vae6v")
+
+[node name="OerlikonBarrel" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=1071345714]
 transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0.16, -1.335)
-material_override = SubResource("StandardMaterial3D_r3bx4")
-mesh = SubResource("CylinderMesh_w6csa")
+material_override = SubResource("StandardMaterial3D_qglwd")
+mesh = SubResource("CylinderMesh_xlc41")
 
-[node name="OerlikonMuzzleRing" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=1740411709]
+[node name="OerlikonMuzzleRing" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=1216837253]
 transform = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 0, 0.16, -1.905)
-material_override = SubResource("StandardMaterial3D_vfhka")
-mesh = SubResource("CylinderMesh_ih8d0")
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("CylinderMesh_2mn0x")
 
-[node name="OerlikonSights" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=702401752]
+[node name="OerlikonSights" type="MeshInstance3D" parent="TrainPivot/ElevationPivot/GunsAndCradle" unique_id=649629825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, -0.52)
-material_override = SubResource("StandardMaterial3D_vfhka")
-mesh = SubResource("BoxMesh_2opyh")
+material_override = SubResource("StandardMaterial3D_5dqy2")
+mesh = SubResource("BoxMesh_ebib5")

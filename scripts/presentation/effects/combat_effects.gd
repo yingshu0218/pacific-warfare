@@ -6,9 +6,9 @@ const GEOMETRY: Script = preload("res://scripts/presentation/effects/combat_effe
 const SURFACE: Shader = preload("res://scripts/presentation/effects/effect_surface.gdshader")
 const AUDIO_MIX: Script = preload("res://scripts/presentation/effects/observer_audio_mix.gd")
 const AUDIO_CLIPS: Dictionary = {
-	"main": preload("res://assets/audio/au01/runtime/gun_heavy_event_shared_v02.wav"),
-	"secondary": preload("res://assets/audio/au01/runtime/gun_medium_event_shared_v01.wav"),
-	"aa": preload("res://assets/audio/au01/runtime/autocannon_event_shared_v01.wav"),
+	"main": preload("res://assets/audio/au03/naval_main.wav"),
+	"secondary": preload("res://assets/audio/au03/naval_secondary.wav"),
+	"aa": preload("res://assets/audio/au03/autocannon.wav"),
 	"small": preload("res://assets/audio/au01/runtime/machinegun_event_shared_v01.wav"),
 	"airburst": preload("res://assets/audio/au01/runtime/airburst_event_shared_v01.wav"),
 	"water": preload("res://assets/audio/au01/runtime/impact_water_event_shared_v01.wav"),
@@ -840,7 +840,12 @@ func _flush_audio_requests() -> void:
 		player.unit_size=270. if kind=="main" else 180. if kind in ["secondary","water","metal","land","airburst"] else 90.
 		player.max_distance=6500. if kind=="main" else 3600.
 		player.volume_db=float(row.gain)+float(AUDIO_TRIM.get(kind,-14.))
+		# Very small, repeatable color changes for repeated cues; no playback timing changes.
 		player.pitch_scale=1.
+		if kind in ["main","secondary","aa"]:
+			var variant: int=posmod(int(audio_routes.get(kind,0))*7+3,11)
+			var pitch_span: float=.035 if kind=="aa" else .022
+			player.pitch_scale=1.+(float(variant)*.2-1.)*pitch_span
 		player.stream_paused=false
 		player.play()
 		_audio_recent[kind]=_audio_clock

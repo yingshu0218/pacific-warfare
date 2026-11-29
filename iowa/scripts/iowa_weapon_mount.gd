@@ -193,7 +193,7 @@ func _build_main_turret() -> void:
 	_build_main_turret_front(armor, width, length, height, side_inset, front_inset, corner_chamfer, estimates, outer_offset)
 	GEOMETRY.add_prism(housing_root, "TurretRoof", top_outline, height - 0.04, height + 0.18, materials.turret_roof)
 	GEOMETRY.add_box(housing_root, "RearRangefinderHousing", Vector3(0.0, height + 0.38, length * 0.32), Vector3(4.3, 0.66, 2.7), armor)
-	GEOMETRY.add_box(housing_root, "RearRangefinderGlass", Vector3(0.0, height + 0.39, length * 0.32 + 1.37), Vector3(3.4, 0.25, 0.08), materials.dark_glass)
+	GEOMETRY.add_box(housing_root, "RearRangefinderGlass", Vector3(0.0, height + 0.39, length * 0.32 + 1.37), Vector3(0.64, 0.18, 0.08), materials.dark_glass)
 	GEOMETRY.add_box(housing_root, "TurretRoofHatch", Vector3(0.0, height + 0.25, 1.6), Vector3(2.2, 0.16, 1.65), materials.deck_detail)
 	GEOMETRY.add_box(housing_root, "FrontSightHousing", Vector3(0.0, height + 0.34, -length * 0.30), Vector3(7.6, 0.36, 1.0), armor)
 	_build_main_turret_side_sights(width, height, side_inset)
@@ -228,6 +228,18 @@ func _build_main_turret() -> void:
 		GEOMETRY.add_beam(guns, "Gun%02d_BarrelMid" % (gun_index + 1), Vector3(0.0, 0.2, barrel_breech_end_z), Vector3(0.0, 0.2, barrel_mid_end_z), barrel_mid_start_diameter, gunmetal, 20, barrel_mid_end_diameter)
 		GEOMETRY.add_beam(guns, "Gun%02d_BarrelForward" % (gun_index + 1), Vector3(0.0, 0.2, barrel_mid_end_z), Vector3(0.0, 0.2, barrel_end_z + muzzle_band_length), barrel_mid_end_diameter, gunmetal, 20, barrel_muzzle_diameter)
 		GEOMETRY.add_beam(guns, "Gun%02d_MuzzleBand" % (gun_index + 1), Vector3(0.0, 0.2, barrel_end_z + muzzle_band_length), Vector3(0.0, 0.2, barrel_end_z + 0.02), muzzle_band_diameter, materials.steel, 20)
+		# Canvas port covers read as flexible folds, not another square gun housing.
+		var cover_z: float = -length*.5+front_inset*gun_axis_y/height+trunnion_forward
+		var canvas: Material = materials.port_buckler
+		GEOMETRY.add_beam(guns,"CanvasBlastCoverBody",Vector3(0.,.2,cover_z+.23),Vector3(0.,.2,cover_z-.92),1.48,canvas,18,1.06)
+		for fold: int in range(4):
+			var fz: float=cover_z-.14-float(fold)*.18
+			var dia: float=1.39-float(fold)*.095
+			GEOMETRY.add_beam(guns,"CanvasBlastCoverFold%02d" % fold,Vector3(0.,.2,fz+.085),Vector3(0.,.2,fz-.035),dia,canvas,18,dia-.11)
+		var muzzle_center: Vector3 = Vector3(0.,.2,barrel_end_z-.012)
+		GEOMETRY.add_annulus(guns,"MainMuzzleLip",muzzle_center,.325,.213,.048,materials.steel,24)
+		var bore: MeshInstance3D=GEOMETRY.add_cylinder(guns,"MainBoreDarkFace",muzzle_center+Vector3(0.,0.,.005),.211,.028,materials.gunmetal,24)
+		bore.rotation.x=PI*.5
 		GEOMETRY.add_beam(guns, "Gun%02d_TrainingJack" % (gun_index + 1), Vector3(0.0, -0.52, -0.25), Vector3(0.0, -0.16, -2.1), 0.12, materials.steel, 8)
 
 func _make_turret_top_outline(bottom_outline: PackedVector2Array, width: float, length: float, side_inset: float, front_inset: float, chamfer: float) -> PackedVector2Array:
@@ -331,7 +343,10 @@ func _build_secondary_turret() -> void:
 	GEOMETRY.add_cylinder(housing_root, "Turntable", Vector3(0.0, 0.16, 0.0), 1.92, 0.28, materials.steel, 24)
 	GEOMETRY.add_tapered_prism(housing_root, "TwinGunShield", bottom_outline, top_outline, bottom_y, top_y, materials.turret, 0)
 	GEOMETRY.add_prism(housing_root, "ShieldRoof", top_outline, top_y - 0.04, top_y + 0.16, materials.turret_roof)
-	GEOMETRY.add_box(housing_root, "RangefinderBand", Vector3(0.0, top_y - 0.28, length * 0.39), Vector3(3.55, 0.28, 0.10), materials.dark_glass)
+	for side: float in [-1.0,1.0]:
+		var door: Vector3=Vector3(side*.93,1.46,length*.5+.018)
+		GEOMETRY.add_box(housing_root,"ShieldAccessDoor",door,Vector3(.93,1.32,.055),materials.turret_roof)
+		GEOMETRY.add_box(housing_root,"ShieldDoorHandle",door+Vector3(-side*.27,-.12,.045),Vector3(.12,.035,.05),materials.steel)
 	GEOMETRY.add_box(housing_root, "GunCaptainSight", Vector3(1.55, top_y + 0.18, -length * 0.32), Vector3(0.34, 0.2, 0.42), materials.steel)
 	var gun_axis_y: float = float(estimates.get("gun_axis_y_m", 1.45))
 	var gun_spacing_half: float = float(estimates.get("gun_axis_spacing_half_m", 0.63))
@@ -346,6 +361,10 @@ func _build_secondary_turret() -> void:
 		GEOMETRY.add_box(guns, "Gun%02d_RecoilCradle" % (gun_index + 1), Vector3(gun_x, -0.24, -0.62), Vector3(0.34, 0.42, 1.65), materials.steel)
 		GEOMETRY.add_beam(guns, "Gun%02d_Barrel" % (gun_index + 1), Vector3(gun_x, 0.1, barrel_breech_face_z), Vector3(gun_x, 0.1, barrel_end_z), 0.20, gunmetal, 16, 0.15)
 		GEOMETRY.add_beam(guns, "Gun%02d_MuzzleRing" % (gun_index + 1), Vector3(gun_x, 0.1, barrel_end_z + 0.20), Vector3(gun_x, 0.1, barrel_end_z + 0.03), 0.22, materials.steel, 16)
+		var muzzle: Vector3=Vector3(gun_x,.1,barrel_end_z-.008)
+		GEOMETRY.add_annulus(guns,"SecondaryMuzzleLip",muzzle,.087,.061,.026,materials.steel,16)
+		var bore: MeshInstance3D=GEOMETRY.add_cylinder(guns,"SecondaryBoreDarkFace",muzzle,.060,.016,materials.gunmetal,16)
+		bore.rotation.x=PI*.5
 	var port_outer_radius: float = float(estimates.get("gun_port_outer_radius_m", 0.32))
 	var frame_inner_radius: float = float(estimates.get("gun_port_frame_inner_radius_m", 0.25))
 	var buckler_inner_radius: float = float(estimates.get("gun_port_buckler_inner_radius_m", 0.19))
@@ -386,17 +405,14 @@ func _build_secondary_turret() -> void:
 func _build_bofors_mount() -> void:
 	GEOMETRY.add_cylinder(housing_root, "TurntablePedestal", Vector3(0.0, 0.34, 0.0), 0.32, 0.68, materials.steel, 16)
 	GEOMETRY.add_cylinder(housing_root, "CrewPlatform", Vector3(0.0, 0.64, 0.0), 1.05, 0.2, materials.deck_detail, 20)
-	GEOMETRY.add_box(housing_root, "Shield_Front", Vector3(0.0, 1.34, -0.78), Vector3(2.05, 1.18, 0.16), materials.turret)
-	GEOMETRY.add_box(housing_root, "Shield_PortCheek", Vector3(-1.0, 1.25, -0.05), Vector3(0.16, 1.0, 1.38), materials.turret)
-	GEOMETRY.add_box(housing_root, "Shield_StarboardCheek", Vector3(1.0, 1.25, -0.05), Vector3(0.16, 1.0, 1.38), materials.turret)
-	GEOMETRY.add_box(housing_root, "AmmunitionTray_Port", Vector3(-0.78, 1.62, 0.28), Vector3(0.36, 0.35, 1.16), materials.steel)
-	GEOMETRY.add_box(housing_root, "AmmunitionTray_Starboard", Vector3(0.78, 1.62, 0.28), Vector3(0.36, 0.35, 1.16), materials.steel)
-	GEOMETRY.add_box(housing_root, "SightAndControlBody", Vector3(0.0, 1.84, 0.15), Vector3(0.62, 0.52, 0.68), materials.gunmetal)
-	GEOMETRY.add_box(housing_root, "GunnerSeat", Vector3(0.0, 1.0, 0.92), Vector3(0.72, 0.18, 0.48), materials.seat)
-	GEOMETRY.add_box(housing_root, "DirectorSight", Vector3(0.0, 2.02, 0.76), Vector3(0.58, 0.28, 0.42), materials.steel)
-	GEOMETRY.add_cylinder(housing_root, "SightLens", Vector3(0.0, 2.03, 0.96), 0.09, 0.08, materials.dark_glass, 12)
-	GEOMETRY.add_beam(housing_root, "HandwheelSupport_Port", Vector3(-0.88, 0.9, 0.7), Vector3(-0.88, 1.72, 0.7), 0.07, materials.steel, 8)
-	GEOMETRY.add_beam(housing_root, "HandwheelSupport_Starboard", Vector3(0.88, 0.9, 0.7), Vector3(0.88, 1.72, 0.7), 0.07, materials.steel, 8)
+	# Open wartime mounting: separate paired mechanisms and standing space.
+	GEOMETRY.add_box(housing_root, "CentralSaddle", Vector3(0.0, 1.13, 0.03), Vector3(.54, .76, 1.08), materials.steel)
+	for side: float in [-1.0, 1.0]:
+		GEOMETRY.add_box(housing_root, "CrewStep", Vector3(side*.83,.57,.26), Vector3(.69,.13,1.14), materials.deck_detail)
+		GEOMETRY.add_box(housing_root, "SaddleCheek", Vector3(side*.86,1.07,-.05), Vector3(.19,.69,.86), materials.turret)
+		GEOMETRY.add_box(housing_root, "SeatCushion", Vector3(side*.91, .86, .67), Vector3(.37,.11,.31), materials.seat)
+		GEOMETRY.add_box(housing_root, "ControlStand", Vector3(side*.91, 1.19, .27), Vector3(.19,.54,.22), materials.steel)
+		GEOMETRY.add_annulus(housing_root, "ControlWheel", Vector3(side*.95,1.42,.36), .12,.087,.05,materials.gunmetal,12)
 	var pivot: Node3D = _add_elevation_pivot("ElevationPivot", Vector3(0.0, 1.42, -0.18))
 	var guns: Node3D = pivot.get_node("GunsAndCradle") as Node3D
 	for gun_x: float in [-0.63, -0.21, 0.21, 0.63]:
@@ -404,17 +420,25 @@ func _build_bofors_mount() -> void:
 		GEOMETRY.add_box(guns, "Bofors_Breech_%0.2f" % gun_x, Vector3(gun_x, 0.16, 0.57), Vector3(0.38, 0.34, 0.42), materials.steel)
 		GEOMETRY.add_beam(guns, "Bofors_Barrel_%0.2f" % gun_x, Vector3(gun_x, 0.2, -0.18), Vector3(gun_x, 0.2, -2.35), 0.082, materials.gunmetal, 12)
 		GEOMETRY.add_beam(guns, "Bofors_MuzzleCollar_%0.2f" % gun_x, Vector3(gun_x, 0.2, -2.2), Vector3(gun_x, 0.2, -2.36), 0.108, materials.steel, 12)
+		GEOMETRY.add_box(guns, "FeedChute", Vector3(gun_x, .43, .26), Vector3(.16,.23,.38), materials.steel)
+		GEOMETRY.add_box(guns, "ChuteOpening", Vector3(gun_x, .549, .26), Vector3(.10,.012,.29), materials.gunmetal)
 
 func _build_oerlikon_mount() -> void:
-	GEOMETRY.add_cylinder(housing_root, "OerlikonColumn", Vector3(0.0, 0.32, 0.0), 0.16, 0.64, materials.steel, 12)
-	GEOMETRY.add_box(housing_root, "OerlikonSeat", Vector3(0.46, 0.52, 0.54), Vector3(0.7, 0.16, 0.62), materials.seat)
-	GEOMETRY.add_box(housing_root, "OerlikonSeatBack", Vector3(0.46, 0.84, 0.82), Vector3(0.7, 0.5, 0.13), materials.seat)
-	GEOMETRY.add_box(housing_root, "ShoulderRest", Vector3(0.0, 1.12, 0.72), Vector3(0.82, 0.16, 0.18), materials.steel)
+	GEOMETRY.add_cylinder(housing_root, "OerlikonColumn", Vector3(0.0, 0.39, 0.0), 0.20, 0.78, materials.steel, 16, 0.105)
 	var pivot: Node3D = _add_elevation_pivot("ElevationPivot", Vector3(0.0, 0.98, 0.0))
 	var guns: Node3D = pivot.get_node("GunsAndCradle") as Node3D
 	GEOMETRY.add_box(guns, "OerlikonReceiver", Vector3(0.0, 0.14, -0.36), Vector3(0.34, 0.42, 0.8), materials.gunmetal)
 	GEOMETRY.add_cylinder(guns, "OerlikonBreech", Vector3(0.0, 0.14, 0.09), 0.21, 0.36, materials.steel, 14)
-	GEOMETRY.add_cylinder(guns, "OerlikonDrumMagazine", Vector3(0.0, -0.18, -0.27), 0.3, 0.22, materials.steel, 16)
+	var drum: MeshInstance3D = GEOMETRY.add_cylinder(guns, "OerlikonDrumMagazine", Vector3(0.0, .46, -.28), .26, .21, materials.steel, 24)
+	drum.rotation.z = PI * .5
+	GEOMETRY.add_beam(guns, "OerlikonDrumHub", Vector3(-.12,.46,-.28), Vector3(.12,.46,-.28), .14, materials.gunmetal, 10)
+	for side: float in [-1.,1.]:
+		GEOMETRY.add_beam(guns, "ShoulderRestRail", Vector3(side*.12,.16,.20), Vector3(side*.25,-.05,.70), .059, materials.steel, 8)
+		var shield: PackedVector2Array=PackedVector2Array([Vector2(-.37,-.12),Vector2(.36,-.12),Vector2(.36,.10),Vector2(.21,.20),Vector2(-.37,.20)])
+		var panel: MeshInstance3D=GEOMETRY.add_prism(guns, "SplinterShieldQuarter", shield, -.026,.026,materials.turret)
+		panel.rotation.x=PI*.5
+		panel.rotation.z=PI if side<0. else 0.
+		panel.position=Vector3(side*.39,.13,-.68)
 	GEOMETRY.add_beam(guns, "OerlikonBarrel", Vector3(0.0, 0.16, -0.72), Vector3(0.0, 0.16, -1.95), 0.09, materials.gunmetal, 12)
 	GEOMETRY.add_beam(guns, "OerlikonMuzzleRing", Vector3(0.0, 0.16, -1.83), Vector3(0.0, 0.16, -1.98), 0.13, materials.steel, 12)
 	GEOMETRY.add_box(guns, "OerlikonSights", Vector3(0.0, 0.47, -0.52), Vector3(0.46, 0.12, 0.12), materials.steel)

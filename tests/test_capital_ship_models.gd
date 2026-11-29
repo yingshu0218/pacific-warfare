@@ -63,11 +63,32 @@ func _run() -> void:
 			_check(upper_y.size()==6 and lower_y.size()==4,model_id+": secondary tiers must be 3 upper + 2 lower per side")
 			if not upper_y.is_empty() and not lower_y.is_empty():
 				_check(upper_y.min()>lower_y.max()+3.0,model_id+": upper secondary mounts lack their real deck tier")
+			# Back-to-back AA/secondary gunhouses looked like four barrels in one
+			# turret. Verify low deck foundations are separated in the art layout.
+			var secs: Array[Dictionary] = sockets.filter(func(s: Dictionary) -> bool:
+				return s.role=="secondary" and s.host_id=="weather_deck")
+			var quads: Array[Dictionary] = sockets.filter(func(s: Dictionary) -> bool:
+				return s.weapon_definition_id=="us_bofors_40mm_quad" and s.host_id=="weather_deck")
+			for sec: Dictionary in secs:
+				for quad: Dictionary in quads:
+					var a := Vector2(float(sec.position_m[0]),float(sec.position_m[2]))
+					var b := Vector2(float(quad.position_m[0]),float(quad.position_m[2]))
+					_check(a.distance_to(b)>4.3,"Secondary and AA art foundations overlap: "+sec.id+" / "+quad.id)
+
 		# Ray the actual supporting module's static mesh, excluding the foundation itself.
 		if model_id.begins_with("jp_"):
 			for entry: Dictionary in model._builder.weapons:
 				_check(_host_has_surface(entry.station as Marker3D),model_id+": no actual host face below station "+str(entry.station_id))
 		else:
+			var display: Array[IowaWeaponMount] = model.model_root.get_weapon_mounts()
+			var display_count: int = 0
+			for item: IowaWeaponMount in display:
+				if not item.station_marker.get_meta("display_only", false): continue
+				display_count += 1
+				_check(not model.mount_visuals.has(item.mount_id) and not item.moving and not item.automatic_demo,
+					"Display-only Oerlikon leaked into active adapter sockets: "+item.mount_id)
+			_check(display_count==26 and model.model_root.get_weapon_counts()["oerlikon_20mm"]==52, "Iowa display light AA fit incomplete")
+
 			for mount: IowaWeaponMount in model.model_root.get_weapon_mounts():
 				_check(_host_has_surface(mount.station_marker),model_id+": no actual host face below station "+mount.mount_id)
 		for id: String in ["main_01","main_02","main_03"]:
@@ -109,6 +130,7 @@ func _run() -> void:
 
 func _host_has_surface(station: Marker3D) -> bool:
 	var host: Node3D = station.get_parent() as Node3D
+	if host.name=="StationMountPoints": host=host.get_parent() as Node3D
 	var from_point: Vector3 = station.global_position+Vector3.UP*0.08
 	var to_point: Vector3 = station.global_position-Vector3.UP*0.08
 	for child: Node in host.get_children():

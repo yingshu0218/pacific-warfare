@@ -9,6 +9,8 @@ const IOWA_SCENE: PackedScene = preload("res://assets/naval/models/us_iowa_1944/
 
 @export var use_archive_sister_shell: bool = false
 
+var archive_refit_preview: bool = false
+
 var model_root: Node3D
 var mount_visuals: Dictionary = {}
 var _builder: Node3D
@@ -52,10 +54,12 @@ func _build_yamato() -> void:
 func _build_iowa() -> void:
 	model_root = IOWA_SCENE.instantiate() as Node3D
 	model_root.viewer_motion_enabled = false
+	model_root.show_archive_aft_roof = archive_refit_preview
 	add_child(model_root)
 	for mount: IowaWeaponMount in model_root.get_weapon_mounts():
 		mount.moving = false
 		mount.automatic_demo = false
+		if mount.station_marker.get_meta("display_only", false): continue
 		var points: Array[Vector3] = []
 		var nodes: Array[Marker3D] = []
 		var shared_pivot: Vector3 = mount.elevation_axis.position

@@ -40,6 +40,7 @@ func _install_missions() -> void:
 func _process(delta_s: float) -> void:
 	if not running: return
 	var begin_us: int = Time.get_ticks_usec()
+	effects.set_audio_observer(camera.global_position,delta_s)
 	var events: Array[BattleEvent] = session.advance(delta_s,16)
 	var advance_us: int = Time.get_ticks_usec()
 	apply_presentation(events)
