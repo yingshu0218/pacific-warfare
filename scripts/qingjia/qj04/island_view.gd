@@ -23,6 +23,10 @@ func build(data: Dictionary) -> void:
 	zones.name = "QJ04_ScenicZones"
 	add_child(zones)
 	zones.build(data)
+	var tableau := preload("res://scripts/qingjia/qj04/scenic_clusters.gd").new()
+	tableau.name = "ScenicAATableaux"
+	add_child(tableau)
+	tableau.build(data, data.source.get("scenic_clusters", []))
 	statistics["west_woods_trees"] = west_woods_trees
 
 func _build_vegetation(material: Material) -> void:
