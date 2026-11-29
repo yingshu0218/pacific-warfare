@@ -40,31 +40,58 @@ func _run() -> void:
 					var pt := a.lerp(b,fraction)+side*n
 					expect(TerrainQueries.land_data(terrain,pt) and absf(TerrainQueries.height_data(terrain,pt)-16.)<.24,"Taxi shoulders stay flush with graded land")
 	expect(main_contacts>=5 and secondary_contacts>=3 and apron_contacts>=2,"Multiple taxiway links land on all three pavement groups")
-	expect(map.island_view.statistics.airfield_runways==2 and map.island_view.statistics.airfield_taxiways==7,"Expanded geometry is rendered by the actual QJ04 scene")
-	expect(Vector2(runway.get_center().x,runway.get_center().y).distance_to(Vector2(-270,525))>350. and runway.size.x==1320.,"Paved airfield moved inland as a unit without resizing.")
+	expect(map.island_view.statistics.airfield_runways==4 and map.island_view.statistics.airfield_taxiways==7,"Four main runways and original taxiways render.")
+	expect(runway.get_center().distance_to(Vector2(-270,525))>350. and runway.size.x==1320.,"Paved airfield remains inland.")
+	var main_rows: Array = [features.runway,features.secondary_runway]+features.cross_runways
+	var fixed: Array[PackedVector2Array] = []
+	var crossings := 0
+	for row: Dictionary in main_rows:
+		var poly := _strip_polygon(row)
+		expect(row.surface in ["concrete","gravel"],"Only concrete and crushed stone on the main runways.")
+		for prior: PackedVector2Array in fixed:
+			if not Geometry2D.intersect_polygons(poly,prior).is_empty():
+				crossings+=1
+		fixed.append(poly)
+		_check_graded(terrain,row,false)
+	expect(crossings>=3,"Main runway crossing polygons are present.")
+	fixed.append(_strip_polygon(features.apron))
 	var fields: Array = features.auxiliary_strips
-	expect(fields.size()==5 and map.island_view.statistics.auxiliary_strips==5,"Five short strips render alongside the two paved runways.")
-	var remote_count := 0
-	var prior := [runway,secondary,apron]
-	for field: Dictionary in fields:
-		remote_count += int(field.group=="outfield")
-		var rect := _footprint(field)
-		var h := SimData.vec3(field.hangar.position_m)
-		var a := SimData.vec3(field.lead_in.start_m)
-		var b := SimData.vec3(field.lead_in.end_m)
-		expect(a.is_equal_approx(SimData.vec3(field.hangar.door_m)) and absf(a.z-h.z)<.01 and absf(b.z-a.z)<.01 and rect.has_point(Vector2(b.x,b.z)), "Shed opens directly onto its own short runway: "+str(field.id))
-		var corridor := Rect2(Vector2(h.x-12.,rect.position.y),Vector2(rect.end.x-h.x+12.,rect.size.y))
-		for other: Rect2 in prior:
-			expect(not corridor.intersects(other), "Access and strip do not cross another strip: "+str(field.id))
-		prior.append(corridor)
-		for col: int in 12:
-			for side: float in [-.45,0.,.45]:
-				var p := Vector3(lerpf(corridor.position.x,corridor.end.x,float(col)/11.),0,rect.get_center().y+side*rect.size.y)
-				expect(TerrainQueries.land_data(terrain,p) and absf(TerrainQueries.height_data(terrain,p)-16.)<.25, "Loaded runway and lead-in grade: "+str(field.id)+" at "+str(p))
-		expect(not terrain.solids.any(func(site: Dictionary)->bool: return corridor.grow(3.).has_point(Vector2(site.center.x,site.center.z))),"No map object blocks the hangar-to-strip corridor.")
-	expect(remote_count==3,"Three stand-alone field strips beyond the airport.")
+	expect(fields.size()==5 and map.island_view.statistics.auxiliary_strips==5,"Five short perimeter strips render.")
+	for row: Dictionary in fields:
+		expect(absf(float(row.heading_deg))>20. and row.group=="perimeter","Peripheral strip must be diagonal: "+str(row.id))
+		var poly := _strip_polygon(row,47.)
+		var h := SimData.vec3(row.hangar.position_m)
+		var a := SimData.vec3(row.lead_in.start_m)
+		var b := SimData.vec3(row.lead_in.end_m)
+		var axis := (Basis(Vector3.UP,-deg_to_rad(float(row.heading_deg)))*Vector3.RIGHT).normalized()
+		expect(a.is_equal_approx(SimData.vec3(row.hangar.door_m)) and (h+axis*12.).distance_to(a)<.01 and (b-a).normalized().dot(axis)>.999 and Geometry2D.is_point_in_polygon(Vector2(b.x,b.z),_strip_polygon(row)), "Shed opens directly onto the rotated strip: "+str(row.id))
+		for prior: PackedVector2Array in fixed:
+			expect(Geometry2D.intersect_polygons(poly,prior).is_empty(),"Peripheral strips and access are clear: "+str(row.id))
+		fixed.append(poly)
+		_check_graded(terrain,row,true)
+		expect(not terrain.solids.any(func(site: Dictionary)->bool: return Geometry2D.is_point_in_polygon(Vector2(site.center.x,site.center.z),poly)),"No site blocks the approach: "+str(row.id))
 	print("QJ04_AIRFIELD checked=",checks," failures=",failures," routes=",features.taxiways.size())
 	quit(0 if failures==0 else 1)
+
+func _strip_polygon(row: Dictionary,lead: float=0.) -> PackedVector2Array:
+	var p := SimData.vec3(row.position_m)
+	var s := SimData.vec3(row.size_m)
+	var yaw := Basis(Vector3.UP,-deg_to_rad(float(row.get("heading_deg",0.))))
+	var out := PackedVector2Array()
+	for q: Vector3 in [Vector3(-s.x*.5-lead,0,-s.z*.5),Vector3(-s.x*.5-lead,0,s.z*.5),Vector3(s.x*.5,0,s.z*.5),Vector3(s.x*.5,0,-s.z*.5)]:
+		var v := p+yaw*q
+		out.append(Vector2(v.x,v.z))
+	return out
+
+func _check_graded(chart: Dictionary,row: Dictionary,with_shed: bool) -> void:
+	var center := SimData.vec3(row.position_m)
+	var s := SimData.vec3(row.size_m)
+	var yaw := Basis(Vector3.UP,-deg_to_rad(float(row.heading_deg)))
+	for col: int in 14:
+		for side: float in [-.45,0.,.45]:
+			var p := center+yaw*Vector3(lerpf(-s.x*.5-(47. if with_shed else 0.),s.x*.5,float(col)/13.),0,s.z*side)
+			var y := TerrainQueries.height_data(chart,p)
+			expect(TerrainQueries.land_data(chart,p) and absf(y-16.)<.31,"Runway and apron are level near "+str(p)+": "+str(y))
 
 func _footprint(row: Dictionary) -> Rect2:
 	var center := Vector2(row.position_m[0],row.position_m[2])

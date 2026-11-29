@@ -19,6 +19,10 @@ func build(data: Dictionary) -> void:
 		waterfront_outline.append(Vector2(at[0],at[1]))
 	waterfront_y = float(data.source.south_waterfront.deck_y_m)
 	super.build(data)
+	var zones := preload("res://scripts/qingjia/qj04/zones_view.gd").new()
+	zones.name = "QJ04_ScenicZones"
+	add_child(zones)
+	zones.build(data)
 	statistics["west_woods_trees"] = west_woods_trees
 
 func _build_vegetation(material: Material) -> void:
@@ -155,28 +159,17 @@ func _build_civil_and_shrine_details() -> void:
 
 func _build_airfield_details() -> void:
 	_surface_start()
-	var pavement := Color("777971")
-	var dusty := Color("887e64")
-	var paint := Color("e5ddbe")
-	var glyph := Color("d9c8a0")
-	for key: String in ["runway","secondary_runway","apron"]:
-		var row: Dictionary = terrain.source.features[key]
-		var p := SimData.vec3(row.position_m)
-		var s := SimData.vec3(row.size_m)
-		_box(p+Vector3.UP*.07,s,(pavement if key=="runway" else pavement.lightened(.105)) if key.ends_with("runway") else Color("99998a"))
-		if key.ends_with("runway"):
-			for sg: float in [-1.,1.]:
-				_box(p+Vector3(0,.035,sg*(s.z*.5+5.3)),Vector3(s.x,.14,11),dusty)
-				_box(p+Vector3(0,.33,sg*(s.z*.5-2.1)),Vector3(s.x-15,.03,1.25),paint)
-				for offset: float in [-14.,-10.,-6.,6.,10.,14.]:
-					_box(p+Vector3(sg*(s.x*.5-22.),.28,offset),Vector3(19,.03,2.2),paint)
-				for l: float in [0.,6.,12.]:
-					_box(p+Vector3(sg*(s.x*.5-57.+l),.28,-7.5),Vector3(2.3,.035,10.0),glyph)
-			for x: int in range(-int(s.x*.5-54),int(s.x*.5-54),43):
-				_box(p+Vector3(x,.34,0),Vector3(22,.03,2.1),paint)
-		if key == "apron":
-			for x: int in range(-77,100,31):
-				_box(p+Vector3(x,.32,5.0),Vector3(.9,.025,34),glyph)
+	var features: Dictionary = terrain.source.features
+	# Build planar, non-overlapping surfaces at the crossing. Concrete takes
+	# precedence over gravel at a crossing, including its visible slab joints.
+	var covered: Array[PackedVector2Array] = []
+	var ordered: Array = [features.runway,features.cross_runways[0],features.secondary_runway,features.cross_runways[1]]
+	for row: Dictionary in ordered:
+		_draw_main_strip(row,covered)
+	var apron: Dictionary = features.apron
+	var apron_pos := SimData.vec3(apron.position_m)
+	var apron_size := SimData.vec3(apron.size_m)
+	_box(apron_pos+Vector3.UP*.07,apron_size,Color("a6a293"))
 	for route: Dictionary in terrain.source.features.taxiways:
 		_airfield_taxiway(route)
 	var bays := {}
@@ -200,7 +193,7 @@ func _build_airfield_details() -> void:
 	_box(pylon+Vector3.UP*5,Vector3(.6,10.,.6),Color("687267"))
 	_box(pylon+Vector3(1.45,9.6,0),Vector3(2.8,.85,.87),Color("c17b52"))
 	_surface_finish("AirfieldRoadMarkingsAndDetails",false)
-	statistics["airfield_runways"] = 2
+	statistics["airfield_runways"] = ordered.size()
 	statistics["airfield_taxiways"] = terrain.source.features.taxiways.size()
 	_surface_start()
 	for row: Dictionary in terrain.source.features.auxiliary_strips:
@@ -208,14 +201,68 @@ func _build_airfield_details() -> void:
 	_surface_finish("QJ04_AuxiliaryAirstrips",false)
 	_surface_start()
 	for row: Dictionary in terrain.source.features.auxiliary_strips:
-		_simple_runway_shed(SimData.vec3(row.hangar.position_m),SimData.vec3(row.hangar.size_m))
+		var center := SimData.vec3(row.position_m)
+		_start_airfield_heading(center,float(row.heading_deg))
+		var h := SimData.vec3(row.hangar.position_m)
+		_simple_runway_shed(center+batch_heading.inverse()*(h-center),SimData.vec3(row.hangar.size_m))
+		angled = false
 	_surface_finish("QJ04_AuxiliarySheds",true)
 	statistics["auxiliary_strips"] = terrain.source.features.auxiliary_strips.size()
+
+func _airfield_rectangle(p: Vector3,heading: Basis,lo: float,hi: float,half: float) -> PackedVector2Array:
+	var result := PackedVector2Array()
+	for corner: Vector3 in [Vector3(lo,0,-half),Vector3(lo,0,half),Vector3(hi,0,half),Vector3(hi,0,-half)]:
+		var at := p+heading*corner
+		result.append(Vector2(at.x,at.z))
+	return result
+
+func _draw_main_strip(row: Dictionary,covered: Array[PackedVector2Array]) -> void:
+	var p := SimData.vec3(row.position_m)
+	var s := SimData.vec3(row.size_m)
+	var h := s.x*.5
+	var w := s.z*.5
+	var heading := Basis(Vector3.UP,-deg_to_rad(float(row.heading_deg)))
+	var concrete := str(row.surface)=="concrete"
+	var slab := Color("aaa79a") if concrete else Color("928568")
+	var joints := Color("929085") if concrete else Color("82775e")
+	var whole := _airfield_rectangle(p,heading,-h,h,w)
+	_paint_airfield_cut(whole,covered,p.y+.253,joints)
+	var count := ceili(s.x/(13. if concrete else 24.))
+	for i: int in count:
+		var lo := lerpf(-h,h,float(i)/count)+(.12 if concrete else 0.)
+		var hi := lerpf(-h,h,float(i+1)/count)-(.12 if concrete else 0.)
+		var shade := slab.darkened(.043*(.5+.5*sin(i*71.27+p.z*.6)))
+		var panel := _airfield_rectangle(p,heading,lo,hi,w-.15)
+		_paint_airfield_cut(panel,covered,p.y+.268,shade)
+		if concrete and i%2==0:
+			for sign_value: float in [-1.,1.]:
+				var a := p+heading*Vector3(lo,.275,sign_value*w*.46)
+				var b := p+heading*Vector3(hi,.275,sign_value*w*.46)
+				var normal := (b-a).normalized().cross(Vector3.UP)*.045
+				var strip := PackedVector2Array([Vector2((a-normal).x,(a-normal).z),Vector2((a+normal).x,(a+normal).z),Vector2((b+normal).x,(b+normal).z),Vector2((b-normal).x,(b-normal).z)])
+				_paint_airfield_cut(strip,covered,p.y+.281,joints.lightened(.08))
+	covered.append(whole)
+
+func _paint_airfield_cut(poly: PackedVector2Array,covered: Array[PackedVector2Array],y: float,tint: Color) -> void:
+	var layers: Array[PackedVector2Array] = [poly]
+	for prior: PackedVector2Array in covered:
+		var after: Array[PackedVector2Array] = []
+		for shape: PackedVector2Array in layers:
+			after.append_array(Geometry2D.clip_polygons(shape,prior))
+		layers = after
+	for shape: PackedVector2Array in layers:
+		_paved_face(shape,Vector3(0,y,0),Vector3.UP,0.,tint)
+
+func _start_airfield_heading(p: Vector3,angle: float) -> void:
+	batch_origin = p
+	batch_heading = Basis(Vector3.UP,-deg_to_rad(angle))
+	angled = true
 
 func _auxiliary_airstrip(row: Dictionary) -> void:
 	var p := SimData.vec3(row.position_m)
 	var s := SimData.vec3(row.size_m)
-	var color := Color("8a7958") if row.surface=="earth" else Color("6f8154")
+	_start_airfield_heading(p,float(row.heading_deg))
+	var color := Color("8a7958") if row.surface=="earth" else (Color("9e9175") if row.surface=="gravel" else Color("6f8154"))
 	var line := Color("b6aa83") if row.surface=="earth" else Color("b6b18b")
 	# Irregular mowing and wheel-rut colors distinguish the small strips from concrete.
 	for i: int in ceili(s.x/11.):
@@ -230,10 +277,11 @@ func _auxiliary_airstrip(row: Dictionary) -> void:
 	for dx: float in [-s.x*.5+3.,s.x*.5-3.]:
 		for sign_value: float in [-1.,1.]:
 			_box(p+Vector3(dx,.23,sign_value*s.z*.45),Vector3(2.2,.13,.9),line)
-	var door := SimData.vec3(row.lead_in.start_m)
-	var threshold := SimData.vec3(row.lead_in.end_m)
+	var door := p+batch_heading.inverse()*(SimData.vec3(row.lead_in.start_m)-p)
+	var threshold := p+batch_heading.inverse()*(SimData.vec3(row.lead_in.end_m)-p)
 	var path_w: float = float(row.lead_in.width_m)
 	_strip_top((door+threshold)*.5+Vector3.UP*.253,door.distance_to(threshold),path_w,color.darkened(.09))
+	angled = false
 
 func _strip_top(p: Vector3,length: float,width: float,tint: Color) -> void:
 	var u := Vector3.RIGHT*length*.5
@@ -272,11 +320,11 @@ func _airfield_taxiway(route: Dictionary) -> void:
 		var b := outgoing.cross(Vector3.UP)
 		var miter := (a+b).normalized()
 		sides.append(miter*width/maxf(.68,miter.dot(a)))
-	var pavement := Color("93978d")
+	var pavement := Color("958c77")
 	var paint := Color("cdb273")
 	for i: int in points.size()-1:
-		var p := points[i]+Vector3.UP*.224
-		var q := points[i+1]+Vector3.UP*.224
+		var p := points[i]+Vector3.UP*.186
+		var q := points[i+1]+Vector3.UP*.186
 		_quad(p-sides[i],p+sides[i],q+sides[i+1],q-sides[i+1],pavement)
 		var d := q-p
 		var length := d.length()
