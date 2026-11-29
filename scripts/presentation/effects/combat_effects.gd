@@ -9,6 +9,9 @@ const DIRECTIONAL_FLASH: Array[String] = ["muzzle_flash", "blast_flash"]
 const SHELL_CALIBER_M: float = .075
 # Visual affordances only, sized for compressed spectator footage.
 const AIR_TRACER_TAIL_S: float = .033
+const FIXED_TRACER_TAIL_S: float = .043
+const FIXED_TRACER_FADE_S: float = .14
+const FIXED_TRACER_MAX_RESIDUE: int = 12
 const AIR_TRACER_WIDTH_PX: float = 3.8
 const AIR_TRACER_MAX_WIDTH_M: float = 3.8
 enum BudgetGroup { SHARED, MUZZLE, SHELL, TRACER }
@@ -28,6 +31,7 @@ var evicted_by_kind: Dictionary = {}
 var shown_events: int = 0
 var peak_visible: int = 0
 var slots: Array[Dictionary] = []
+var active_tracer_residue: int = 0
 var active_by_group: PackedInt32Array = PackedInt32Array([0,0,0,0])
 var sounds: Array[AudioStreamPlayer3D] = []
 var streams: Dictionary = {}
@@ -95,7 +99,7 @@ func _consume_event(event: BattleEvent) -> void:
 		"fired":
 			_fired(event)
 		"hit", "surface_impact", "airburst", "projectile_expired":
-			_end_tracer(str(event.data.projectile_id))
+			_end_tracer(event)
 			# An armed bomb sends both the ballistic terminal and the authoritative
 			# detonation. BombingEffects consumes the latter once via this cursor.
 			if event.data.get("release_mode") == "gravity_release" and bool(event.data.get("armed",false)):
@@ -139,8 +143,10 @@ func _fired(event: BattleEvent) -> void:
 	var airborne: bool = event.data.get("source_domain") == "aircraft"
 	var ground_aa: bool = not airborne and event.data.get("mount_role") == "dedicated_aa"
 	var sparse_mark: bool = bool(event.data.tracer) and (not ground_aa or event.sequence % 3 == 1)
+	var fixed_tracer: bool = airborne and event.data.get("mount_role") == "aircraft_fixed" and caliber < .03
 	if main_shell or sparse_mark:
-		var slot: Dictionary = _emit("shell" if main_shell else "tracer",point,event.data.velocity_mps,clampf(caliber*.7,.075,.32),float(event.data.get("lifetime_s",90.)))
+		var flight_life: float = float(event.data.get("lifetime_s",90.))
+		var slot: Dictionary = _emit("shell" if main_shell else "tracer",point,event.data.velocity_mps,clampf(caliber*.7,.075,.32),flight_life)
 		if not slot.is_empty():
 			slot["projectile_id"] = event.data.projectile_id
 			slot["gravity"] = float(event.data.gravity_mps2)
@@ -149,6 +155,10 @@ func _fired(event: BattleEvent) -> void:
 				var material: ShaderMaterial = slot.material
 				material.set_shader_parameter("air_tracer", true)
 				material.set_shader_parameter("tint", Color(1.0, .60, .20, .96))
+				if fixed_tracer:
+					slot.fixed_tracer = true
+					material.set_shader_parameter("fixed_tracer",true)
+					material.set_shader_parameter("tint",Color(1.0,.51,.16,.99))
 			_draw_slot(slot)
 	_play(point,"heavy" if caliber > .1 else "light",0.)
 
@@ -274,6 +284,7 @@ func _take_saturated_slot(kind: String, group: int) -> Dictionary:
 	return slot
 
 func _hide_slot(slot: Dictionary) -> void:
+	if float(slot.get("terminal_age",-1.)) >= 0.: active_tracer_residue -= 1
 	active_by_group[int(slot.group)] -= 1
 	slot.active = false
 	(slot.mesh as MeshInstance3D).visible = false
@@ -310,6 +321,9 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 	active_by_group[group] += 1
 	slot.merge({"active":true,"kind":kind,"group":group,"position":point,"velocity":velocity,"size":maxf(size,.01),"age":maxf(0,elapsed_s-emission_time_s),"born_s":emission_time_s,"life":maxf(life,.01),"gravity":0.,"projectile_id":"","priority":_priority(kind),"jet":0,"seed":fposmod(emission_seed+component_index*.371,1.),"reason":"","emitter_id":"","part_id":"","owner_id":"","anchor_m":Vector3.ZERO},true)
 	slot["air_tracer"] = false
+	slot["fixed_tracer"] = false
+	slot["terminal_age"] = -1.
+	slot["terminal_point"] = Vector3.ZERO
 	slot["burst_proportions"] = style.get("proportions",Vector3.ONE)
 	slot["reason"] = style.get("reason","")
 	slot["wind_distance"] = smoke_wind_direction*_wind_response(float(slot.age))
@@ -358,6 +372,7 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 	material.render_priority = 2 if mode==9 else 1 if mode==10 else 0
 	material.set_shader_parameter("effect_mode",mode)
 	material.set_shader_parameter("air_tracer",false)
+	material.set_shader_parameter("fixed_tracer",false)
 	material.set_shader_parameter("tint",color)
 	material.set_shader_parameter("seed",slot.seed)
 	material.set_shader_parameter("burst_profile", int(style.get("profile",0)))
@@ -381,16 +396,28 @@ func _draw_slot(slot: Dictionary) -> void:
 		# Only the round's recent flight, ending at its true current position.
 		# Air trails represent a short recent chord, never a full muzzle-to-hit line.
 		var enhanced: bool = bool(slot.air_tracer)
-		var span_s: float = minf(age,AIR_TRACER_TAIL_S if enhanced else (.035 if slot.kind=="shell" else .012))
-		var previous_age: float = age-span_s
+		var fixed: bool = bool(slot.fixed_tracer)
+		var terminal_age: float = float(slot.terminal_age)
+		var flight_age: float = terminal_age if terminal_age >= 0. else age
+		var span_s: float = minf(flight_age,FIXED_TRACER_TAIL_S if fixed else (AIR_TRACER_TAIL_S if enhanced else (.035 if slot.kind=="shell" else .012)))
+		var previous_age: float = flight_age-span_s
 		var previous: Vector3 = slot.position+(slot.velocity as Vector3)*previous_age+Vector3.DOWN*float(slot.gravity)*.5*previous_age*previous_age
+		if terminal_age >= 0.:
+			point = slot.terminal_point
+			mesh.position = point
+			# Intersections can precede the reported tick time. Anchor the
+			# short residue to the exact observed endpoint; it never advances.
+			var tangent: Vector3 = (slot.velocity as Vector3)+Vector3.DOWN*float(slot.gravity)*flight_age
+			var direction: Vector3 = tangent.normalized()
+			var distance: float = (point-(slot.position as Vector3)).dot(direction)
+			previous = point-direction*clampf(distance,0.,tangent.length()*span_s)
 		var direction: Vector3 = point-previous
 		if direction.length_squared() > .001:
 			mesh.basis = Basis.looking_at(direction.normalized(),Vector3.RIGHT if absf(direction.normalized().y)>.99 else Vector3.UP)
 		var width: float = _observer_width(point,size,AIR_TRACER_WIDTH_PX if enhanced else (2.2 if slot.kind=="shell" else 1.05),
 			AIR_TRACER_MAX_WIDTH_M if enhanced else (6.0 if slot.kind=="shell" else 1.25))
 		mesh.scale = Vector3(width,width,maxf(.01,direction.length()))
-		fade = 1.
+		fade = .86*(1.-smoothstep(0.,FIXED_TRACER_FADE_S,age-terminal_age)) if terminal_age >= 0. else 1.
 	elif slot.kind == "water":
 		var rise_fall: float = pow(maxf(0,sin(PI*phase)),.85)
 		var height: float = maxf(.02,size*3.3*rise_fall)
@@ -632,10 +659,26 @@ func _play(point: Vector3, kind: String, volume_db: float) -> void:
 	player.pitch_scale = 1.
 	player.play()
 
-func _end_tracer(id: String) -> void:
+func _end_tracer(event: BattleEvent) -> void:
+	var id: String = str(event.data.projectile_id)
 	for slot: Dictionary in slots:
-		if slot.active and slot.projectile_id == id:
+		if not slot.active or slot.projectile_id != id: continue
+		if float(slot.terminal_age) >= 0.: continue
+		var terminal_age: float = maxf(0.,event.time_s-float(slot.born_s))
+		var limit: int = clampi(int(effect_capacity*.08),0,FIXED_TRACER_MAX_RESIDUE)
+		if not bool(slot.fixed_tracer) or active_tracer_residue >= limit or float(slot.age) >= terminal_age+FIXED_TRACER_FADE_S:
 			_hide_slot(slot)
+			continue
+		slot.terminal_age = terminal_age
+		slot.terminal_point = event.position_m
+		slot.life = terminal_age+FIXED_TRACER_FADE_S
+		# Residue never outranks a new live visual when the old pool fills.
+		slot.priority = 0
+		active_by_group[int(slot.group)] -= 1
+		slot.group = BudgetGroup.SHARED
+		active_by_group[BudgetGroup.SHARED] += 1
+		active_tracer_residue += 1
+		_draw_slot(slot)
 
 func clear(new_generation: int = -1) -> void:
 	generation = new_generation
@@ -655,6 +698,7 @@ func clear(new_generation: int = -1) -> void:
 	departed_units.clear()
 	sea_contacts.clear()
 	emitter_history.clear()
+	active_tracer_residue = 0
 	active_by_group.fill(0)
 	for slot: Dictionary in slots:
 		slot.active = false
@@ -682,6 +726,6 @@ func statistics() -> Dictionary:
 				row.max_distance_m = maxf(float(row.max_distance_m),camera.global_position.distance_to(point))
 				observer[slot.kind] = row
 		if (slot.mesh as MeshInstance3D).visible: actual_visible+=1
-	return {"allocated":slots.size(),"active":active,"active_by_kind":active_by_kind,"observer":observer,
+	return {"allocated":slots.size(),"active":active,"active_tracer_residue":active_tracer_residue,"active_by_kind":active_by_kind,"observer":observer,
 		"requested_by_kind":requested_by_kind.duplicate(),"rejected_by_kind":rejected_by_kind.duplicate(),"evicted_by_kind":evicted_by_kind.duplicate(),
 		"render_instances":slots.size(),"visible_instances":actual_visible,"materials":slots.size(),"peak_visible":peak_visible,"dropped":dropped_visuals,"preempted":preempted_visuals,"last_sequence":last_sequence,"shown_events":shown_events,"sound_sources":sounds.size(),"engine_sources":engine_sources.size()}

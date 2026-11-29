@@ -16,6 +16,7 @@ func run_test() -> void:
 	_burst_scales()
 	_batch_and_tracer_end()
 	_air_tracer_presentation()
+	_fixed_tracer_residue()
 	_emitters_and_impact()
 	_trail_and_engine_audio()
 	_current_pose_attachment()
@@ -261,7 +262,7 @@ func _air_tracer_presentation() -> void:
 		displayed += 1
 		var mesh: MeshInstance3D = slot.mesh
 		var age: float = float(slot.age)
-		var back_age: float = age - CombatEffects.AIR_TRACER_TAIL_S
+		var back_age: float = age - (CombatEffects.FIXED_TRACER_TAIL_S if bool(slot.fixed_tracer) else CombatEffects.AIR_TRACER_TAIL_S)
 		var velocity: Vector3 = slot.velocity
 		var gravity: Vector3 = Vector3.DOWN * float(slot.gravity)
 		var head: Vector3 = slot.position + velocity*age + gravity*.5*age*age
@@ -277,8 +278,56 @@ func _air_tracer_presentation() -> void:
 	var reused_baseline: bool = false
 	for slot: Dictionary in effects.slots:
 		if slot.active and slot.kind == "tracer":
-			reused_baseline = not bool(slot.air_tracer) and not bool((slot.material as ShaderMaterial).get_shader_parameter("air_tracer"))
+			reused_baseline = not bool(slot.air_tracer) and not bool((slot.material as ShaderMaterial).get_shader_parameter("air_tracer")) and not bool((slot.material as ShaderMaterial).get_shader_parameter("fixed_tracer"))
 	expect(reused_baseline, "Pooled material resets the aircraft tracer signature for other users")
+	effects.free()
+
+func _fixed_tracer_residue() -> void:
+	var a: Dictionary = FIX.arena([FIX.spawn("shooter","us",Vector3(500,100,0))])
+	for i: int in 30:
+		(a.launcher as FIX.Launcher).pending.append({"ammo":"us_127mm_m2_ball","position":Vector3(i,100,0),"direction":Vector3.FORWARD})
+	a.world.step_ticks(1)
+	var fired: Array[BattleEvent] = []
+	for event: BattleEvent in a.world.drain_events():
+		if event.kind == "fired" and bool(event.data.tracer):
+			fired.append(event)
+	expect(fired.size() >= 3 and fired.front().data.mount_role == "aircraft_fixed", "Fixture starts with real flagged airborne fixed-gun launch events")
+	if fired.size() < 3: return
+	var marks: Array[BattleEvent] = fired.slice(0,3)
+	var terminals: Array[BattleEvent] = []
+	# Explicit read-model terminal fixtures: an impact point can be partway
+	# through a simulation tick. No target, aim or combat result is changed.
+	for mark: BattleEvent in marks:
+		var terminal: BattleEvent = mark.copy()
+		terminal.kind = "projectile_expired"
+		terminal.sequence += 1000
+		terminal.time_s += .09
+		terminal.position_m += (mark.data.velocity_mps as Vector3)*.081
+		terminal.data["reason"] = "range"
+		terminals.append(terminal)
+	var effects: CombatEffects = make_effects(25)
+	effects.consume(marks,1)
+	effects.consume(terminals,1)
+	expect(effects.active_tracer_residue == 2 and effects.statistics().allocated <= 25, "Residue capped to two existing pool slots at capacity 25")
+	var slot: Dictionary = {}
+	for candidate: Dictionary in effects.slots:
+		if candidate.active and candidate.projectile_id == marks[0].data.projectile_id:
+			slot = candidate
+	expect(not slot.is_empty(), "First terminal keeps a visible short residue")
+	if slot.is_empty():
+		effects.free()
+		return
+	var mesh: MeshInstance3D = slot.mesh
+	var head: Vector3 = terminals[0].position_m
+	var old_alpha: float = slot.opacity
+	var old_tail: Vector3 = mesh.transform * Vector3.BACK
+	expect(mesh.position.is_equal_approx(head) and old_tail.distance_to(head)>1. and slot.group == CombatEffects.BudgetGroup.SHARED, "Residue is anchored to exact terminal point and gives up the live tracer reserve")
+	effects.advance(.08)
+	expect(mesh.position.is_equal_approx(head) and (mesh.transform * Vector3.BACK).is_equal_approx(old_tail) and slot.opacity < old_alpha and slot.opacity > 0., "Frozen last trail fades without advancing beyond termination")
+	effects.advance(.061)
+	expect(effects.active_tracer_residue == 0 and not mesh.visible, "Residue expires and releases its slot after 140 ms")
+	effects.clear(2)
+	expect(effects.active_tracer_residue == 0, "Generation switch clears residue bookkeeping")
 	effects.free()
 
 func _emitters_and_impact() -> void:
