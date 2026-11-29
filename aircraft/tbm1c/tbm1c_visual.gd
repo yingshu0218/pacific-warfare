@@ -9,6 +9,7 @@ var _blue: StandardMaterial3D
 var _navy: StandardMaterial3D
 var _canopy: StandardMaterial3D
 var _prop: StandardMaterial3D
+var _aft_glazing: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -16,6 +17,8 @@ func _ready() -> void:
 	_navy = _paint(Color("324a61"))
 	_canopy = _paint(Color("263944"))
 	_canopy.roughness = 0.30
+	_aft_glazing = _paint(Color("526973"))
+	_aft_glazing.roughness = .29
 	_prop = _paint(Color("222a30"))
 	_body()
 	_wing()
@@ -40,12 +43,12 @@ func _body() -> void:
 
 
 func _cockpit() -> void:
-	# Long stepped, framed canopy. The rounded rear blister is bare glazing.
+	# Long stepped framed canopy; the aft glazed dome is a distinct exterior silhouette.
 	var glass: Array[Vector4] = [
 		Vector4(-3.66, 0.97, 0.32, 0.12), Vector4(-3.43, 1.07, 0.50, 0.40),
 		Vector4(-3.10, 1.10, 0.57, 0.63), Vector4(-2.62, 1.10, 0.61, 0.68),
 		Vector4(-1.65, 1.10, 0.61, 0.66), Vector4(-0.62, 1.08, 0.59, 0.65),
-		Vector4(-0.04, 1.05, 0.55, 0.59), Vector4(0.18, 1.02, 0.47, 0.40),
+		Vector4(-0.13, 1.05, 0.55, 0.52), Vector4(0.06, 1.02, 0.47, 0.36),
 	]
 	var rings: Array[PackedVector3Array] = _body_rings(glass)
 	_loft("Canopy glazing", rings, _canopy)
@@ -60,8 +63,8 @@ func _cockpit() -> void:
 	blister.rings = 12
 	blister.radius = 0.56
 	blister.height = 1.12
-	var bubble := _mesh("Rear glazed blister", blister, _canopy)
-	bubble.position = Vector3(0.0, 1.26, 0.54)
+	var bubble := _mesh("Rear glazed blister", blister, _aft_glazing)
+	bubble.position = Vector3(0.0, 1.37, 0.63)
 	bubble.scale = Vector3(1.02, 0.96, 0.96)
 	# Collar dresses the glazing break; no gameplay turret or armament changes.
 	var surround := CylinderMesh.new()
@@ -70,7 +73,7 @@ func _cockpit() -> void:
 	surround.height = .13
 	surround.radial_segments = 18
 	var surround_node := _mesh("Aft glazing shoulder",surround,_navy)
-	surround_node.position = Vector3(0.,1.18,.54)
+	surround_node.position = Vector3(0.,1.22,.63)
 	surround_node.scale.z = 1.16
 
 

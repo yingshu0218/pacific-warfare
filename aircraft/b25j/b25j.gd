@@ -83,6 +83,9 @@ func _ready() -> void:
 	var glazing: StandardMaterial3D=G.material(Color("415960"),0.0)
 	glazing.roughness=0.27
 	materials.clear=glazing
+	var tail_glazing: StandardMaterial3D = glazing.duplicate() as StandardMaterial3D
+	tail_glazing.albedo_color = Color("50676c")
+	materials["tail_glazing"] = tail_glazing
 	materials.glass.roughness=0.23
 	materials["seam"]=G.material(Color("3e4230"))
 	materials["cowl"]=G.material(Color("545744"),0.12)
@@ -295,7 +298,7 @@ func _build_glazing() -> void:
 			G.rod(skin,"NoseLongitudinalFrame",_nose_point(split[j],a),_nose_point(split[j+1],a),0.018,materials.frame)
 	_build_flight_deck_canopy(skin)
 	var tail: Node3D=fixed(damage_modules.tail,"TailGlass")
-	G.part(tail,"TailGunnerHood",G.loft(TAIL_HOOD,6.65,8.11,Color.WHITE,Color.WHITE,Vector4.ZERO,false),materials.glass)
+	G.part(tail,"TailGunnerHood",G.loft(TAIL_HOOD,6.65,8.11,Color.WHITE,Color.WHITE,Vector4.ZERO,false),materials["tail_glazing"])
 	for z: float in [7.07,7.55,7.99]:G.arch(tail,"TailHoodFrame",TAIL_HOOD,z,0.03,materials.frame,PI*1.5,PI*2.5)
 	for side: float in [-1,1]:G.rod(tail,"TailHoodRail",Vector3(side*0.25,0.51,6.70),Vector3(side*0.28,0.45,8.04),0.022,materials.frame)
 
@@ -440,7 +443,8 @@ func _build_guns() -> void:
 		var yaw: Node3D=G.group(base,"Yaw");var elevation: Node3D=G.group(yaw,"Elevation")
 		if id=="dorsal":
 			G.rod(base,"TurretBearing",Vector3(0,-0.37,0),Vector3(0,-0.24,0),0.51,materials.frame)
-			G.sphere(yaw,"DorsalDome",Vector3(0.52,0.45,0.52),Vector3(0,-0.08,0),materials.glass)
+			# Exterior glazing only. The existing dome pivot and all mount data stay in place.
+			G.sphere(yaw,"DorsalDome",Vector3(0.52,0.45,0.52),Vector3(0,-0.08,0),materials.clear)
 			G.rod(yaw,"DomeTopFrame",Vector3(-0.36,0.20,0),Vector3(0.36,0.20,0),0.022,materials.frame)
 		elif id.begins_with("cheek_"):
 			G.rod(base,"FixedMount",Vector3(-0.09 if "right" in id else 0.09,0,0.20),Vector3(0,0,0.07),0.06,materials.frame)

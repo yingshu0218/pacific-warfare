@@ -45,7 +45,8 @@ const SCOOP_INNER: Array = [
 	[-.565,-.647,.263,.108,.100]]
 
 func _ready() -> void:
-	_set_batch_paint(Color("aeb9be"),Color("8d9da6"))
+	# A neutral, restrained aluminium finish rather than a cool grey paint effect.
+	_set_batch_paint(Color("c0c0b9"),Color("a5a9a8"))
 	paint.olive = GEO.material(Color("4d5346"))
 	paint.mouth = GEO.material(Color("242b30"))
 	var hull: Node3D = GEO.group(self,"Fuselage")

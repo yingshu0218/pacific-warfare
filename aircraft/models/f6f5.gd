@@ -316,7 +316,14 @@ func _add_hellcat_canopy() -> void:
 	]
 	if flight_simplified:
 		spec["canopy_windscreen_sweep_m"] = 0.53
-		canopy = [Vector4(3.03,0.43,0.57,-1.86),Vector4(3.10,0.51,0.57,-1.15),Vector4(3.12,0.56,0.54,-0.40),Vector4(3.18,0.53,0.46,0.20),Vector4(3.23,0.44,0.27,0.65),Vector4(3.28,0.28,0.11,0.98),Vector4(3.30,0.04,0.02,1.15)]
+		# The forward screen is broad and steep; the hood blends back into the dorsal spine.
+		canopy = [
+			Vector4(3.03, 0.40, 0.52, -1.84), Vector4(3.10, 0.49, 0.59, -1.15),
+			Vector4(3.12, 0.52, 0.58, -0.53), Vector4(3.18, 0.48, 0.43, 0.02),
+			Vector4(3.23, 0.39, 0.22, 0.43), Vector4(3.28, 0.23, 0.08, 0.72),
+			Vector4(3.30, 0.04, 0.02, 0.86)
+		]
+		materials["glass"] = _material(Color("51606a"), 0.08, 0.37)
 	_add_canopy(canopy, "Clear-view sliding canopy", materials["frame"], 6)
 	if flight_simplified:
 		_add_beam(self, "Radio mast", Vector3(0.0, 3.25, 0.72), Vector3(0.0, 3.83, 0.81), 0.036, materials["frame"], 0.029, 10)

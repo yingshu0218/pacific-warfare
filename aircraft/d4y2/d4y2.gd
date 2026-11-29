@@ -34,9 +34,9 @@ const TAIL: Array = [
 	[2.20, 4.22, 0.35, 0.15, 0.08], [2.25, 4.39, 0.035, 0.15, 0.08]]
 # [z, crown_y, half_width]. The sill is the outer skin of BODY at this width.
 const CANOPY: Array = [
-	[-2.15, 0.59, 0.23], [-1.74, 1.06, 0.378], [-1.27, 1.133, 0.432],
+	[-2.15, 0.59, 0.23], [-1.74, 1.035, 0.378], [-1.27, 1.111, 0.432],
 	[-0.55, 1.102, 0.417], [0.16, 1.025, 0.386], [0.72, 0.94, 0.353],
-	[1.28, 0.72, 0.264], [1.74, 0.464, 0.09]]
+	[1.23, 0.71, 0.260], [1.65, 0.469, 0.09]]
 
 var materials: Dictionary = {}
 var damage_modules: Dictionary = {}
@@ -76,7 +76,7 @@ func _ready() -> void:
 	set_meta("configuration", "D4Y2 Model12 1944-10; hypothetical with Shokaku1941")
 
 func _make_materials() -> void:
-	var colors: Dictionary = {"top": "30483f", "bottom": "a2a291", "glass": "4d646b", "frame": "65725c",
+	var colors: Dictionary = {"top": "30483f", "bottom": "a2a291", "glass": "556b72", "frame": "69765e",
 		"steel": "60696b", "dark": "222a29", "rubber": "202224", "red": "a3322b", "white": "dbd8c8",
 		"yellow": "c9a13e", "prop": "443b33", "bomb": "525c47"}
 	for id: String in colors:

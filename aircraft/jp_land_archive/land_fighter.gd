@@ -52,7 +52,7 @@ func _ready() -> void:
 	paint.rubber = GEO.material(Color("262a29"))
 	paint.radial = GEO.material(Color("353d37"))
 	paint.olive = GEO.material(Color("656b4e"))
-	paint.mottle = GEO.material(Color("6f755e"))
+	paint.mottle = GEO.material(Color("6f755e") if hayabusa else Color("8a8d77"))
 	paint.red = GEO.material(Color("9e3930"))
 	paint.warm_dark = GEO.material(Color("493c33"))
 	var frame: Node3D = GEO.group(self,"Fuselage")
@@ -89,7 +89,8 @@ func _ready() -> void:
 			_disc(insignia,"WingRoundel","wing",wing,center,.486 if hayabusa else .475,surface)
 		if hayabusa:
 			_rear_band(insignia,body,side)
-			_spray_patches(insignia,body,wing,side)
+		# Aircraft-specific field mottling is cosmetic and independent of national marks.
+		_spray_patches(insignia, body, wing, side, hayabusa)
 	var hub := Vector3(0,-.426,3.8 if hayabusa else 3.71)
 	GEO.rod(self,"TailLeg",Vector3(0,.190,3.54),hub,.047,paint.frame)
 	_ellipsoid(self,"TailWheel",Vector3(.074,.151,.151),hub,paint.rubber)
@@ -150,11 +151,13 @@ func _rear_band(host: Node3D,body: Array,side: float) -> void:
 	var pts: Array[Vector2] = [Vector2(2.42,.123),Vector2(2.58,.117),Vector2(2.58,.502),Vector2(2.42,.523)]
 	_decal(host,"RearFuselageWhiteBand","body",body,pts,side,.016,paint.white)
 
-func _spray_patches(host: Node3D,body: Array,wing: Array,side: float) -> void:
+func _spray_patches(host: Node3D, body: Array, wing: Array, side: float, hayabusa: bool) -> void:
 	for i: int in 14:
 		var z: float = -2.92 + i*.4
 		var row: Array = GEO.sample(body,z)
 		var c := Vector2(z,row[1]+row[3]*(.50+.22*sin(i*4.96+side)))
+		if not hayabusa and c.distance_to(Vector2(1.27, .305)) < .52:
+			continue
 		_olive_island(host,"body",body,c,Vector2(.13+.066*sin(i*4.22),.042+.014*cos(i*3.3)),side,i)
 	for ix: int in 10:
 		var sx: float = side*(.86+.386*ix)
@@ -162,6 +165,8 @@ func _spray_patches(host: Node3D,body: Array,wing: Array,side: float) -> void:
 		for j: int in 3:
 			var z: float = row[1]+row[2]*(.19+j*.29+.07*sin(ix*3.9+j))
 			var c := Vector2(sx+.04*sin(j*2.6+ix),z)
+			if not hayabusa and c.distance_to(Vector2(side * 4.03, row[1] + row[2] * .48)) < .66:
+				continue
 			_olive_island(host,"wing",wing,c,Vector2(.173+.069*sin(ix*4.75+j),.154+.089*cos(ix*2.55+j)),1.0,ix*4+j)
 
 func _olive_island(host: Node3D,kind: String,profile: Array,c: Vector2,sz: Vector2,side: float,n: int) -> void:

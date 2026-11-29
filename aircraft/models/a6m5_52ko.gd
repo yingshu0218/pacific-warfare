@@ -153,14 +153,21 @@ func _add_zero_canopy() -> void:
 	]
 	if flight_simplified:
 		spec["canopy_windscreen_sweep_m"] = 0.45
-		canopy = [Vector4(2.02,0.38,0.53,-2.48),Vector4(2.02,0.47,0.60,-1.80),Vector4(2.02,0.51,0.62,-1.12),Vector4(2.04,0.49,0.57,-0.55),Vector4(2.05,0.40,0.39,0.10),Vector4(2.08,0.26,0.20,0.65),Vector4(2.08,0.07,0.055,1.02)]
+		# Keep the windshield over the wing and end the glazing before the unbroken rear spine.
+		canopy = [
+			Vector4(2.02, 0.32, 0.47, -2.36), Vector4(2.02, 0.43, 0.56, -1.81),
+			Vector4(2.02, 0.46, 0.56, -1.33), Vector4(2.04, 0.44, 0.50, -0.91),
+			Vector4(2.06, 0.35, 0.34, -0.44), Vector4(2.07, 0.23, 0.16, 0.04),
+			Vector4(2.07, 0.10, 0.03, 0.33)
+		]
+		materials["glass"] = _material(Color("506568"), 0.08, 0.36)
 	_add_canopy(canopy, "Three-section framed canopy", materials["frame"], 6)
 	if not flight_simplified:
 		_add_beam(self, "Flat armored windscreen", Vector3(-0.40, 2.10, -2.32), Vector3(0.0, 2.51, -2.16), 0.028, materials["glass"], 0.028, 10)
 	if not flight_simplified:
 		_add_beam(self, "Windscreen center frame", Vector3(0.0, 2.10, -2.32), Vector3(0.0, 2.50, -2.16), 0.018, materials["frame"], 0.018, 8)
-	_add_beam(self, "Radio aerial mast", Vector3(0.0, 2.40, 0.12), Vector3(0.0, 2.89, 0.18), 0.035, materials["frame"], 0.027, 10)
-	_add_beam(self, "Radio aerial wire", Vector3(0.0, 2.87, 0.18), Vector3(0.0, 2.22, 3.42), 0.006, materials["dark_steel"], 0.006, 6)
+	_add_beam(self, "Radio aerial mast", Vector3(0.0, 2.06, 0.42), Vector3(0.0, 2.89, 0.47), 0.035, materials["frame"], 0.027, 10)
+	_add_beam(self, "Radio aerial wire", Vector3(0.0, 2.87, 0.47), Vector3(0.0, 3.42, 3.91), 0.006, materials["dark_steel"], 0.006, 6)
 
 
 func _add_zero_drop_tank() -> void:

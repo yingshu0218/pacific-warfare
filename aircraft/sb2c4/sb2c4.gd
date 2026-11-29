@@ -74,7 +74,7 @@ func _configure() -> void:
 
 func _create_materials() -> void:
 	super._create_materials()
-	materials["glass"] = _material(Color("566d7a"), 0.02, 0.58)
+	materials["glass"] = _material(Color("617582"), 0.02, 0.51)
 	materials["dive_brake"] = _material(Color("903b36"), 0.24, 0.56)
 	materials["dive_brake_frame"] = _material(Color("5a302e"), 0.45, 0.48)
 	materials["interior"] = _material(Color("66734e"), 0.08, 0.72)
@@ -429,7 +429,7 @@ func _build_cockpit() -> void:
 	_move_new_children(cockpit_module, first_child)
 	_add_windscreen_closed_pane(main_greenhouse)
 	_build_cockpit_sills(main_greenhouse)
-	for z: float in [-1.85, -0.35, 0.80]:
+	for z: float in [-1.85, -1.18, -0.43, 0.35, 0.88]:
 		_add_canopy_section_band(main_greenhouse, z)
 	_add_box(cockpit_module, "Aft gunner footwell pan", Vector3(0.62, 0.05, 0.82), Vector3(0.0, 2.16, 1.63), materials["interior"])
 	_build_gunner_ring()
@@ -463,7 +463,7 @@ func _get_main_greenhouse_profile() -> Array[Vector4]:
 		Vector4(2.96, 0.22, 0.025, -2.55), Vector4(2.90, 0.37, 0.39, -2.18),
 		Vector4(2.89, 0.43, 0.50, -2.02), Vector4(2.88, 0.45, 0.50, -1.60),
 		Vector4(2.86, 0.44, 0.49, -1.00),
-		Vector4(2.84, 0.39, 0.44, -0.43), Vector4(2.84, 0.39, 0.43, -0.18),
+		Vector4(2.84, 0.39, 0.407, -0.43), Vector4(2.84, 0.39, 0.413, -0.18),
 		Vector4(2.84, 0.40, 0.44, 0.08), Vector4(2.84, 0.41, 0.44, 0.53),
 		Vector4(2.84, 0.40, 0.44, 0.88), Vector4(2.82, 0.38, 0.41, 1.18)
 	]

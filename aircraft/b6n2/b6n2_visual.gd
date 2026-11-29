@@ -16,7 +16,7 @@ func _ready() -> void:
 	_skin.roughness = .76
 	_skin.metallic = .10
 	_trim = _paint(Color("344a3d"))
-	_glass = _paint(Color("334953"))
+	_glass = _paint(Color("435962"))
 	_glass.roughness = 0.28
 	_dark = _paint(Color("272f2d"))
 	_build_fuselage()
@@ -79,11 +79,11 @@ func _build_tail() -> void:
 func _build_canopy() -> void:
 	# One continuous low canopy with no aft spherical blister.
 	var glass: Array[Vector4] = [
-		Vector4(-2.73, 0.77, 0.28, 0.10), Vector4(-2.21, 0.86, 0.425, 0.30),
+		Vector4(-2.73, 0.77, 0.28, 0.10), Vector4(-2.21, 0.86, 0.425, 0.32),
 		Vector4(-1.89, 0.86, 0.45, 0.35), Vector4(-1.11, 0.83, 0.45, 0.35),
 		Vector4(-0.29, 0.82, 0.423, 0.31), Vector4(0.41, 0.81, 0.414, 0.305),
 		Vector4(0.96, 0.79, 0.38, 0.30), Vector4(1.24, 0.76, 0.33, 0.24),
-		Vector4(1.56, 0.73, 0.25, 0.14), Vector4(1.73, 0.71, 0.065, 0.037),
+		Vector4(1.49, 0.73, 0.25, 0.14), Vector4(1.66, 0.71, 0.065, 0.037),
 	]
 	_loft("Canopy glazing", _body_rings(glass), _glass)
 	for index: int in [1, 2, 3, 4, 5, 6, 7]:
