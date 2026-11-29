@@ -373,6 +373,7 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 	material.set_shader_parameter("effect_mode",mode)
 	material.set_shader_parameter("air_tracer",false)
 	material.set_shader_parameter("fixed_tracer",false)
+	material.set_shader_parameter("tracer_residue",false)
 	material.set_shader_parameter("tint",color)
 	material.set_shader_parameter("seed",slot.seed)
 	material.set_shader_parameter("burst_profile", int(style.get("profile",0)))
@@ -671,6 +672,7 @@ func _end_tracer(event: BattleEvent) -> void:
 			continue
 		slot.terminal_age = terminal_age
 		slot.terminal_point = event.position_m
+		(slot.material as ShaderMaterial).set_shader_parameter("tracer_residue",true)
 		slot.life = terminal_age+FIXED_TRACER_FADE_S
 		# Residue never outranks a new live visual when the old pool fills.
 		slot.priority = 0

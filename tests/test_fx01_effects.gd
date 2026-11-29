@@ -261,6 +261,8 @@ func _air_tracer_presentation() -> void:
 		if not slot.active or slot.kind != "tracer": continue
 		displayed += 1
 		var mesh: MeshInstance3D = slot.mesh
+		var material: ShaderMaterial = slot.material
+		expect(not bool(material.get_shader_parameter("tracer_residue")), "Live pooled tracer has its head enabled")
 		var age: float = float(slot.age)
 		var back_age: float = age - (CombatEffects.FIXED_TRACER_TAIL_S if bool(slot.fixed_tracer) else CombatEffects.AIR_TRACER_TAIL_S)
 		var velocity: Vector3 = slot.velocity
@@ -321,6 +323,15 @@ func _fixed_tracer_residue() -> void:
 	var head: Vector3 = terminals[0].position_m
 	var old_alpha: float = slot.opacity
 	var old_tail: Vector3 = mesh.transform * Vector3.BACK
+	var material: ShaderMaterial = slot.material
+	expect(bool(material.get_shader_parameter("tracer_residue")), "Terminated fixed tracer enables the tail-only shader state")
+	var arrays: Array = (mesh.mesh as ArrayMesh).surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var ribbon_uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var ends_aligned: bool = vertices.size() == 8 and ribbon_uv.size() == 8
+	for i: int in vertices.size():
+		ends_aligned = ends_aligned and is_equal_approx(vertices[i].z,ribbon_uv[i].y)
+	expect(ends_aligned, "Both ribbons have UV.y=0 at the actual head and UV.y=1 at the back")
 	expect(mesh.position.is_equal_approx(head) and old_tail.distance_to(head)>1. and slot.group == CombatEffects.BudgetGroup.SHARED, "Residue is anchored to exact terminal point and gives up the live tracer reserve")
 	effects.advance(.08)
 	expect(mesh.position.is_equal_approx(head) and (mesh.transform * Vector3.BACK).is_equal_approx(old_tail) and slot.opacity < old_alpha and slot.opacity > 0., "Frozen last trail fades without advancing beyond termination")
@@ -328,6 +339,12 @@ func _fixed_tracer_residue() -> void:
 	expect(effects.active_tracer_residue == 0 and not mesh.visible, "Residue expires and releases its slot after 140 ms")
 	effects.clear(2)
 	expect(effects.active_tracer_residue == 0, "Generation switch clears residue bookkeeping")
+	effects.consume(marks,2)
+	var stale_residue: bool = false
+	for candidate: Dictionary in effects.slots:
+		if candidate.active:
+			stale_residue = stale_residue or bool((candidate.material as ShaderMaterial).get_shader_parameter("tracer_residue"))
+	expect(not stale_residue, "Reused slots reset the tail-only shader state")
 	effects.free()
 
 func _emitters_and_impact() -> void:

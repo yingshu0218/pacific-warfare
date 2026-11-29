@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 
 // Original analytic masks. One material per reusable mesh slot; no TIME/random state.
 uniform int effect_mode = 0; // Legacy modes 0–5; muzzle 6, flak 7, impact smoke 8, flare 9, sparks 10
+uniform bool tracer_residue = false; // Last traveled streak without a live head.
 uniform bool fixed_tracer = false; // High-contrast fixed aircraft gun representation.
 uniform bool air_tracer = false; // Brighter aircraft-only branch of the crossed tracer ribbons.
 uniform vec4 tint : source_color = vec4(1.0);
@@ -90,15 +91,27 @@ void fragment() {
 		mask = ring * smoothstep(0.24,0.64,grain) * 0.75;
 	} else if (effect_mode == 3) {
 		if (fixed_tracer) {
-			// Soft warm rim separates the pale core from white sky or dark sea.
-			float natural_width = mix(1.0,0.55,smoothstep(0.16,1.0,UV.y));
-			float x = abs(p.x)/natural_width;
-			float core = 1.0-smoothstep(0.26,0.56,x);
-			float halo = 1.0-smoothstep(0.39,1.0,x);
-			float tail = 1.0-smoothstep(0.21,1.0,UV.y);
-			mask = max(core,halo*0.71)*tail;
-			color = mix(tint.rgb,vec3(1.0,0.99,0.90),core);
-			EMISSION = vec3(0.73,0.47,0.15)*core*tail;
+			// Crossed ribbon UV.y = 0 at the moving endpoint, +1 at the back.
+			// A short pale cap and the warm after-trace are separate masks.
+			float along = UV.y;
+			float lateral = abs(p.x);
+			float head = (1.0-smoothstep(0.18,0.66,lateral))
+				* (1.0-smoothstep(0.045,0.14,along));
+			float head_glow = (1.0-smoothstep(0.25,1.0,lateral))
+				* (1.0-smoothstep(0.055,0.17,along)) * 0.52;
+			float taper = mix(0.76,0.36,along);
+			float pale_tail = (1.0-smoothstep(0.16,1.0,lateral/taper))
+				* smoothstep(0.035,0.16,along)
+				* (1.0-smoothstep(0.19,1.0,along));
+			if (tracer_residue) {
+				head = 0.0;
+				head_glow = 0.0;
+			}
+			float amber = pale_tail * 0.48;
+			mask = max(max(head,head_glow),amber);
+			color = mix(tint.rgb,vec3(1.0,0.995,0.93),head);
+			EMISSION = vec3(0.77,0.53,0.22)*head;
+
 		} else if (air_tracer) {
 			float core = 1.0-smoothstep(0.22,0.49,abs(p.x));
 			float halo = 1.0-smoothstep(0.28,1.0,abs(p.x));

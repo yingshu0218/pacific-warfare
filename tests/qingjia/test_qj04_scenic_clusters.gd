@@ -25,6 +25,7 @@ func _run() -> void:
 	var terrain: Dictionary = scene.terrain
 	var rows: Array = terrain.source.scenic_clusters
 	var group: Node = scene.island_view.get_node("ScenicAATableaux")
+	var sizes := {}
 	var count := {"airport":0, "fleet_quay":0, "outskirts":0}
 	var structures: Array = terrain.source.objects.duplicate()
 	for row: Dictionary in [terrain.source.features.runway,terrain.source.features.secondary_runway,terrain.source.features.apron]+terrain.source.features.cross_runways+terrain.source.features.auxiliary_strips:
@@ -49,7 +50,9 @@ func _run() -> void:
 		_check(node.get_child_count()>=7,id+" rendered material batches")
 		_check(node.get_meta("scenic_asset_id")==("navy_96" if row.district=="fleet_quay" else "army_98"),id+" uses the correct existing service exterior")
 		_check(node.get_meta("scenic_bag_style")==("individual" if row.district=="outskirts" else "connected"),id+" uses the authored sandbag silhouette")
-		_check(node.get_meta("scenic_piece_count")==2,id+" readable as two figures in one scenic group")
+		_check(node.get_meta("scenic_piece_count")==int(row.display_count),id+" scene carries its prescribed number of silhouettes")
+		sizes[int(row.display_count)]=true
+		_check(int(row.display_count)<=2 or node.get_meta("scenic_hub_propped"),id+" expanded tableau has central props")
 		var only_meshes := true
 		for child: Node in node.get_children():
 			only_meshes = only_meshes and child is MeshInstance3D and child.get_child_count()==0
@@ -68,6 +71,7 @@ func _run() -> void:
 				var n := (b-a).orthogonal().normalized()*float(route.width_m)*.5
 				var strip := PackedVector2Array([a-n,a+n,b+n,b-n])
 				_check(Geometry2D.intersect_polygons(strip,polygon).is_empty(),id+" clear of "+route.id)
+	_check(sizes.has(2) and sizes.has(3) and sizes.has(4),"Double, triple and quadruple tableaux remain distinctly authored")
 	_check(count=={"airport":3,"fleet_quay":2,"outskirts":1},"Readability hierarchy is retained across the three districts")
 	_check(terrain.source.deployment_sites.is_empty(),"No combat deployment was added to the scenic map")
 	print("QJ04_SCENIC_CLUSTERS checks=",checks," failures=",failures," props=",group.get_child_count())

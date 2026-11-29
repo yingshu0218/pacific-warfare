@@ -19,6 +19,7 @@ func build(chart: Dictionary, records: Array) -> void:
 		art.finish_style = str(row.finish)
 		art.connected = str(row.bag_style) == "connected"
 		art.weapon_art_id = str(row.art_model)
+		art.display_count = int(row.display_count)
 		art.single_display_meshes = sources[row.art_model]
 		art.shoe_depth = range_y.y-range_y.x+.27
 		art.position = Vector3(p.x, range_y.y + .035, p.z)
