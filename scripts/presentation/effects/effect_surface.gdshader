@@ -13,6 +13,7 @@ uniform float seed = 0.0;
 uniform int burst_profile = 0;
 uniform int muzzle_style = 0;
 uniform float flash_bleed = 0.0;
+uniform bool flash_volume = false;
 uniform vec3 trail_axis = vec3(0.0);
 uniform float trail_stretch = 1.0;
 uniform float water_fade_m = 0.0;
@@ -67,7 +68,7 @@ float lobed_radius(vec2 p, float profile) {
 	return min(stem,head);
 }
 void vertex() {
-	if (effect_mode == 0 || effect_mode >= 4) {
+	if ((effect_mode == 0 || effect_mode >= 4) && !flash_volume) {
 		vec2 axis = (VIEW_MATRIX * vec4(trail_axis,0.0)).xy;
 		if (length(axis)>0.001) {
 			axis=normalize(axis);
@@ -180,6 +181,19 @@ void fragment() {
 		color = mix(tint.rgb,vec3(1.0,0.96,0.74),core);
 		EMISSION = color*core*.65;
 		mask = max(core,halo*.74);
+	} else if (effect_mode == 11 && flash_volume) {
+		float hot = step(.49, UV.x);
+		float z = UV.y;
+		float contour = abs(dot(normalize(NORMAL),normalize(VIEW)));
+		float lobes = .86+.14*sin(UV.x*73.0+z*9.0+seed*5.0);
+		float tip = 1.0-smoothstep(.64,1.0,z);
+		float ignition = smoothstep(0.0,.09,z);
+		float cool = smoothstep(.09,.83,z)*.57+phase*.35;
+		vec3 skin = mix(vec3(1.0,.79,.30),vec3(.81,.22,.035),cool);
+		vec3 inner = mix(vec3(1.0,1.0,.93),vec3(1.0,.77,.29),smoothstep(.43,1.0,z)*.73);
+		color = mix(skin,inner,hot);
+		mask = ignition*tip*lobes*mix(.09+.40*contour,.57+.38*contour,hot);
+		EMISSION = color*mix(.27,1.05,hot)*(1.0-phase*.62);
 	} else if (effect_mode == 11) {
 		// Short white core at the muzzle, tapered amber lobes down the flash axis.
 		float x = p.x;

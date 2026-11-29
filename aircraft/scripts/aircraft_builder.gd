@@ -256,15 +256,26 @@ func _catmull(a: float, b: float, c: float, d: float, t: float) -> float:
 	return 0.5 * ((2.0 * b) + (-a + c) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t2 + (-a + 3.0 * b - 3.0 * c + d) * t3)
 
 
-func _build_wing(profile: Array[Vector4], side: float, target: Node3D, material: Material, name: String, sections: int = 52) -> void:
+func _build_wing(profile: Array[Vector4], side: float, target: Node3D, material: Material, name: String, sections: int = 52, control_cut: Vector3 = Vector3.ZERO) -> void:
 	if target == self and not damage_parts.is_empty():
 		target = _wing_damage_parent(side) if profile == wing_profile else _damage_parent_id("tail")
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var contour: int = (AIRFOIL_STEPS + 1) * 2
+	# A dedicated hinge station in each direction prevents a duplicate fixed
+	# trailing edge from covering the movable panel at neutral or deflection.
+	var chords: Array[float] = []
+	for i: int in range(AIRFOIL_STEPS + 1):
+		chords.append(float(i) / float(AIRFOIL_STEPS))
+	if control_cut != Vector3.ZERO:
+		if not chords.has(control_cut.z): chords.append(control_cut.z)
+		chords.sort()
+	var contour: int = chords.size() * 2
 	var section_distances: Array[float] = []
 	for section_index in range(sections + 1):
 		section_distances.append(profile[0].x + (profile[profile.size() - 1].x - profile[0].x) * float(section_index) / float(sections))
+	if control_cut != Vector3.ZERO:
+		section_distances.append(control_cut.x)
+		section_distances.append(control_cut.y)
 	var piecewise_profile: bool = _uses_piecewise_wing_profile(profile)
 	if piecewise_profile:
 		for station in profile:
@@ -287,11 +298,11 @@ func _build_wing(profile: Array[Vector4], side: float, target: Node3D, material:
 		for point_index in range(contour):
 			var t: float
 			var upper: bool
-			if point_index <= AIRFOIL_STEPS:
-				t = float(point_index) / float(AIRFOIL_STEPS)
+			if point_index < chords.size():
+				t = chords[point_index]
 				upper = true
 			else:
-				t = 1.0 - float(point_index - AIRFOIL_STEPS - 1) / float(AIRFOIL_STEPS)
+				t = chords[contour - 1 - point_index]
 				upper = false
 			var airfoil_y: float = _airfoil_height(t, wing.y, _wing_thickness_ratio(profile, distance), upper)
 			var point := Vector3(side * distance, wing.w + airfoil_y, wing.z + wing.y * t)
@@ -303,7 +314,12 @@ func _build_wing(profile: Array[Vector4], side: float, target: Node3D, material:
 	for section_index in range(section_count):
 		if is_equal_approx(unique_distances[section_index], unique_distances[section_index + 1]):
 			continue
+		var span_mid: float = (unique_distances[section_index] + unique_distances[section_index + 1]) * .5
 		for point_index in range(contour - 1):
+			if control_cut != Vector3.ZERO and span_mid > control_cut.x and span_mid < control_cut.y:
+				var chord_a: float = chords[mini(point_index, contour - 1 - point_index)]
+				var chord_b: float = chords[mini(point_index + 1, contour - 2 - point_index)]
+				if (chord_a + chord_b) * .5 > control_cut.z: continue
 			var a: int = section_index * contour + point_index
 			var b: int = section_index * contour + point_index + 1
 			var c: int = (section_index + 1) * contour + point_index + 1
@@ -1166,9 +1182,11 @@ func _add_tube_line(parent: Node3D, name: String, points: PackedVector3Array, ra
 
 
 func _add_hinged_wing_control(control_name: String, profile: Array[Vector4], side: float, span_start: float, span_end: float, chord_start: float, chord_end: float, material: Material) -> Node3D:
-	var center_span: float = (span_start + span_end) * 0.5
-	var wing := _sample_wing_profile(profile, center_span)
-	var pivot := Vector3(side * center_span, wing.w, wing.z + wing.y * chord_start)
+	var start := _sample_wing_profile(profile, span_start)
+	var end := _sample_wing_profile(profile, span_end)
+	var start_point := Vector3(side * span_start, start.w, start.z + start.y * chord_start)
+	var end_point := Vector3(side * span_end, end.w, end.z + end.y * chord_start)
+	var pivot: Vector3 = (start_point + end_point) * .5
 	var host: Node3D = control_surfaces
 	if not damage_parts.is_empty():
 		host = _wing_damage_parent(side) if profile == wing_profile else _damage_parent_id("tail")
@@ -1210,6 +1228,8 @@ func _add_hinged_wing_control(control_name: String, profile: Array[Vector4], sid
 	surface.generate_normals()
 	_part(control, "Movable skin", surface.commit(), materials["airframe"])
 	control.set_meta("surface_kind", control_name)
+	control.set_meta("hinge_axis", (side * (end_point - start_point)).normalized())
+	control.set_meta("hinge_side", side)
 	return control
 
 

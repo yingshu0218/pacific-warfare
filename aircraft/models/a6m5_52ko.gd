@@ -52,10 +52,10 @@ func _build_model() -> void:
 		Vector4(1.84, 0.035, 0.055, 4.56)
 	]
 	_build_fuselage(fuselage)
-	_build_wing(wing_profile, -1.0, self, materials["top"], "Port mainplane")
-	_build_wing(wing_profile, 1.0, self, materials["top"], "Starboard mainplane")
-	_build_wing(tail_profile, -1.0, self, materials["top"], "Port tailplane", 22)
-	_build_wing(tail_profile, 1.0, self, materials["top"], "Starboard tailplane", 22)
+	_build_wing(wing_profile, -1.0, self, materials["top"], "Port mainplane", 52, Vector3(3.28, 5.22, 0.75))
+	_build_wing(wing_profile, 1.0, self, materials["top"], "Starboard mainplane", 52, Vector3(3.28, 5.22, 0.75))
+	_build_wing(tail_profile, -1.0, self, materials["top"], "Port tailplane", 22, Vector3(0.42, 1.56, 0.7))
+	_build_wing(tail_profile, 1.0, self, materials["top"], "Starboard tailplane", 22, Vector3(0.42, 1.56, 0.7))
 	_add_extruded_side_shape(_damage_parent_id("tail"), "Vertical fin", PackedVector2Array([
 		Vector2(3.10, 1.79), Vector2(4.35, 1.80), Vector2(4.44, 1.94), Vector2(4.36, 2.35),
 		Vector2(4.20, 3.18), Vector2(4.06, 3.43), Vector2(3.95, 3.509), Vector2(3.79, 3.44), Vector2(3.62, 2.63)

@@ -273,24 +273,69 @@ func _build_superstructure() -> void:
 func _build_forward_bridge() -> void:
 	# Iowa's round armored conning tower and open navigation galleries in 1944.
 	# The broad squared enclosed navigation bridge belongs to the 1945 refit.
-	_add_rounded_house("ForwardBridgeBase", -12.0, Vector2(10.6, 27.0), Vector2(8.8, 24.0), 10.5, 14.1, 4.0, 3.5, palette.superstructure, 0.0)
+	_add_rounded_house("ForwardBridgeBase", -12.0, Vector2(10.6, 25.0), Vector2(9.4, 23.0), 10.5, 14.1, 4.0, 3.5, palette.superstructure, 0.0)
 	GEOMETRY.add_cylinder(geometry_parent, "ArmoredConningTower", Vector3(0.0, 15.6, -16.0), 3.2, 5.0, palette.superstructure_dark, 32)
-	_add_rounded_deck("OpenNavigationDeck", -13.0, 18.4, 20.0, 17.5, 17.8, palette.deck_detail)
-	_add_platform_railings(bridge_root,_rounded_outline(17.8,19.5,-13.),17.8,.80)
+	_add_rounded_deck("OpenNavigationDeck", -13.0, 16.6, 19.8, 17.36, 17.8, palette.deck_detail)
+	_add_platform_railings(bridge_root,_rounded_outline(15.9,19.35,-13.),17.8,.83)
 	_add_tapered_deckhouse("PilotHouse1944", -9.2, Vector2(8.0, 7.4), Vector2(7.6, 6.8), 17.8, 20.1, 1.7, 1.6, palette.superstructure, 0.0)
 	# Slender director-support tower behind the open bridge; no stacked broad boxes.
 	_add_rounded_house("DirectorSupportTower", -3.6, Vector2(7.6, 10.6), Vector2(6.0, 8.0), 14.1, 33.0, 1.3, 1.0, palette.superstructure_dark, 0.7)
-	_add_rounded_deck("LowerDirectorGallery", -3.5, 10.8, 10.7, 23.0, 23.28, palette.deck_detail)
-	_add_rounded_deck("UpperDirectorGallery", -3.1, 10.2, 9.2, 29.5, 29.8, palette.deck_detail)
-	_add_platform_railings(bridge_root,_rounded_outline(10.4,10.3,-3.5),23.28,.80)
-	_add_platform_railings(bridge_root,_rounded_outline(9.8,8.8,-3.1),29.80,.80)
+	_add_deckhouse("LowerDirectorGallery", -3.9, 11.2, 10.7, 22.88, 23.28, palette.deck_detail, 1.62)
+	_add_deckhouse("UpperDirectorGallery", -3.1, 9.8, 9.2, 29.4, 29.8, palette.deck_detail, 1.35)
+	_add_platform_railings(bridge_root, GEOMETRY.chamfered_outline(10.8, 10.26, 1.48, -3.9), 23.28, .80)
+	_add_platform_railings(bridge_root, GEOMETRY.chamfered_outline(9.4, 8.8, 1.21, -3.1), 29.80, .80)
+	_build_bridge_platform_detail()
 	_add_tapered_deckhouse("ForwardMk38Director", -3.1, Vector2(6.6, 7.0), Vector2(5.6, 6.2), 33.0, 35.7, 1.0, 0.8, palette.superstructure, 0.0)
 	GEOMETRY.add_box(geometry_parent, "Mk38OpticalRangefinder", Vector3(0.0, 34.8, -3.1), Vector3(9.1, 0.5, 0.65), palette.superstructure)
-	for y_value: float in [19.1, 25.1, 30.9]:
-		GEOMETRY.add_box(geometry_parent, "DirectorTowerWindowBand", Vector3(0.0, y_value, -8.1), Vector3(3.6, 0.36, 0.06), palette.dark_glass)
 	# Forward Mk37 director stands forward of the main director tower.
 	_add_tapered_deckhouse("ForwardMk37", -15.6, Vector2(4.0, 4.6), Vector2(3.6, 4.0), 20.0, 22.9, 0.7, 0.6, palette.superstructure, 0.0)
 	GEOMETRY.add_box(geometry_parent, "ForwardMk37Rangefinder", Vector3(0.0, 22.0, -15.6), Vector3(4.6, 0.3, 0.35), palette.dark_glass)
+
+# Period-photo exterior cues only. Their thickness and spacing are authored estimates.
+func _build_bridge_platform_detail() -> void:
+	var braces: Array[Dictionary] = []
+	var fittings: Array[Dictionary] = []
+	var glazing: Array[Dictionary] = []
+	for side: float in [-1., 1.]:
+		for gallery: Vector3 in [Vector3(5.1, 23.1, -3.9), Vector3(4.55, 29.62, -3.1)]:
+			for offset: float in [-3.1, 1.0, 3.1]:
+				braces.append({"from":Vector3(side * (gallery.x - 1.85), gallery.y - 1.32, gallery.z+offset), "to":Vector3(side * gallery.x, gallery.y, gallery.z+offset), "diameter":.11})
+		for z: float in [-9.1, -8.45, -7.8, -7.15]:
+			glazing.append({"center":Vector3(side*3.98, 19.25, z), "size":Vector3(.07,.34,.42)})
+		for stage: Vector3 in [Vector3(3.82, 25.04, -7.42), Vector3(3.59, 31.08, -7.26)]:
+			for index: int in range(3):
+				glazing.append({"center":Vector3(side*(stage.x-float(index)*.77),stage.y,stage.z+float(index)*.01), "size":Vector3(.42,.29,.08)})
+		# Low bridge-wing canvases and thin, open equipment uprights.
+		fittings.append({"center":Vector3(side*6.45,18.03,-16.5),"size":Vector3(1.14,.48,.42)})
+		fittings.append({"center":Vector3(side*4.73,23.67,-3.48),"size":Vector3(.48,.70,1.22)})
+		fittings.append({"center":Vector3(side*4.18,30.16,-2.84),"size":Vector3(.45,.68,1.12)})
+		for zig: float in [-1.12,1.12]:
+			braces.append({"from":Vector3(side*5.2,29.74,-3.1+zig),"to":Vector3(side*3.61,30.87,-3.1+zig),"diameter":.064})
+	GEOMETRY.add_box_batch(bridge_root,"BridgeGalleryLockers",fittings,palette.superstructure)
+	GEOMETRY.add_box_batch(bridge_root,"PilotHouseAndDirectorIndividualWindows",glazing,palette.dark_glass)
+	GEOMETRY.add_beam_batch(bridge_root,"BridgeVisiblePlatformKnees",braces,palette.steel,6)
+	# The December photographs show faceted plating around the bridge wings rather
+	# than the tall all-enclosing later navigation bridge.
+	var wing_screens: Array[Dictionary] = []
+	for side: float in [-1., 1.]:
+		for z: float in [-17.65, -16.69, -15.73]:
+			wing_screens.append({"center":Vector3(side*6.78,18.03,z),"size":Vector3(.08,.46,.89)})
+		wing_screens.append({"center":Vector3(side*5.24,23.50,-4.67),"size":Vector3(.08,.44,2.1)})
+	GEOMETRY.add_box_batch(bridge_root,"LowSegmentedBridgeWindScreens",wing_screens,palette.superstructure)
+	_add_open_ladder(bridge_root,"SignalGalleryLadder",Vector3(3.96,23.28,-.53),Vector3(4.28,29.80,-1.26),.78)
+	_add_open_ladder(bridge_root,"NavigationGalleryLadder",Vector3(-6.06,17.80,-4.95),Vector3(-4.62,23.28,-4.36),.78)
+
+func _add_open_ladder(parent: Node3D, mesh_name: String, foot: Vector3, head: Vector3, width_m: float) -> void:
+	var across: Vector3 = Vector3.RIGHT * (.5*width_m)
+	var pieces: Array[Dictionary] = [
+		{"from":foot-across,"to":head-across,"diameter":.075},
+		{"from":foot+across,"to":head+across,"diameter":.075},
+	]
+	var rungs: int = maxi(2, ceili(foot.distance_to(head)/.34))
+	for i: int in range(1,rungs+1):
+		var rung: Vector3=foot.lerp(head,float(i)/float(rungs+1))
+		pieces.append({"from":rung-across,"to":rung+across,"diameter":.062})
+	GEOMETRY.add_beam_batch(parent,mesh_name,pieces,palette.steel,6)
 
 func _build_forward_bridge_face_windows(deck_y: float) -> void:
 	var window_y: float = 10.55
@@ -410,10 +455,57 @@ func _build_single_funnel(module_name: String, world_z: float, top_y: float, upt
 	var deck_y: float = _deck_height_at(world_z)
 	_add_tapered_deckhouse("UptakeTrunk", 0.0, uptake_bottom_size, uptake_top_size, deck_y - 0.04, casing_bottom_y + 0.25, 2.8, 2.25, palette.superstructure_dark, 0.55)
 	_add_tapered_deckhouse("FunnelCasing", 0.5, casing_bottom_size, casing_top_size, casing_bottom_y, top_y - 0.8, 2.0, 1.6, palette.superstructure, upper_shift_z)
-	_add_deckhouse("FunnelCrown", 0.5 + upper_shift_z, casing_top_size.x + 0.9, casing_top_size.y + 1.3, top_y - 1.05, top_y - 0.62, palette.turret_roof, 1.35)
-	_add_deckhouse("OpenFunnelMouth", 0.5 + upper_shift_z, casing_top_size.x - 0.7, casing_top_size.y - 0.7, top_y - 0.65, top_y - 0.58, palette.dark_glass, 1.3)
-	for side: float in [-1.0, 1.0]:
-		GEOMETRY.add_beam(geometry_parent, "FunnelCasingRib", Vector3(side * (casing_bottom_size.x * 0.5 - 0.7), casing_bottom_y + 0.35, -4.2), Vector3(side * (casing_top_size.x * 0.5 - 0.55), top_y - 1.1, 0.5 + upper_shift_z), 0.22, palette.superstructure_dark, 8)
+	var lip_z: float=0.5+upper_shift_z
+	var throat_y: float=top_y - .8
+	var outer: PackedVector2Array = _rounded_outline(casing_top_size.x+.64,casing_top_size.y+.93,lip_z)
+	var inner: PackedVector2Array = _rounded_outline(casing_top_size.x-.54,casing_top_size.y-.51,lip_z)
+	# Dark opening is visibly below the crown. The lip remains a real open band.
+	_add_deckhouse("RecessedUptake",lip_z,casing_top_size.x-.73,casing_top_size.y-.73,throat_y-.05,throat_y+.014,palette.dark_glass,1.45)
+	_build_funnel_rim(stack_root,outer,inner,throat_y,upper_shift_z)
+	var rungs: Array[Dictionary] = []
+	for side: float in [-1.,1.]:
+		for z_loc: float in [-3.47, 1.92]:
+			rungs.append({"from":Vector3(side*(casing_bottom_size.x*.50-.21),casing_bottom_y+.24,z_loc),"to":Vector3(side*(casing_top_size.x*.49-.04),top_y-1.06,z_loc+.52),"diameter":.083})
+		var collar: float = casing_bottom_y+1.1
+		rungs.append({"from":Vector3(side*(casing_bottom_size.x*.50+.03),collar,-2.75),"to":Vector3(side*(casing_bottom_size.x*.50+.03),collar,3.12),"diameter":.093})
+	GEOMETRY.add_beam_batch(stack_root,"VisibleCasingSeams",rungs,palette.steel,6)
+	var landing_y: float=casing_bottom_y+.65
+	var landing_x: float=-(casing_bottom_size.x*.50+.54)
+	var outline: PackedVector2Array=GEOMETRY.chamfered_outline(1.3,4.75,.25,.71)
+	for i: int in range(outline.size()):
+		outline[i].x+=landing_x
+	GEOMETRY.add_prism(stack_root,"UptakeServiceLanding",outline,landing_y-.15,landing_y,palette.deck_detail)
+	_add_platform_railings(stack_root,outline,landing_y,.73)
+	_add_open_ladder(stack_root,"UptakeExteriorLadder",Vector3(landing_x,landing_y,1.87),Vector3(-casing_top_size.x*.5-.18,top_y-.98,2.5),.67)
+	var landing_supports: Array[Dictionary] = []
+	for z: float in [-1.01, .78, 2.26]:
+		landing_supports.append({"from":Vector3(landing_x+.89,landing_y-.93,z),
+			"to":Vector3(landing_x-.49,landing_y-.12,z),"diameter":.115})
+	GEOMETRY.add_beam_batch(stack_root,"UptakeLandingBraces",landing_supports,palette.steel,6)
+
+func _build_funnel_rim(parent: Node3D, outer: PackedVector2Array, inner: PackedVector2Array, base_y: float, raked: float) -> void:
+	var lip: SurfaceTool=SurfaceTool.new()
+	lip.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var braces: Array[Dictionary]=[]
+	for i: int in range(outer.size()):
+		var j: int=(i+1)%outer.size()
+		# Slight longitudinal rake, not a straight dark plate floating at the top.
+		var h_i: float=.38 + ((outer[i].y-inner[0].y)*.052*raked)
+		var h_j: float=.38 + ((outer[j].y-inner[0].y)*.052*raked)
+		var a:=Vector3(outer[i].x,base_y+h_i,outer[i].y)
+		var b:=Vector3(outer[j].x,base_y+h_j,outer[j].y)
+		var c:=Vector3(inner[i].x,base_y+h_i,inner[i].y)
+		var d:=Vector3(inner[j].x,base_y+h_j,inner[j].y)
+		for v: Vector3 in [a,b,c,b,d,c,a,a-Vector3.UP*h_i,b,b,a-Vector3.UP*h_i,b-Vector3.UP*h_j,c,d,c-Vector3.UP*h_i,d,d-Vector3.UP*h_j,c-Vector3.UP*h_i]:
+			lip.add_vertex(v)
+		braces.append({"from":a,"to":b,"diameter":.078})
+	lip.set_material(palette.turret_roof)
+	lip.generate_normals()
+	var part:=MeshInstance3D.new()
+	part.name="RakedOpenFunnelLip"
+	part.mesh=lip.commit()
+	parent.add_child(part)
+	GEOMETRY.add_beam_batch(parent,"CrownEdgeBead",braces,palette.steel,6)
 
 func _build_after_tower() -> void:
 	var tower_z: float = 49.8
@@ -423,6 +515,15 @@ func _build_after_tower() -> void:
 	_add_tapered_deckhouse("AfterMk38Director", tower_z, Vector2(6.2, 6.8), Vector2(5.4, 6.0), 20.1, 22.7, 0.9, 0.8, palette.superstructure_dark, 0.0)
 	GEOMETRY.add_box(geometry_parent, "AfterMk38Rangefinder", Vector3(0.0, 21.8, tower_z), Vector3(9.1, 0.45, 0.6), palette.superstructure)
 	GEOMETRY.add_box(geometry_parent, "AfterDirectorRadar", Vector3(0.0, 23.1, tower_z), Vector3(3.0, 0.8, 0.16), palette.mast)
+	_add_open_ladder(aft_tower_root,"AfterDirectorAccessLadder",Vector3(-3.84,10.50,tower_z+3.85),Vector3(-4.22,18.28,tower_z+3.34),.82)
+	var aft_braces: Array[Dictionary]=[]
+	for side: float in [-1.,1.]:
+		for offset: float in [-3.3, 3.15]:
+			aft_braces.append({"from":Vector3(side*2.84,16.11,tower_z+offset),"to":Vector3(side*4.94,18.05,tower_z+offset),"diameter":.115})
+		for z_offset: float in [-1.62, -.79, .04]:
+			GEOMETRY.add_box(aft_tower_root,"AfterTowerExteriorLight",Vector3(side*3.18,16.94,tower_z+z_offset),Vector3(.11,.31,.35),palette.dark_glass)
+	GEOMETRY.add_beam_batch(aft_tower_root,"AfterGalleryKnees",aft_braces,palette.steel,6)
+
 	for side: float in [-1.0, 1.0]:
 		GEOMETRY.add_cylinder(geometry_parent, "WingDirectorTrunk", Vector3(side * 7.3, 12.9, 16.5), 1.35, 4.8, palette.superstructure, 16)
 		var director: MeshInstance3D = GEOMETRY.add_cylinder(geometry_parent, "WingMk37Director", Vector3(side * 7.3, 16.8, 16.5), 1.5, 2.0, palette.superstructure, 16)
@@ -440,7 +541,18 @@ func _build_after_mast() -> void:
 	mast.position.z = 30.3
 	GEOMETRY.add_beam(mast, "AfterMastPole", Vector3(0.0, 25.0, 0.0), Vector3(0.0, 37.0, 0.0), 0.28, palette.mast, 10)
 	GEOMETRY.add_box(mast, "AfterMastYard", Vector3(0.0, 31.5, 0.0), Vector3(10.4, 0.23, 0.28), palette.mast)
-	GEOMETRY.add_box(mast, "AfterSearchRadar", Vector3(0.0, 35.4, 0.0), Vector3(4.5, 1.1, 0.18), palette.mast)
+	# Fine rack instead of a solid opaque slab; retain signal-mast silhouette.
+	var rack: Array[Dictionary]=[]
+	for i: int in range(4):
+		var y: float=34.99+float(i)*.28
+		rack.append({"from":Vector3(-2.18,y,0.),"to":Vector3(2.18,y,0.),"diameter":.054 if i in [0,3] else .035})
+	for i: int in range(9):
+		var x: float=-2.18+float(i)*.545
+		rack.append({"from":Vector3(x,34.99,0.),"to":Vector3(x,35.83,0.),"diameter":.048})
+	for side: float in [-1.,1.]:
+		rack.append({"from":Vector3(0.,29.0,0.),"to":Vector3(side*4.57,31.54,0.),"diameter":.11})
+		rack.append({"from":Vector3(0.,34.53,0.),"to":Vector3(side*1.52,35.29,0.),"diameter":.078})
+	GEOMETRY.add_beam_batch(mast,"AfterMastOpenCrossbars",rack,palette.mast,6)
 
 func _build_windows() -> void:
 	var windows: Array[Dictionary] = []

@@ -97,10 +97,10 @@ func _build_model() -> void:
 		Vector4(2.59, 0.035, 0.055, 5.12)
 	]
 	_build_fuselage(fuselage, "Wide Grumman fuselage")
-	_build_wing(wing_profile, -1.0, self, materials["top"], "Port folding wing")
-	_build_wing(wing_profile, 1.0, self, materials["top"], "Starboard folding wing")
-	_build_wing(tail_profile, -1.0, self, materials["top"], "Port horizontal stabilizer", 26)
-	_build_wing(tail_profile, 1.0, self, materials["top"], "Starboard horizontal stabilizer", 26)
+	_build_wing(wing_profile, -1.0, self, materials["top"], "Port folding wing", 52, Vector3(3.52, 6.34, 0.76))
+	_build_wing(wing_profile, 1.0, self, materials["top"], "Starboard folding wing", 52, Vector3(3.52, 6.34, 0.76))
+	_build_wing(tail_profile, -1.0, self, materials["top"], "Port horizontal stabilizer", 26, Vector3(0.42, 2.17, 0.71))
+	_build_wing(tail_profile, 1.0, self, materials["top"], "Starboard horizontal stabilizer", 26, Vector3(0.42, 2.17, 0.71))
 	_add_extruded_side_shape(_damage_parent_id("tail"), "Vertical stabilizer", PackedVector2Array([
 		Vector2(3.50, 2.47), Vector2(4.91, 2.44), Vector2(5.05, 2.55), Vector2(5.00, 2.94),
 		Vector2(4.77, 3.57), Vector2(4.57, 3.91), Vector2(4.40, 3.99), Vector2(4.14, 3.80), Vector2(3.83, 3.16)

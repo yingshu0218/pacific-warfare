@@ -21,7 +21,10 @@ var view: int = 0
 var bounds: AABB
 var visual_triangles: int = 0
 var picker: OptionButton
+var angle_picker: OptionButton
 var gun_controls: PanelContainer
+var inspected_point: Vector3
+var inspect_close: bool = false
 
 func _ready() -> void:
 	var entries: Variant = JSON.parse_string(FileAccess.get_file_as_string(catalog_path))
@@ -38,8 +41,18 @@ func _ready() -> void:
 			picker.add_item(str(entry["label"]))
 		picker.get_popup().max_size = Vector2i(0, 560)
 		picker.item_selected.connect(select_model)
+		angle_picker=OptionButton.new()
+		angle_picker.position=Vector2(306,82)
+		angle_picker.custom_minimum_size=Vector2(148,36)
+		$UI.add_child(angle_picker)
+		for name_: String in VIEW_LABELS:
+			angle_picker.add_item(name_)
+		angle_picker.item_selected.connect(func(index: int) -> void:
+			view=index
+			frame_model())
 		gun_controls = GUN_CONTROLS.new()
 		$UI.add_child(gun_controls)
+		gun_controls.inspection_focus.connect(_inspection_focus)
 	select_model(0)
 	get_viewport().size_changed.connect(frame_model)
 
@@ -61,6 +74,7 @@ func select_model(index: int) -> bool:
 	if picker != null:
 		picker.select(index)
 	selected = index
+	inspect_close = false
 	bounds = AABB()
 	visual_triangles = 0
 	for child: Node in model.find_children("*", "MeshInstance3D", true, false):
@@ -106,11 +120,21 @@ func frame_model() -> void:
 	var screen_size: Vector2 = get_viewport().get_visible_rect().size
 	var aspect: float = screen_size.x / maxf(screen_size.y, 1.0)
 	camera.size = maxf(extent.y / 0.72, extent.x / (0.9 * aspect))
+	if inspect_close:
+		camera.position = inspected_point + direction*36.
+		camera.look_at(inspected_point,Vector3.UP)
+		camera.size = clampf(size*.09,12.,30.)
 	caption.text = "%s  |  %s  |  %s" % [entry["label"], entry["date"], VIEW_LABELS[view]]
 	if full_archive:
-		caption.text += "\nV 视角   PageUp/PageDown 上一款/下一款  ·  G 炮位"
+		angle_picker.select(view)
+		caption.text += "\nV 视角   PageUp/PageDown 上一款/下一款  ·  G 炮位  ·  F 同步演示"
 	else:
 		caption.text += "\n1–8 选择模型  /  V 切换视角  ·  静态外观"
+
+func _inspection_focus(point: Vector3, close_up: bool) -> void:
+	inspected_point = point
+	inspect_close = close_up
+	frame_model()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -122,6 +146,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		select_model(posmod(selected + offset, catalog.size()))
 	elif event.keycode == KEY_G and gun_controls != null and water.visible:
 		gun_controls.visible = not gun_controls.visible
+	elif event.keycode == KEY_F and gun_controls != null and water.visible:
+		gun_controls.fire_all()
 	elif event.keycode == KEY_V:
 		view = (view + 1) % VIEWS.size()
 		frame_model()

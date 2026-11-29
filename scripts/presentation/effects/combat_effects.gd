@@ -224,7 +224,9 @@ static func shot_audio_key(role: String, caliber: float) -> String:
 
 func _set_axis(slot: Dictionary, axis: Vector3) -> void:
 	if slot.is_empty(): return
+	slot["flash_axis"] = axis
 	(slot.material as ShaderMaterial).set_shader_parameter("trail_axis",axis)
+	if slot.kind=="muzzle_flash": _draw_slot(slot)
 
 func _projectile_terminal(event: BattleEvent) -> void:
 	var caliber: float = float(event.data.caliber_m)
@@ -234,15 +236,8 @@ func _projectile_terminal(event: BattleEvent) -> void:
 		"airburst":
 			_airburst(point,caliber,str(event.data.get("reason","time_fuze")))
 		"surface_impact", "hit":
-			if surface == "sea":
-				_splash(point,clampf(caliber*25,.7,13.))
-			elif caliber >= SHELL_CALIBER_M and surface in ["ship","ground","building"]:
-				var normal: Vector3 = event.data.get("normal",Vector3.UP)
-				_contact_blast(point,surface,clampf(caliber*53.,4.,26.),normal)
-			elif event.kind == "hit":
-				_emit("spark",point,Vector3.UP*caliber,clampf(caliber*8.,.2,2.2),.15)
-			else:
-				_emit("dust",point,Vector3.UP,clampf(caliber*18.,.25,2.),1.1)
+			var normal: Vector3 = event.data.get("normal",Vector3.UP)
+			_surface_contact(point,surface,caliber,normal,event.kind=="hit")
 		_:
 			return
 	if event.kind=="airburst":
@@ -250,17 +245,65 @@ func _projectile_terminal(event: BattleEvent) -> void:
 	else:
 		_play(point,{"sea":"water","ship":"metal","aircraft":"metal","ground":"land","building":"land"}.get(surface,"metal"),-2.)
 
+# Presentation bands consume existing event data; never affect damage or trajectory.
+func _surface_contact(point: Vector3, surface: String, caliber: float, normal: Vector3, hit: bool) -> void:
+	var size: float = clampf(caliber*26.,.48,12.)
+	if surface == "sea":
+		if caliber >= SHELL_CALIBER_M:
+			_splash(point,clampf(caliber*25.,.7,13.))
+		else:
+			_water_contact(point,size,caliber>=.035)
+		return
+	if surface not in ["ship","aircraft","ground","building"]:
+		_emit("spark" if hit else "dust",point,Vector3.UP,clampf(caliber*8.,.2,2.2),.18 if hit else 1.1)
+		return
+	if caliber >= SHELL_CALIBER_M:
+		_contact_blast(point,surface,clampf(caliber*53.,4.,26.),normal)
+		return
+	var out: Vector3 = _surface_out(normal)
+	var medium: bool = caliber >= .035
+	if surface in ["ship","aircraft"]:
+		_emit("blast_sparks",point,out*size*2.8,size*(2.9 if medium else 2.05),.34 if medium else .21,
+			{"tint":Color(1.,.71,.30,1.),"proportions":Vector3(1.28,.82,1.)})
+		_emit("dust",point+out*size*.28,out*size*.7,size*(1.4 if medium else .8),1.35 if medium else .65,
+			{"tint":Color(.28,.32,.36,.83)})
+	else:
+		var masonry: bool = surface=="building"
+		_emit("dust",point+out*size*.29,out*size*(1.25 if masonry else .66),size*(2.2 if medium else 1.35),
+			1.55 if masonry else 1.25,{"tint":Color(.76,.76,.71,.92) if masonry else Color(.70,.48,.27,.94),
+			"proportions":Vector3(.90,1.22,1.) if masonry else Vector3(1.62,.57,1.45)})
+		if medium:
+			_emit("dust",point+out*size*.36,out*size*1.55+Vector3.RIGHT*size*.45,size*.78,.82,
+				{"tint":Color(.88,.83,.72,.84) if masonry else Color(.54,.36,.21,.85)})
+
+static func _surface_out(normal: Vector3) -> Vector3:
+	var n: Vector3 = normal.normalized() if normal.length_squared()>.0001 else Vector3.UP
+	var out: Vector3 = n+Vector3.UP*.30
+	return out.normalized()
+
+func _water_contact(point: Vector3, size: float, medium: bool) -> void:
+	_emit("water",point,Vector3.ZERO,size*(.85 if medium else .56),.80 if medium else .46)
+	_emit("foam",point,Vector3.ZERO,size*(1.65 if medium else 1.08),2.4 if medium else 1.25)
+	if medium:
+		_emit("mist",point+Vector3.UP*size*.45,Vector3.UP*size*1.8,size*1.85,1.26)
+
 func _contact_blast(point: Vector3, surface: String, width: float, normal: Vector3) -> void:
-	var on_ship: bool = surface == "ship"
-	var out: Vector3 = (normal + Vector3.UP).normalized()
-	_emit("blast_flash",point,Vector3.ZERO,width,.22)
-	_emit("blast_sparks",point,out*width*1.1,width*(1.8 if on_ship else 1.4),.48)
-	var primary: String = "impact_smoke" if on_ship else "impact_dust"
-	_emit(primary,point,out*width*.48+Vector3.UP*2.0,width,9. if on_ship else 7.)
-	# Larger land contacts show a spreading dust skirt and a darker upper core.
+	var metal: bool = surface in ["ship","aircraft"]
+	var masonry: bool = surface=="building"
+	var out: Vector3 = _surface_out(normal)
+	_emit("blast_flash",point,Vector3.ZERO,width*(.92 if metal else .68),.22)
+	_emit("blast_sparks",point,out*width*1.10,width*(1.8 if metal else 1.15),.48,
+		{"tint":Color(1.,.64,.24,1.) if metal else Color(1.,.52,.24,.60),"proportions":Vector3(1.25,.85,1.)})
+	var primary: String = "impact_smoke" if metal else "impact_dust"
+	var tint: Color = Color(.25,.29,.33,.96) if metal else Color(.68,.67,.61,.93) if masonry else Color(.66,.48,.28,.94)
+	var silhouette: Vector3 = Vector3(1.08,1.02,1.0) if metal else Vector3(1.05,1.25,1.05) if masonry else Vector3(1.65,.61,1.54)
+	_emit(primary,point,out*width*(.48 if metal or masonry else .30)+Vector3.UP*(2. if metal or masonry else .6),width,
+		9. if metal else 7.,{"tint":tint,"proportions":silhouette})
 	if width >= 10.:
-		var secondary_size: float = width*(.63 if on_ship else .72)
-		_emit("impact_smoke",point,Vector3.UP*(width*.29+3.),secondary_size,9.)
+		var secondary_size: float = width*(.63 if metal else .72)
+		var core: Color = Color(.16,.19,.22,.9) if metal else Color(.41,.39,.33,.90) if masonry else Color(.46,.32,.22,.86)
+		_emit("impact_smoke",point,Vector3.UP*(width*(.29 if metal or masonry else .15)+2.),secondary_size,9.,
+			{"tint":core,"proportions":Vector3(.92,1.12,1.)})
 
 func _splash(point: Vector3, size: float) -> void:
 	# Profiled meshes grow and fall from the intersection; only mist is ballistic.
@@ -383,18 +426,19 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 			slots.append(slot)
 	active_by_group[group] += 1
 	slot.merge({"active":true,"kind":kind,"group":group,"position":point,"velocity":velocity,"size":maxf(size,.01),"age":maxf(0,elapsed_s-emission_time_s),"born_s":emission_time_s,"life":maxf(life,.01),"gravity":0.,"projectile_id":"","priority":_priority(kind),"jet":0,"seed":fposmod(emission_seed+component_index*.371,1.),"reason":"","emitter_id":"","part_id":"","owner_id":"","anchor_m":Vector3.ZERO},true)
+	slot["flash_axis"] = Vector3.ZERO
 	slot["muzzle_scale"] = 1.
 	slot["muzzle_style"] = int(style.get("muzzle_style",0))
 	slot["air_tracer"] = false
 	slot["fixed_tracer"] = false
 	slot["terminal_age"] = -1.
 	slot["terminal_point"] = Vector3.ZERO
-	slot["burst_proportions"] = style.get("proportions",Vector3.ONE)
+	slot["burst_proportions"] = style.get("proportions",Vector3(1.45,.76,1.45) if kind=="impact_dust" else Vector3.ONE)
 	slot["reason"] = style.get("reason","")
 	slot["wind_distance"] = smoke_wind_direction*_wind_response(float(slot.age))
 	component_index += 1
 	var mesh: MeshInstance3D = slot.mesh
-	var geometry: String = "water" if kind=="water" else "foam" if kind=="foam" else "tracer" if kind in ["tracer", "shell"] else "cloud"
+	var geometry: String = "water" if kind=="water" else "foam" if kind=="foam" else "tracer" if kind in ["tracer", "shell"] else "flash_volume" if kind=="muzzle_flash" else "cloud"
 	mesh.mesh = meshes[geometry]
 	# Shader billboards may rotate or stretch beyond the flat quad's local bounds.
 	mesh.custom_aabb = AABB(Vector3.ONE*-.92,Vector3.ONE*1.84) if geometry=="cloud" else AABB()
@@ -440,10 +484,11 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 	var material: ShaderMaterial = slot.material
 	material.render_priority = 2 if mode in [9,11] else 1 if mode==10 else 0
 	material.set_shader_parameter("effect_mode",mode)
+	material.set_shader_parameter("flash_volume",kind=="muzzle_flash")
 	material.set_shader_parameter("air_tracer",false)
 	material.set_shader_parameter("fixed_tracer",false)
 	material.set_shader_parameter("tracer_residue",false)
-	material.set_shader_parameter("tint",color)
+	material.set_shader_parameter("tint",style.get("tint",color))
 	material.set_shader_parameter("seed",slot.seed)
 	material.set_shader_parameter("burst_profile", int(style.get("profile",0)))
 	material.set_shader_parameter("muzzle_style", int(slot.muzzle_style))
@@ -515,7 +560,7 @@ func _draw_slot(slot: Dictionary) -> void:
 		if muzzle:
 			var start: float=.25 if layer!=1 else .17
 			growth=start+spread*(1.11 if layer==0 else 1.44 if layer==1 else .91)+phase*.78
-		mesh.scale = (Vector3(1.45,.76,1.45) if slot.kind=="impact_dust" else (slot.burst_proportions as Vector3))*size*growth
+		mesh.scale = (slot.burst_proportions as Vector3)*size*growth
 		fade = smoothstep(0.,.065,age)*pow(1.-smoothstep(.09,1.,phase),1.35)*(1.-phase*.30)
 		if muzzle:
 			var material: ShaderMaterial = slot.material
@@ -534,15 +579,19 @@ func _draw_slot(slot: Dictionary) -> void:
 		mesh.scale = Vector3.ONE*size*(.75+phase*.63)
 		fade = 1.-smoothstep(.18,1.,phase)
 		if slot.kind == "muzzle_flash":
-			mesh.scale = Vector3.ONE*size*(.86+phase*.49)
-			fade = 1.-smoothstep(.20,1.,phase)
-			(slot.material as ShaderMaterial).set_shader_parameter("trail_stretch",1.34)
+			var axis: Vector3 = slot.flash_axis
+			if axis.length_squared()>.001:
+				mesh.basis=Basis.looking_at(axis,Vector3.RIGHT if absf(axis.y)>.98 else Vector3.UP)
+			mesh.position=slot.position
+			var spread: float=lerpf(.67,1.27,smoothstep(0.,.84,phase))
+			mesh.scale=Vector3(spread,spread,.78+.62*phase)*size
+			fade = 1.-smoothstep(.10,1.,phase)
 	elif slot.kind=="blast_sparks":
-		mesh.scale = Vector3.ONE*size*(.32+phase*.75)
+		mesh.scale = (slot.burst_proportions as Vector3)*size*(.32+phase*.75)
 		fade = 1.-smoothstep(.15,1.,phase)
 	elif slot.kind in ["smoke","dust","mist"]:
 		var growth: float = .65+(1.-exp(-age*3.))*1.0+phase*.7
-		mesh.scale = Vector3.ONE*size*growth
+		mesh.scale = (slot.burst_proportions as Vector3)*size*growth
 		fade *= smoothstep(0,.003 if slot.kind=="smoke" else .05,phase)
 		if slot.kind == "smoke":
 			var drift: Vector2 = (slot.wind_distance as Vector2)*2.7

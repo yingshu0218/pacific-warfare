@@ -12,6 +12,9 @@ func _run() -> void:
 	root.add_child(gallery)
 	var ready_ships := 0
 	var archive_guns := 0
+	var total_mounts := 0
+	var total_barrels := 0
+	var static_ships := 0
 	for index: int in range(gallery.catalog.size()):
 		var entry: Dictionary = gallery.catalog[index]
 		if entry.kind != "ship":
@@ -21,11 +24,33 @@ func _run() -> void:
 		var rows: Array[Dictionary] = panel.rows
 		_check(rows.is_empty() == (str(entry.id) in EMPTY), str(entry.id) + " correct gun availability")
 		if rows.is_empty():
+			static_ships += 1
+			_check(not panel.fire_button.visible and panel.fx.particles.is_empty(), "Static models have no fake preview emitters")
 			continue
 		ready_ships += 1
 		var ids := {}
+		var expected_barrels: int = 0
+		total_mounts += rows.size()
+		for item: Dictionary in rows:
+			expected_barrels += int(item.barrels)
+		total_barrels += expected_barrels
+		panel.fire_button.pressed.emit()
+		_check(panel.last_mount_count==rows.size() and panel.last_flash_count==expected_barrels and panel.fx.age==0. and panel.fx.particles.size()==expected_barrels*2, str(entry.id)+" every indexed barrel flashes in the same presentation frame")
+		panel.fire_all()
+		_check(panel.fx.particles.size()==expected_barrels*2, "Repeated preview does not accumulate emitters")
+		panel.fx._process(2.5)
+		_check(panel.fx.particles.is_empty(), "Transient display effects expire")
+		panel.animate_button.button_pressed = true
+		panel._process(.6)
+		_check((rows[0].pose as Vector2).length() > .02, "Sweep changes visible gun pose")
+		panel.animate_button.button_pressed = false
+		for item: Dictionary in rows: panel._drive(item,Vector2.ZERO)
+		panel.focus_button.pressed.emit()
+		_check(gallery.inspect_close, "Selected mount has close-up view")
+		panel.focus_button.pressed.emit()
+		_check(not gallery.inspect_close, "Close-up returns to full ship")
 		for row: Dictionary in rows:
-			_check(not ids.has(row.id) and float(row.reach) > 0.0, str(entry.id) + " independent named profile")
+			_check(not ids.has(row.id) and int(row.barrels) > 0, str(entry.id) + " independent named gun and registered barrel")
 			ids[row.id] = true
 			if row.rig == null:
 				continue
@@ -53,7 +78,7 @@ func _run() -> void:
 		panel._select(0)
 		_check((rows[0].pose as Vector2).is_equal_approx(first_pose) and is_equal_approx(deg_to_rad(panel.pitch.value),first_pose.y), "Gallery recalls the previous station pose")
 	_check(ready_ships == 28 and archive_guns == 208, "All existing gun-bearing models are represented")
-	print("ARCHIVE_GUN_RIG checks=",checks," failures=",errors," ships=",ready_ships," newly_rigged_stations=",archive_guns)
+	print("ARCHIVE_GUN_RIG checks=",checks," failures=",errors," ships=",ready_ships," static_ships=",static_ships," articulated_archive_stations=",archive_guns," total_mounts=",total_mounts," total_barrels=",total_barrels)
 	gallery.free()
 	await process_frame
 	quit(0 if errors == 0 else 1)

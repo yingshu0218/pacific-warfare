@@ -46,9 +46,12 @@ func apply_state(state: Dictionary) -> void:
 	for surface: Node3D in model_root.animated_surfaces:
 		var label: String = str(surface.name).to_lower()
 		if "aileron" in label:
-			surface.rotation.z = float(flight.get("aileron_rad", 0.0)) * (-1.0 if "port" in label else 1.0)
+			var side: float = float(surface.get_meta("hinge_side", 1.0))
+			var command: float = float(flight.get("surface_roll_rad", -float(flight.get("aileron_rad", 0.0))))
+			surface.basis = Basis(surface.get_meta("hinge_axis", Vector3.RIGHT), -side * command)
 		elif "elevator" in label:
-			surface.rotation.x = float(flight.get("elevator_rad", 0.0))
+			var command: float = float(flight.get("surface_pull_rad", flight.get("elevator_rad", 0.0)))
+			surface.basis = Basis(surface.get_meta("hinge_axis", Vector3.RIGHT), -command)
 	_apply_fragments(damage.get("aircraft", {}))
 
 func _apply_carrier_configuration(operations: Dictionary) -> void:

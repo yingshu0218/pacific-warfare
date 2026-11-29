@@ -6,7 +6,36 @@ static func meshes() -> Dictionary:
 	cloud.size = Vector2.ONE
 	var foam: PlaneMesh = PlaneMesh.new()
 	foam.size = Vector2.ONE
-	return {"cloud":cloud,"foam":foam,"water":_water_column(),"tracer":_tracer()}
+	return {"cloud":cloud,"foam":foam,"water":_water_column(),"tracer":_tracer(),"flash_volume":flash_volume()}
+
+## Original decorative two-shell flame facing local -Z. It has actual depth at every view.
+static func flash_volume() -> ArrayMesh:
+	var vertices: PackedVector3Array=[]
+	var normals: PackedVector3Array=[]
+	var uv: PackedVector2Array=[]
+	var indices: PackedInt32Array=[]
+	const SIDES: int=14
+	var depth: Array[float]=[0.,.10,.27,.49,.72,.92,1.16]
+	var radii: Array[float]=[.012,.18,.31,.242,.148,.071,.001]
+	for layer: int in 2:
+		var start: int=vertices.size()
+		var width: float=1. if layer==0 else .46
+		var length: float=1. if layer==0 else .66
+		for ring: int in depth.size():
+			for side: int in SIDES+1:
+				var a: float=TAU*float(side)/float(SIDES)
+				var z: float=depth[ring]
+				var shape: float=1.+.15*sin(a*3.5+z*5.7)+.07*cos(a*5.-z)
+				var r: float=radii[ring]*width*shape
+				vertices.append(Vector3(cos(a)*r,sin(a)*r*.82+z*z*.035,-z*length))
+				normals.append(Vector3(cos(a),sin(a),.22).normalized())
+				uv.append(Vector2(float(layer)*.5+float(side)/float(SIDES)*.45,z/1.16))
+		for ring: int in depth.size()-1:
+			for side: int in SIDES:
+				var a: int=start+ring*(SIDES+1)+side
+				var b: int=a+SIDES+1
+				indices.append_array([a,b,a+1,a+1,b,b+1])
+	return _mesh(vertices,normals,uv,indices)
 
 static func _water_column() -> ArrayMesh:
 	var vertices: PackedVector3Array = []

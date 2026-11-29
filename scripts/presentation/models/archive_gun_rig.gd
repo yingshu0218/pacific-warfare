@@ -18,6 +18,7 @@ var train: Node3D
 var pitch: Node3D
 var neutral_yaw_rad: float
 var neutral_train_to_pitch: Vector3
+var preview_tips: Array[Marker3D] = []
 
 static func attach(ship: Node3D, id: String, requested_role: String, train_at: Vector3,
 		elevation_at: Vector3, forward: Vector3, train_parts: Array, elevation_parts: Array) -> Node3D:
@@ -43,6 +44,7 @@ static func attach(ship: Node3D, id: String, requested_role: String, train_at: V
 	for barrel in elevation_parts:
 		if barrel is Node3D and is_instance_valid(barrel):
 			barrel.reparent(rig.pitch, true)
+			rig._index_display_tip(barrel)
 	rig.add_to_group(GROUP)
 	return rig
 
@@ -81,3 +83,35 @@ func pose(train_rad: float, pitch_rad: float) -> bool:
 	train.rotation.y = neutral_yaw_rad + clampf(train_rad, -yaw_limit_rad, yaw_limit_rad)
 	pitch.rotation.x = clampf(pitch_rad, pitch_min_rad, pitch_max_rad)
 	return true
+
+# Select the visible forward face of each already-modelled display barrel.
+# Nothing here represents a projectile, an aiming solution, or a battle event.
+func _index_display_tip(part: Node3D) -> void:
+	if not part is MeshInstance3D or part.mesh == null:
+		return
+	var faces: PackedVector3Array = part.mesh.get_faces()
+	if faces.is_empty():
+		return
+	var local_pose: Transform3D = pitch.global_transform.affine_inverse() * part.global_transform
+	var front: float = INF
+	for vertex: Vector3 in faces:
+		front = minf(front, (local_pose * vertex).z)
+	var sum := Vector3.ZERO
+	var hits: int = 0
+	for vertex: Vector3 in faces:
+		var point: Vector3 = local_pose * vertex
+		if point.z <= front + .025:
+			sum += point
+			hits += 1
+	if hits > 0:
+		var tip := Marker3D.new()
+		tip.position = sum / float(hits)
+		pitch.add_child(tip)
+		preview_tips.append(tip)
+
+func display_muzzles() -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	for tip: Marker3D in preview_tips:
+		if is_instance_valid(tip):
+			result.append(tip.global_transform)
+	return result

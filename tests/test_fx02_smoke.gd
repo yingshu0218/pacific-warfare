@@ -76,6 +76,13 @@ func _gun_and_wind() -> void:
 	var material: ShaderMaterial = flashes[0].material
 	expect((material.get_shader_parameter("trail_axis") as Vector3).is_equal_approx(direction),"Flash uses barrel launch axis")
 	expect(int(material.get_shader_parameter("effect_mode"))==11 and float(flashes[0].life)>float(flashes[1].life) and float(flashes[0].life)<.16,"Muzzle flash uses the dedicated short white-core shader, with the secondary flash shorter than the main flash")
+	var volume: MeshInstance3D = flashes[0].mesh
+	var paint: ShaderMaterial = volume.material_override
+	var box: AABB=volume.mesh.get_aabb()
+	expect(bool(paint.get_shader_parameter("flash_volume")) and box.size.x>.3 and box.size.y>.3 and box.size.z>1.,
+		"Barrel flare has separate physical axial and lateral dimensions instead of a billboard")
+	expect(volume.position.is_equal_approx(fired.position_m) and (-volume.basis.z.normalized()).dot(direction)>.999,
+		"Barrel flare starts at the muzzle with a world-fixed axis")
 	var leading_puff: ShaderMaterial = puffs[0].material
 	var shoulder_puff: ShaderMaterial = puffs[1].material
 	expect(leading_puff.get_shader_parameter("burst_profile") != shoulder_puff.get_shader_parameter("burst_profile") and puffs[0].burst_proportions != puffs[1].burst_proportions,"Main plume's leading and trailing lobes have distinct contours without adding effect slots")

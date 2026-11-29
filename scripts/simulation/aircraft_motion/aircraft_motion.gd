@@ -27,7 +27,7 @@ func reset(world_ref: RefCounted) -> void:
 		unit.module_data["aircraft_motion"] = {"fuel_kg":fuel,"fuel_capacity_kg":p.fuel_capacity_kg,
 			"fuel_used_kg":0.0,"distance_m":0.0,"propeller_phase_rad":0.0,"exited":false,
 			"speed_mps":unit.velocity_mps.length(),"throttle":0.0,"turn_rate_radps":0.0,
-			"aileron_rad":0.0,"elevator_rad":0.0,"energy_height_m":unit.position_m.y+unit.velocity_mps.length_squared()/(2*G),
+			"aileron_rad":0.0,"elevator_rad":0.0,"surface_roll_rad":0.0,"surface_pull_rad":0.0,"energy_height_m":unit.position_m.y+unit.velocity_mps.length_squared()/(2*G),
 			"forward_m":unit.velocity_mps.normalized() if unit.velocity_mps.length_squared() > .25 else -basis.z,
 			"lift_up_m":basis.y,"path_pitch_rad":AircraftFlightMath.pitch(unit.velocity_mps),
 			"body_forward_m":-basis.z,"body_pitch_rad":AircraftFlightMath.pitch(-basis.z),
@@ -166,6 +166,9 @@ func _fly(world: SimulationWorld, unit: UnitState, p: Dictionary, dt: float) -> 
 	var parts: Dictionary = damage.get("parts", {})
 	var asymmetry: float = float(parts.get("engine_left", 1.0)) - float(parts.get("engine_right", 1.0))
 	var wanted_roll_rate: float = clampf(roll_error * 4.0 + asymmetry * 0.28, -roll_limit, roll_limit)
+	# Visual input uses the controller's demand, not the resulting attitude.
+	# Replay reads these only; forces and rate limits are unchanged.
+	flight["surface_roll_rad"] = clampf((wanted_roll_rate - float(flight.roll_velocity_radps)) * 0.35, -0.34, 0.34)
 	var roll_velocity: float = move_toward(float(flight.roll_velocity_radps),wanted_roll_rate,deg_to_rad(float(limits.roll_acceleration_degps2))*authority*dt)
 	var roll_change: float = roll_velocity*dt
 	up = up.rotated(forward,roll_change).normalized()
@@ -175,6 +178,7 @@ func _fly(world: SimulationWorld, unit: UnitState, p: Dictionary, dt: float) -> 
 	var minimum_load: float = float(limits.minimum_load_g)*minf(1.0,lift_cap) if stalled else minf(0.15,lift_cap)
 	var operating_cap: float = minf(lift_cap,float(limits.get("roll_load_limit_g",limits.operating_load_g))) if absf(roll_velocity) > deg_to_rad(2) else lift_cap
 	var target_load: float = clampf(requested_load,minimum_load,maxf(minimum_load,operating_cap))
+	flight["surface_pull_rad"] = clampf((target_load - 1.0) * 0.15, -0.24, 0.34)
 	var load_g: float = move_toward(float(flight.load_factor),target_load,float(limits.load_slew_gps)*dt)
 	load_g = clampf(load_g,minimum_load,maxf(minimum_load,lift_cap))
 	var parasite: float = float(p.drag_mps2)*pow(speed/max_speed,2)
