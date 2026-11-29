@@ -85,5 +85,32 @@ func _run() -> void:
 		_check(str(hit.get("target_id","")) not in ["east_reclamation","outer_service_apron","outer_mooring","service_pier"], "Former apron and long service pier are gone.")
 	_check(scene.island_view.has_node("QJ04_SouthPort") and scene.island_view.has_node("QJ04_EastLanding"), "Independent visual batches for both harbors.")
 	_check(source.viewpoints.any(func(v: Dictionary) -> bool: return v.id == "harbor_relocation"), "Two-port overview is selectable.")
+	var fleet_sections: Array[Dictionary] = scene.island_view.fleet_berth_sections()
+	var fleet_length: float = scene.island_view.statistics.fleet_berth_length_m
+	_check(fleet_length>470. and fleet_length<510., "The new fleet berth adds a long section aligned to the coast.")
+	var fleet_deck := PackedVector2Array()
+	for item: Dictionary in fleet_sections:
+		var shore: Vector3 = item.shore
+		var a: Vector3 = item.sea
+		var b: Vector3 = item.land
+		_check(TerrainQueries.land_data(chart,b) and not TerrainQueries.land_data(chart,a),"Cross-section straddles the coast.")
+		_check(Vector2(a.x-shore.x,a.z-shore.z).length()<20.,"Fleet berth does not protrude out as a pier.")
+		fleet_deck.append(Vector2(a.x,a.z))
+	for i: int in range(fleet_sections.size()-1,-1,-1):
+		var pt: Vector3 = fleet_sections[i].land
+		fleet_deck.append(Vector2(pt.x,pt.z))
+	_check(scene.island_view.has_node("QJ04_SouthFleetBerth"),"The long berth is actually rendered.")
+	var fleet: Node3D = scene.island_view.get_node("MooredFleetExteriors")
+	_check(fleet.get_child_count()==2 and fleet.find_children("*","CollisionObject3D",true,false).is_empty(),"Two inert exterior exhibits, no collision or combat nodes.")
+	for row: Dictionary in source.south_fleet_shore.ships:
+		var ship: Node3D = fleet.get_node(row.id)
+		var pos := SimData.vec3(row.position_m)
+		var rotation := Basis(Vector3.UP,deg_to_rad(float(row.yaw_deg)))
+		_check(pos.is_equal_approx(ship.position) and ship.process_mode==Node.PROCESS_MODE_DISABLED,"Static berth pose is loaded: "+str(row.id))
+		_check(not ship.find_children("*","MeshInstance3D",true,false).is_empty(),"Ship exterior contains visible geometry.")
+		for pct: float in [-.5,-.25,0.,.25,.5]:
+			for beam_value: float in [-.5,.5]:
+				var p := pos+rotation*Vector3(float(row.beam_m)*beam_value,0.,float(row.length_m)*pct)
+				_check(not Geometry2D.is_point_in_polygon(Vector2(p.x,p.z),fleet_deck) and not TerrainQueries.land_data(chart,p),"Ship footprint stays off the quay.")
 	print("QJ04_PORTS checks=",checks," failures=",failures," main deck m2=",area," east landing m=",length_m)
 	quit(0 if failures==0 else 1)

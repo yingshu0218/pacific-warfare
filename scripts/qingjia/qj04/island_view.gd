@@ -1,5 +1,7 @@
 extends "res://scripts/qingjia/qj03/archipelago_view.gd"
 
+const AGANO_EXTERIOR := preload("res://scenes/ships/agano_1942/agano_visual.tscn")
+const YUKIKAZE_EXTERIOR := preload("res://scenes/ships/yukikaze/yukikaze.tscn")
 const BAG := preload("res://scenes/qingjia/qj04_props/round_sandbags.tscn")
 const FIXED := preload("res://scenes/qingjia/qj04_props/permanent_concrete.tscn")
 var batch_heading := Basis.IDENTITY
@@ -311,9 +313,62 @@ func _build_harbor_details() -> void:
 		_dress_main_quay(deck,deck.id == "south_cargo_quay")
 	_surface_finish("QJ04_SouthPort",true)
 
+	_surface_start()
+	var ext := fleet_berth_sections()
+	var edge_land: Vector3 = ext[0].land
+	var edge_sea: Vector3 = ext[0].sea
+	var west_land := Vector3(298,waterfront_y+.014,1012)
+	var west_sea := Vector3(298,waterfront_y+.014,1051)
+	_quad(west_land,west_sea,edge_sea,edge_land,Color("a2a297"))
+	_quad(west_sea,west_sea-Vector3.UP*6.4,edge_sea-Vector3.UP*6.4,edge_sea,Color("69736f"))
+	_draw_shore_berth(ext,"fleet_berth_length_m",Color("a2a398"),false)
+	for row: Dictionary in terrain.source.south_fleet_shore.ships:
+		var center := SimData.vec3(row.position_m)
+		var along := Basis(Vector3.UP,deg_to_rad(float(row.yaw_deg)))*Vector3.FORWARD
+		for sign_value: float in [-1.,1.]:
+			var aboard := center+along*float(row.length_m)*.35+Vector3.UP*(6.3 if row.model=="agano" else 4.65)
+			var shore_line := _nearest_berth_edge(aboard,ext)
+			var mooring := shore_line+Vector3.UP*.45
+			var mid := (aboard+mooring)*.5-Vector3.UP*.32
+			_box(mooring-Vector3.UP*.17,Vector3(.46,.56,.46),Color("444d46"))
+			_rod(aboard,mid,.072,Color("77715f"))
+			_rod(mid,mooring,.072,Color("77715f"))
+	_surface_finish("QJ04_SouthFleetBerth",true)
+	_build_fleet_exhibits()
+
+func _nearest_berth_edge(point: Vector3, sections: Array[Dictionary]) -> Vector3:
+	var best := Vector3.ZERO
+	var distance := INF
+	for i: int in sections.size()-1:
+		var start: Vector3 = sections[i].sea
+		var end: Vector3 = sections[i+1].sea
+		var near := Geometry3D.get_closest_point_to_segment(point,start,end)
+		if near.distance_squared_to(point)<distance:
+			best = near.lerp((sections[i].land as Vector3).lerp(sections[i+1].land,near.distance_to(start)/start.distance_to(end)),.06)
+			distance = near.distance_squared_to(point)
+	return best
+
+func _build_fleet_exhibits() -> void:
+	var exhibits := Node3D.new()
+	exhibits.name = "MooredFleetExteriors"
+	add_child(exhibits)
+	for row: Dictionary in terrain.source.south_fleet_shore.ships:
+		var packed: PackedScene = AGANO_EXTERIOR if row.model == "agano" else YUKIKAZE_EXTERIOR
+		var ship: Node3D = packed.instantiate()
+		ship.name = row.id
+		ship.position = SimData.vec3(row.position_m)
+		ship.rotation.y = deg_to_rad(float(row.yaw_deg))
+		ship.process_mode = Node.PROCESS_MODE_DISABLED
+		exhibits.add_child(ship)
+
 ## Cross sections share their edge vertices; no stacked top surfaces at bends.
 func shore_berth_sections() -> Array[Dictionary]:
-	var source: Array = terrain.source.east_shore_berth.sections
+	return _compute_berth_sections(terrain.source.east_shore_berth.sections)
+
+func fleet_berth_sections() -> Array[Dictionary]:
+	return _compute_berth_sections(terrain.source.south_fleet_shore.sections)
+
+func _compute_berth_sections(source: Array) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for i: int in source.size():
 		var shore := _shore_point(source[i])
@@ -332,8 +387,9 @@ func _shore_point(row: Dictionary) -> Vector3:
 	return Vector3(float(row.shore_xz_m[0]),0.,float(row.shore_xz_m[1]))
 
 func _build_shore_berth() -> void:
-	var sections := shore_berth_sections()
-	var deck := Color("939b97")
+	_draw_shore_berth(shore_berth_sections(),"east_landing_length_m",Color("939b97"))
+
+func _draw_shore_berth(sections: Array[Dictionary],stat_id: String,deck: Color,close_start := true) -> void:
 	var facing := Color("6d7c7d")
 	var seam := Color("777f79")
 	var paint := Color("d2cbaa")
@@ -372,11 +428,11 @@ func _build_shore_berth() -> void:
 			var edge := a.lerp(b,(t+u)*.5)
 			_box(edge+normal*.32-Vector3.UP*2.25,Vector3(.92,3.3,.92),rubber)
 			_box(edge-normal*1.7+Vector3.UP*.40,Vector3(.84,.8,.84),rubber)
-	for k: int in [0,sections.size()-1]:
+	for k: int in ([0,sections.size()-1] if close_start else [sections.size()-1]):
 		var a: Vector3 = sections[k].sea
 		var b: Vector3 = sections[k].land
 		_quad(a,b,Vector3(b.x,-.85,b.z),Vector3(a.x,-.85,a.z),facing)
-	statistics["east_landing_length_m"] = span
+	statistics[stat_id] = span
 
 func _cargo_coaster(p: Vector3,hull: Color) -> void:
 	# A non-interactive coastal freighter silhouette provides scale at the freight berth.
