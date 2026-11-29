@@ -177,26 +177,85 @@ func _build_airfield_details() -> void:
 		if key == "apron":
 			for x: int in range(-77,100,31):
 				_box(p+Vector3(x,.32,5.0),Vector3(.9,.025,34),glyph)
-	# A short service spur closes the existing coast road to the apron edge.
-	_box(Vector3(380.,16.102,443.),Vector3(12.,.17,9.),Color("827c69"))
 	for route: Dictionary in terrain.source.features.taxiways:
 		_airfield_taxiway(route)
+	var bays := {}
+	for row: Dictionary in terrain.source.objects:
+		if str(row.id) in ["hangar_w","hangar_e","cargo_hall"]:
+			bays[row.id] = row
+	var cargo := SimData.vec3(bays.cargo_hall.position_m)
 	for i: int in 22:
-		var c := Vector3(112.+float(i%6)*4.4,16.9,415.+float((i/6)%2)*5.0)
+		var c := cargo+Vector3(-15.+float(i%6)*4.4,.9,33.+float((i/6)%2)*5.0)
 		if i >= 12: c.y += 1.6
-		_crate(c,3.55, Color("968361").lightened(float(i%4)*.06))
-	for x: float in [212.,282.]:
-		var y := TerrainQueries.height_data(terrain,Vector3(x,0,392))
-		_box(Vector3(x,y+3.6,406.22),Vector3(22.,7.2,.45),Color("5a6a63"))
+		_crate(c,3.55,Color("968361").lightened(float(i%4)*.06))
+	for id: String in ["hangar_w","hangar_e"]:
+		var row: Dictionary = bays[id]
+		var p := SimData.vec3(row.position_m)
+		var depth: float = float(row.size_m[2])*.5
+		_box(p+Vector3(0,3.6,depth+.22),Vector3(22.,7.2,.45),Color("5a6a63"))
 		for rib: float in [-9.,-6.,-3.,0.,3.,6.,9.]:
-			_box(Vector3(x+rib,y+3.6,406.50),Vector3(.16,7.2,.11),Color("889384"))
-		_box(Vector3(x,y+6.6,406.55),Vector3(22.,.3,.06),Color("9aa396"))
-	var pylon := Vector3(147,16,423)
+			_box(p+Vector3(rib,3.6,depth+.50),Vector3(.16,7.2,.11),Color("889384"))
+		_box(p+Vector3(0,6.6,depth+.55),Vector3(22.,.3,.06),Color("9aa396"))
+	var pylon := cargo+Vector3(20,0,41)
 	_box(pylon+Vector3.UP*5,Vector3(.6,10.,.6),Color("687267"))
 	_box(pylon+Vector3(1.45,9.6,0),Vector3(2.8,.85,.87),Color("c17b52"))
 	_surface_finish("AirfieldRoadMarkingsAndDetails",false)
 	statistics["airfield_runways"] = 2
 	statistics["airfield_taxiways"] = terrain.source.features.taxiways.size()
+	_surface_start()
+	for row: Dictionary in terrain.source.features.auxiliary_strips:
+		_auxiliary_airstrip(row)
+	_surface_finish("QJ04_AuxiliaryAirstrips",false)
+	_surface_start()
+	for row: Dictionary in terrain.source.features.auxiliary_strips:
+		_simple_runway_shed(SimData.vec3(row.hangar.position_m),SimData.vec3(row.hangar.size_m))
+	_surface_finish("QJ04_AuxiliarySheds",true)
+	statistics["auxiliary_strips"] = terrain.source.features.auxiliary_strips.size()
+
+func _auxiliary_airstrip(row: Dictionary) -> void:
+	var p := SimData.vec3(row.position_m)
+	var s := SimData.vec3(row.size_m)
+	var color := Color("8a7958") if row.surface=="earth" else Color("6f8154")
+	var line := Color("b6aa83") if row.surface=="earth" else Color("b6b18b")
+	# Irregular mowing and wheel-rut colors distinguish the small strips from concrete.
+	for i: int in ceili(s.x/11.):
+		var n := ceili(s.x/11.)
+		var step := s.x/n
+		var dx := -s.x*.5+(float(i)+.5)*step
+		_strip_top(p+Vector3(dx,.26,0),step,s.z,color.darkened(.031*(.5+.5*sin(i*2.83))))
+		for side: float in [-1.,1.]:
+			var edge := side*(s.z*.5+1.2+.27*cos(i*2.4))
+			_strip_top(p+Vector3(dx,.245,edge),step,2.52,color.darkened(.12))
+			_strip_top(p+Vector3(dx,.291,side*s.z*.19),step,.74,color.darkened(.13))
+	for dx: float in [-s.x*.5+3.,s.x*.5-3.]:
+		for sign_value: float in [-1.,1.]:
+			_box(p+Vector3(dx,.23,sign_value*s.z*.45),Vector3(2.2,.13,.9),line)
+	var door := SimData.vec3(row.lead_in.start_m)
+	var threshold := SimData.vec3(row.lead_in.end_m)
+	var path_w: float = float(row.lead_in.width_m)
+	_strip_top((door+threshold)*.5+Vector3.UP*.253,door.distance_to(threshold),path_w,color.darkened(.09))
+
+func _strip_top(p: Vector3,length: float,width: float,tint: Color) -> void:
+	var u := Vector3.RIGHT*length*.5
+	var v := Vector3.BACK*width*.5
+	_quad(p-u-v,p-u+v,p+u+v,p+u-v,tint)
+
+func _simple_runway_shed(p: Vector3,s: Vector3) -> void:
+	# The open eastern doorway faces the visible run-up apron, not a solid wall.
+	var wood := Color("746e58")
+	var roof := Color("61665d")
+	var hx := s.x*.5
+	var hz := s.z*.5
+	_box(p+Vector3(0,.13,0),Vector3(s.x,.25,s.z),Color("8c8067"))
+	_box(p+Vector3(-hx+.21,2.6,0),Vector3(.42,5.2,s.z),wood)
+	for sign_value: float in [-1.,1.]:
+		_box(p+Vector3(0,2.6,sign_value*(hz-.19)),Vector3(s.x,5.2,.38),wood.lightened(.07))
+		var e0 := p+Vector3(-hx-.63,5.3,sign_value*(hz+.61))
+		var e1 := p+Vector3(hx+.63,5.3,sign_value*(hz+.61))
+		_quad(e0,e1,p+Vector3(hx+.63,s.y,0),p+Vector3(-hx-.63,s.y,0),roof)
+		_box(p+Vector3(hx-.18,2.65,sign_value*(hz-.32)),Vector3(.63,5.3,.63),wood.darkened(.15))
+	_tri(p+Vector3(hx,5.3,-hz),p+Vector3(hx,5.3,hz),p+Vector3(hx,s.y,0),wood)
+	_box(p+Vector3(hx+.08,5.22,0),Vector3(.29,.41,s.z),roof.lightened(.12))
 
 func _airfield_taxiway(route: Dictionary) -> void:
 	# Isolated static airfield dressing, not a navigation network. Mitered

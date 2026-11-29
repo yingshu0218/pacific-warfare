@@ -21,7 +21,7 @@ func _run() -> void:
 	var objects := {}
 	for row: Dictionary in source.objects:
 		objects[row.id] = row
-	var county_link: Dictionary = source.roads[-1]
+	var county_link: Dictionary = source.roads.filter(func(r: Dictionary) -> bool: return r.id == "south_terminal_road")[0]
 	var quay_names := ["south_cargo_quay","south_fleet_quay"]
 	var points: Array = county_link.points_m
 	_check(county_link.id == "south_terminal_road" and points[0] in source.roads.filter(func(r: Dictionary) -> bool: return r.id == "supply_lane")[0].points_m, "The new terminals join the town road network.")
