@@ -579,7 +579,15 @@
     "ui/observer_map.gd",
     "ui/observer_map.gd.uid",
     "ui/observer_text.gd",
-    "ui/observer_text.gd.uid"
+    "ui/observer_text.gd.uid",
+    "scripts/presentation/effects/observed_salvo_overlay.gd",
+    "scenes/ships/visual_study/archival_cruiser_art.gd",
+    "scenes/ships/visual_study/ship_exterior_geometry.gd",
+    "scenes/ships/yamato_class_archive/shared_outline.gd",
+    "scenes/ships/yamato_class_archive/yamato_gallery_builder.gd",
+    "scripts/presentation/models/archive_finish.gd",
+    "scripts/presentation/models/archive_finish_hook.gd",
+    "scripts/presentation/state/observed_salvos.gd"
   ],
   "baseline_hashes": {
     "assets/scenery/port_support/prop_mesh.gd": null,
@@ -1150,7 +1158,15 @@
     "scripts/showcase/qingjia/report_text.gd.uid": null,
     "showcase/qingjia.tscn": null,
     "scripts/behaviors/aircraft/autonomous_fighter_motion.gd": null,
-    "scripts/behaviors/aircraft/autonomous_fighter_motion.gd.uid": null
+    "scripts/behaviors/aircraft/autonomous_fighter_motion.gd.uid": null,
+    "scripts/presentation/effects/observed_salvo_overlay.gd": "4f292cac14e0069f29163fa5ac0da6e142e647cecdc1d8b2245da361d176c69b",
+    "scenes/ships/visual_study/archival_cruiser_art.gd": "1b878def7cfb295bfca32fb9ecd3f825fdc73b42675e7f2a305a6d997af11f67",
+    "scenes/ships/visual_study/ship_exterior_geometry.gd": "d928c99327030b97880a21b2a028057196441a7f9739373b697698bc2c08401f",
+    "scenes/ships/yamato_class_archive/shared_outline.gd": "dd13664dfd7ae08528602785d1443cb087707c1536668325d1679b2d4681c76b",
+    "scenes/ships/yamato_class_archive/yamato_gallery_builder.gd": "f6c2cde77d7f7d3cbb4b0f9da20b73d1fdd72da7cb9679bf98f783e134561481",
+    "scripts/presentation/models/archive_finish.gd": "d57c56deb74d4075afdc4e63ab929cbf1b497dee72ff7cf3f89a23bfef1ae63f",
+    "scripts/presentation/models/archive_finish_hook.gd": "0c7c69276b5c0ce41afea3ffbd4bbbfba7f5296ad1170e5f8a51e2f972f96f6b",
+    "scripts/presentation/state/observed_salvos.gd": "23fd197054957de4ff07eb09546920bc26e6677111de339c0605a0813255d63f"
   },
   "candidate_source_manifest": "docs/showcase/acceptance/2026-11-21-qingjia-runtime.json"
 }
