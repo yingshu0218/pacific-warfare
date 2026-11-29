@@ -243,15 +243,7 @@ func _torii(p: Vector3,wood: Color,roof: Color) -> void:
 func _build_harbor_details() -> void:
 	# QJ04 replaces the old short apron dressing; geometry comes from its chart.
 	_surface_start()
-	var iron := Color("4d5654")
-	var joint := Color("706e64")
-	var pale := Color("a29f92")
-	# Northern berth: keep a cooler, uncluttered deck separate from the cargo apron.
-	for x: int in range(1149,1465,23):
-		_box(Vector3(x,6.480,82),Vector3(.16,.035,40.0),joint)
-		_box(Vector3(x,6.80,101.9),Vector3(.95,.78,.89),iron)
-		_box(Vector3(x,4.08,103.78),Vector3(1.6,3.32,.66),iron.darkened(.30))
-		_box(Vector3(x+4,6.493,99.2),Vector3(5.4,.037,.18),pale)
+	_build_shore_berth()
 	# Lower service marina lies outside both deck footprints, connected by a stair.
 	for i: int in range(10):
 		var x := 1309.65+float(i)*1.5
@@ -261,6 +253,73 @@ func _build_harbor_details() -> void:
 	_small_boat(Vector3(1401,.20,323),32.,7.3,Color("66757a"))
 	_cargo_coaster(Vector3(1327,0,175))
 	_surface_finish("QJ04_EastPort_Berths",true)
+
+## Cross sections share their edge vertices; no stacked top surfaces at bends.
+func shore_berth_sections() -> Array[Dictionary]:
+	var source: Array = terrain.source.east_shore_berth.sections
+	var result: Array[Dictionary] = []
+	for i: int in source.size():
+		var shore := _shore_point(source[i])
+		var tangent := (_shore_point(source[mini(i+1,source.size()-1)])-_shore_point(source[maxi(i-1,0)])).normalized()
+		var seaward := tangent.cross(Vector3.UP)
+		if TerrainQueries.land_data(terrain,shore+seaward*10.):
+			seaward = -seaward
+		var sea_edge := shore+seaward*float(source[i].seaward_m)
+		var land_edge := shore-seaward*float(source[i].landward_m)
+		sea_edge.y = float(source[i].deck_m)
+		land_edge.y = maxf(sea_edge.y,TerrainQueries.height_data(terrain,land_edge)+.24)
+		result.append({"sea":sea_edge,"land":land_edge,"shore":shore})
+	return result
+
+func _shore_point(row: Dictionary) -> Vector3:
+	return Vector3(float(row.shore_xz_m[0]),0.,float(row.shore_xz_m[1]))
+
+func _build_shore_berth() -> void:
+	var sections := shore_berth_sections()
+	var deck := Color("939b97")
+	var facing := Color("6d7c7d")
+	var seam := Color("777f79")
+	var paint := Color("d2cbaa")
+	var rubber := Color("3f4947")
+	var span := 0.
+	for i: int in sections.size()-1:
+		var a: Vector3 = sections[i].sea
+		var b: Vector3 = sections[i+1].sea
+		var x: Vector3 = sections[i].land
+		var y: Vector3 = sections[i+1].land
+		var step_count := ceili(a.distance_to(b)/20.)
+		span += Vector2(a.x,a.z).distance_to(Vector2(b.x,b.z))
+		for step: int in step_count:
+			var t := float(step)/step_count
+			var u := float(step+1)/step_count
+			var sa := a.lerp(b,t)
+			var sb := a.lerp(b,u)
+			var la := x.lerp(y,t)
+			var lb := x.lerp(y,u)
+			var tone := deck.lightened(.013*float((i*3+step)%4))
+			var is_seam := step>0 or i>0
+			var inside_a := sa.lerp(la,.83)
+			var inside_b := sb.lerp(lb,.83)
+			_quad(sa,sb,inside_b,inside_a,tone)
+			_quad(inside_a,inside_b,lb,la,tone.darkened(.10))
+			_quad(sa,Vector3(sa.x,-.85,sa.z),Vector3(sb.x,-.85,sb.z),sb,facing)
+			_quad(la,lb,Vector3(lb.x,-.85,lb.z),Vector3(la.x,-.85,la.z),facing.darkened(.10))
+			if is_seam:
+				_quad(sa+Vector3.UP*.045,sa.lerp(sb,.010)+Vector3.UP*.045,la.lerp(lb,.010)+Vector3.UP*.045,la+Vector3.UP*.045,seam)
+			var ra := sa.lerp(la,.10)+Vector3.UP*.045
+			var rb := sb.lerp(lb,.10)+Vector3.UP*.045
+			_quad(ra,rb,sb.lerp(lb,.106)+Vector3.UP*.045,sa.lerp(la,.106)+Vector3.UP*.045,paint)
+			var normal := ((sb-sa).cross(Vector3.UP)).normalized()
+			if normal.dot(sa-la)<0.:
+				normal = -normal
+			var edge := a.lerp(b,(t+u)*.5)
+			_box(edge+normal*.32-Vector3.UP*2.25,Vector3(.92,3.3,.92),rubber)
+			_box(edge-normal*1.7+Vector3.UP*.40,Vector3(.84,.8,.84),rubber)
+	for k: int in [0,sections.size()-1]:
+		var a: Vector3 = sections[k].sea
+		var b: Vector3 = sections[k].land
+		_quad(a,b,Vector3(b.x,-.85,b.z),Vector3(a.x,-.85,a.z),facing)
+	statistics["east_shore_berth_m"] = span
 
 func _cargo_coaster(p: Vector3) -> void:
 	# A non-interactive coastal freighter silhouette provides scale at the freight berth.

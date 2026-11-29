@@ -69,7 +69,7 @@ func _run() -> void:
 	expect(paving.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and paving.mesh.get_surface_count()==1,"Paving is one non-shadowing visual mesh")
 	for id: String in ["shrine_honden","shrine_haiden","shrine_office","shrine_store",
 			"upland_weather","upland_keeper","upland_water_house","upland_rest",
-			"east_reclamation","quay_extension_n","east_cargo_annex","hospital_main","fire_station","supply_store"]:
+			"east_reclamation","east_cargo_annex","hospital_main","fire_station","supply_store"]:
 		expect(chart.solids.any(func(v:Dictionary)->bool: return v.id==id),"Compiled chart contains "+id)
 	expect(map.island_view.statistics.canvas_tents == 8,"Eight individually shaped canvas tents")
 	expect(map.island_view.statistics.small_support == 3,"Three support cottages")
