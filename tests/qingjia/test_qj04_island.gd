@@ -1,6 +1,6 @@
 extends SceneTree
 const PREVIEW := preload("res://scenes/qingjia/qj04_island.tscn")
-const TARGET_MAIN_AREA_M2 := 36000000.0
+const TARGET_MAIN_AREA_M2 := 36552000.0
 var checks := 0
 var failures := 0
 func _initialize() -> void: call_deferred("_run")
@@ -9,13 +9,17 @@ func _run() -> void:
 	root.add_child(map)
 	var chart: Dictionary = map.terrain
 	var source: Dictionary = chart.source
+	for p: Vector3 in [Vector3(-900,0,941),Vector3(-1150,0,1010),Vector3(-1560,0,1130)]:
+		var h := TerrainQueries.height_data(chart,p)
+		expect(TerrainQueries.land_data(chart,p) and h>3. and h<24.,"West shore is now a continuous lowland strip.")
+	expect(not TerrainQueries.land_data(chart,Vector3(-650,0,1200)),"The south islet channel remains open.")
 	var double_signed_area_m2 := 0.0 # Horizontal polygon, not the area of the terrain triangles.
 	var coastline: Array = chart.islands[0].outline
 	for i: int in coastline.size():
 		var a: Vector3 = coastline[i]
 		var b: Vector3 = coastline[(i+1)%coastline.size()]
 		double_signed_area_m2 += a.x*b.z-b.x*a.z
-	expect(absf(absf(double_signed_area_m2)*.5-TARGET_MAIN_AREA_M2)<100.,"Main island horizontal land area stays within 100 m² of 36 km²")
+	expect(absf(absf(double_signed_area_m2)*.5-TARGET_MAIN_AREA_M2)<100.,"Main island horizontal land area stays within 100 m² of 36.552 km²")
 	for island: Dictionary in chart.islands.slice(1):
 		var a := PackedVector2Array()
 		var b := PackedVector2Array()
