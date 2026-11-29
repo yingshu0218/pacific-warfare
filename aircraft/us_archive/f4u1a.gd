@@ -66,7 +66,6 @@ func _ready() -> void:
 		var tip: Vector3=GEO.wing_point(WING,6.18,.42,true)
 		tip.x*=side
 		_ellipsoid(wing,"TipLight",Vector3(.043,.023,.074),tip,paint.red if side<0 else paint.nav_green)
-		_number29(markings,side)
 		_star_bar(markings,"body",BODY,Vector2(1.77,.18),.356,side)
 		_tank_tape(markings,side)
 		_tail_hinge(tail,side)
@@ -270,30 +269,6 @@ func _vertical_trim(host: Node3D) -> void:
 			GEO.quad(st,Vector3(side*_fin_skin_x(a,za-.009),a[0],za-.009),Vector3(side*_fin_skin_x(b,zb-.009),b[0],zb-.009),
 				Vector3(side*_fin_skin_x(b,zb+.009),b[0],zb+.009),Vector3(side*_fin_skin_x(a,za+.009),a[0],za+.009),Vector3(side,0,0))
 	GEO.part(host,"RudderSkinJunction",GEO.finish(st),paint.seam)
-
-func _number29(host: Node3D,side: float) -> void:
-	# Field-painted stencil from 80-G-217819. The counter is unpainted, not an overlapping decal.
-	var two: Array[Vector2]=[Vector2(-.50,.73),Vector2(-.30,.95),Vector2(.42,.95),Vector2(.60,.72),Vector2(.52,.20),
-		Vector2(.35,.04),Vector2(-.23,-.22),Vector2(-.32,-.56),Vector2(.39,-.56),Vector2(.36,-.81),Vector2(-.57,-.81),
-		Vector2(-.48,-.27),Vector2(-.33,-.04),Vector2(.30,.27),Vector2(.37,.67),Vector2(-.19,.67),Vector2(-.30,.55)]
-	var nine_outer: Array[Vector2]=[Vector2(-.48,.23),Vector2(-.43,.74),Vector2(-.21,.93),Vector2(.43,.93),
-		Vector2(.58,.72),Vector2(.51,-.04),Vector2(-.31,-.04)]
-	var nine_inner: Array[Vector2]=[Vector2(-.244,.29),Vector2(-.21,.57),Vector2(-.12,.69),Vector2(.27,.69),
-		Vector2(.35,.58),Vector2(.31,.24),Vector2(-.19,.24)]
-	var nine_tail: Array[Vector2]=[Vector2(.29,-.04),Vector2(.51,-.04),Vector2(.41,-.63),Vector2(.20,-.81),
-		Vector2(-.42,-.81),Vector2(-.53,-.62),Vector2(-.50,-.43),Vector2(-.27,-.43),
-		Vector2(-.26,-.56),Vector2(.17,-.56),Vector2(.23,-.46)]
-	_number_stencil(host,two,0,side)
-	_number_stencil(host,nine_tail,1,side)
-	for i: int in nine_outer.size():
-		var j: int=(i+1)%nine_outer.size()
-		_number_stencil(host,[nine_outer[i],nine_outer[j],nine_inner[j],nine_inner[i]],1,side)
-
-func _number_stencil(host: Node3D,shape: Array[Vector2],digit: int,side: float) -> void:
-	var points: Array[Vector2]=[]
-	for p: Vector2 in shape:
-		points.append(Vector2(.035-side*((digit-.5)*.47+p.x*.365),.20+p.y*.311))
-	_decal(host,"VF17Number", "body", BODY, points, side,.020,paint.white)
 
 func _tank_tape(host: Node3D,side: float) -> void:
 	# Airframe-specific field tape on tank cover, with the twin right-angle guides.

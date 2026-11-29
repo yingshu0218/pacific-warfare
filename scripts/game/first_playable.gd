@@ -13,6 +13,8 @@ var salvo_replay: bool = false
 var _salvo_timer_s: float = 0.
 var _salvo_rank: int = 0
 var _salvo_source: String = ""
+const AIRFRAME_NUMBERS := preload("res://scripts/presentation/models/aircraft_numbering.gd")
+var airframe_numbers := AIRFRAME_NUMBERS.new()
 var models: Dictionary = {}
 var recoils: Dictionary = {}
 var metadata: Dictionary = {}
@@ -222,7 +224,17 @@ func _action(kind: String, value: Variant) -> void:
 		get_viewport().gui_release_focus()
 	hud.refresh(session, camera.mode, camera.shot_label)
 
+func _refresh_airframe_numbers() -> void:
+	for id: String in session.world.unit_ids():
+		if not models.has(id): continue
+		var definition: UnitDefinition = session.catalog.unit(session.units[id].definition_id)
+		if definition.domain != "aircraft": continue
+		var number: String = airframe_numbers.allocate(id)
+		if not AIRFRAME_NUMBERS.apply(models[id],definition.id,number):
+			push_warning("Missing aircraft number panel: " + definition.id)
+
 func _reset_presentation() -> void:
+	_refresh_airframe_numbers()
 	_last_time_s = 0.0
 	presentation_events.clear();_pending_presentation_events.clear();_presentation_event_sequence=0
 	_report_shown = false

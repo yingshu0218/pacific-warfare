@@ -11,18 +11,18 @@ const BODY := [
 	[3.16,.384,.179,.214,.217],[3.64,.399,.125,.145,.154],[4.04,.41,.085,.100,.107],
 	[4.34,.419,.062,.075,.079],[4.54,.424,.026,.050,.055],[4.59,.424,.013,.030,.033]]
 const WING := [
-	[.24,-1.63,2.84,.01,.172],[.52,-1.62,2.82,.01,.169],[.85,-1.57,2.68,.039,.151],
-	[1.36,-1.49,2.52,.087,.139],[2.18,-1.37,2.32,.178,.127],[3.08,-1.24,2.10,.275,.116],
-	[4.03,-1.085,1.87,.376,.102],[4.75,-.962,1.67,.454,.084],[5.13,-.829,1.39,.495,.068],
-	[5.40,-.653,1.02,.516,.052],[5.54,-.435,.646,.528,.038],[5.60,-.245,.333,.537,.023],
-	[5.62,-.129,.125,.541,.015]]
+	[0.24,-2.69398,2.40519,0.01,0.172],[0.52,-2.68779,2.355,0.01,0.169],[0.85,-2.674,2.27601,0.039,0.151],
+	[1.36,-2.65934,2.16779,0.087,0.139],[2.18,-2.64656,2.00752,0.178,0.127],[3.08,-2.6188,1.82007,0.275,0.116],
+	[4.03,-2.58559,1.63399,0.376,0.102],[4.75,-2.5642,1.49964,0.454,0.084],[5.13,-2.52581,1.35135,0.495,0.068],
+	[5.4,-2.45699,1.1175,0.516,0.052],[5.54,-2.19409,0.744,0.528,0.038],[5.6,-1.88292,0.46379,0.537,0.023],
+	[5.62,-1.74951,0.31664,0.541,0.015]]
 const TAIL := [[.026,2.65,1.56,.465,.115],[.35,2.72,1.52,.47,.109],[.69,2.83,1.38,.49,.10],
 	[1.11,2.99,1.19,.52,.087],[1.49,3.17,.992,.554,.075],[1.78,3.37,.76,.574,.056],
 	[1.97,3.56,.55,.59,.041],[2.05,3.72,.29,.596,.028],[2.07,3.81,.12,.6,.013]]
-const GLASS := [[-1.48,.738,.272,.082,.035],[-1.36,.737,.345,.170,.042],[-1.20,.739,.371,.355,.048],
-	[-.982,.741,.387,.486,.048],[-.79,.740,.39,.510,.041],[-.49,.734,.387,.502,.043],
-	[-.21,.723,.368,.465,.042],[.07,.701,.339,.389,.040],[.32,.683,.308,.257,.036],
-	[.51,.666,.257,.151,.035],[.67,.647,.198,.080,.031],[.80,.632,.160,.041,.030]]
+const GLASS := [[-1.81,0.757,0.2788,0.07708,0.035],[-1.69,0.756,0.35362,0.1598,0.042],[-1.53,0.758,0.38027,0.3337,0.048],
+	[-1.312,0.76,0.39667,0.45684,0.048],[-1.12,0.759,0.39975,0.4794,0.041],[-0.82,0.753,0.39667,0.47188,0.043],
+	[-0.54,0.742,0.3772,0.4371,0.042],[-0.26,0.72,0.34747,0.36566,0.04],[-0.01,0.702,0.3157,0.24158,0.036],
+	[0.18,0.685,0.26342,0.14194,0.035],[0.34,0.666,0.20295,0.0752,0.031],[0.47,0.651,0.164,0.03854,0.03]]
 const FIN := [[.41,2.55,4.57,.112],[.55,2.72,4.59,.113],[.85,3.02,4.58,.108],[1.12,3.23,4.57,.096],
 	[1.41,3.405,4.55,.079],[1.66,3.545,4.52,.065],[1.87,3.659,4.47,.051],
 	[2.035,3.785,4.4,.042],[2.15,3.91,4.285,.029],[2.19,4.02,4.17,.014],[2.20,4.080,4.122,.008]]
@@ -52,8 +52,9 @@ func _ready() -> void:
 		_wing_seam(wing_root,WING,side,2.61)
 		_wing_seam(wing_root,WING,side,4.15)
 		_roundel(paintwork,"body",BODY,Vector2(1.24,.327),.325,side,.008)
+		var wing_row: Array = GEO.sample(WING,3.94)
 		for surface: float in [-1.,1.]:
-			_roundel(paintwork,"wing",WING,Vector2(side*3.94,-.262),.544,surface,.014)
+			_roundel(paintwork,"wing",WING,Vector2(side*3.94,wing_row[1]+wing_row[2]*.49),.544,surface,.014)
 		var tip: Vector3 = GEO.wing_point(WING,5.49,.42,true)
 		tip.x *= side
 		_ellipsoid(wing_root,"WingtipPositionLight",Vector3(.038,.022,.050),tip,paint.red if side<0. else paint.nav_green)
@@ -64,7 +65,10 @@ func _ready() -> void:
 	GEO.rod(visual,"RakedAntenna",Vector3(0,.765,.88),Vector3(0,1.482,.965),.019,paint.frame)
 
 func _cowl(host: Node3D) -> void:
+	# Layer the museum aircraft's blunt radial shoulder and green rolled lip
+	# without changing the animated setup (this exhibit remains passive).
 	_ellipsoid(host,"ClosedBroadRadialFace",Vector3(.414,.473,.038),Vector3(0,.157,-4.466),paint.radial)
+	GEO.arch(host,"BluntRadialLip",BODY,-4.349,.017,paint.panel)
 	for slot: int in 16:
 		var a: float = TAU*slot/16.
 		var ray := Vector3(sin(a),cos(a)*1.14,0)
@@ -72,7 +76,9 @@ func _cowl(host: Node3D) -> void:
 	GEO.arch(host,"CowlingRearBand",BODY,-3.25,.023,paint.seam)
 	for side: float in [-1.,1.]:
 		for i: int in 4:
-			_ellipsoid(host,"ClosedExhaustRelief",Vector3(.053,.034,.133),Vector3(.575*side,-.102+i*.103,-3.28+i*.071),paint.oxide)
+			_ellipsoid(host,"ClosedExhaustRelief",Vector3(.033,.035,.101),Vector3(.568*side,-.097+i*.075,-3.36+i*.062),paint.oxide)
+		var panel: Vector3=Vector3(side*.568,.104,-3.24)
+		_ellipsoid(host,"CowlTrailingFairing",Vector3(.024,.149,.181),panel,paint.panel)
 	var prop: Node3D = GEO.group(host,"FourBladeDisplayPropeller",Vector3(0,.156,-4.53))
 	_ellipsoid(prop,"RoundedSpinner",Vector3(.218,.218,.23),Vector3(0,0,-.07),paint.spinner)
 	var radius: float = 1.56
@@ -90,12 +96,12 @@ func _chin_housing(host: Node3D) -> void:
 		[-3.52,-.444,.227,.094,.188],[-3.26,-.411,.171,.088,.153],[-3.09,-.388,.099,.065,.096],
 		[-2.96,-.379,.034,.036,.041]]
 	_body(host,"ClosedShortChinFairing",chin)
-	_ellipsoid(host,"DarkClosedChinContour",Vector3(.149,.093,.052),Vector3(0,-.455,-4.028),paint.radial)
+	_ellipsoid(host,"DarkClosedChinContour",Vector3(.167,.079,.043),Vector3(0,-.473,-4.040),paint.radial)
 
 func _gear(visual: Node3D,side: float) -> void:
 	var chain: Node3D = GEO.group(visual,"PortDisplayGear" if side<0.0 else "StarboardDisplayGear")
-	var top := Vector3(side*1.84,.012,-.846)
-	var hub := Vector3(side*1.997,-.927,-1.044)
+	var top := Vector3(side*1.84,.012,-1.52)
+	var hub := Vector3(side*1.997,-.927,-1.71)
 	GEO.rod(chain,"StaticMainStrut",top,hub,.064,paint.metal)
 	GEO.rod(chain,"StaticBrace",top+Vector3(-side*.25,.017,.32),hub+Vector3.UP*.264,.034,paint.frame)
 	_ellipsoid(chain,"MainTyre",Vector3(.133,.305,.306),hub,paint.rubber)

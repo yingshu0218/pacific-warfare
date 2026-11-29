@@ -1,6 +1,7 @@
 extends "res://aircraft/visual_study/airframe_geometry.gd"
-## Simplified B6N2 Model 12 exterior for the game model viewer, -Z forward.
+## B6N2 Model 12 exterior for the game model viewer, -Z forward.
 
+const DETAIL: Script = preload("res://aircraft/d4y2/geometry.gd")
 const HALF_SPAN_M: float = 7.45
 const HALF_LENGTH_M: float = 5.4325
 
@@ -11,7 +12,9 @@ var _dark: StandardMaterial3D
 
 
 func _ready() -> void:
-	_skin = _paint(Color("738074"), true)
+	_skin = _paint(Color("eef1e8"), true)
+	_skin.roughness = .76
+	_skin.metallic = .10
 	_trim = _paint(Color("344a3d"))
 	_glass = _paint(Color("334953"))
 	_glass.roughness = 0.28
@@ -21,6 +24,7 @@ func _ready() -> void:
 	_build_tail()
 	_build_canopy()
 	_build_nose()
+	_build_exterior_details()
 
 
 func _build_fuselage() -> void:
@@ -39,8 +43,8 @@ func _build_fuselage() -> void:
 func _build_wings() -> void:
 	var plan: Array[Vector4] = [
 		Vector4(0.40, -2.93, 0.59, 0.235), Vector4(0.78, -2.90, 0.51, 0.22),
-		Vector4(2.0, -2.81, 0.28, 0.19), Vector4(3.57, -2.69, -0.10, 0.165),
-		Vector4(5.10, -2.56, -0.41, 0.125), Vector4(6.26, -2.46, -0.66, 0.090),
+		Vector4(2.0, -2.81, 0.28, 0.19), Vector4(3.57, -2.71, 0.27, 0.166),
+		Vector4(5.10, -2.52, -0.21, 0.127), Vector4(6.26, -2.40, -0.57, 0.092),
 		Vector4(7.00, -2.34, -0.98, 0.060), Vector4(7.27, -2.20, -1.23, 0.041),
 		Vector4(7.40, -2.02, -1.48, 0.027), Vector4(HALF_SPAN_M, -1.83, -1.71, 0.012),
 	]
@@ -75,11 +79,11 @@ func _build_tail() -> void:
 func _build_canopy() -> void:
 	# One continuous low canopy with no aft spherical blister.
 	var glass: Array[Vector4] = [
-		Vector4(-2.63, 0.78, 0.29, 0.12), Vector4(-2.18, 0.85, 0.43, 0.31),
+		Vector4(-2.73, 0.77, 0.28, 0.10), Vector4(-2.21, 0.86, 0.425, 0.30),
 		Vector4(-1.89, 0.86, 0.45, 0.35), Vector4(-1.11, 0.83, 0.45, 0.35),
-		Vector4(-0.29, 0.82, 0.43, 0.35), Vector4(0.41, 0.81, 0.41, 0.33),
+		Vector4(-0.29, 0.82, 0.423, 0.31), Vector4(0.41, 0.81, 0.414, 0.305),
 		Vector4(0.96, 0.79, 0.38, 0.30), Vector4(1.24, 0.76, 0.33, 0.24),
-		Vector4(1.46, 0.75, 0.18, 0.12), Vector4(1.54, 0.75, 0.07, 0.04),
+		Vector4(1.56, 0.73, 0.25, 0.14), Vector4(1.73, 0.71, 0.065, 0.037),
 	]
 	_loft("Canopy glazing", _body_rings(glass), _glass)
 	for index: int in [1, 2, 3, 4, 5, 6, 7]:
@@ -93,7 +97,7 @@ func _build_canopy() -> void:
 
 func _build_nose() -> void:
 	var cowling: Array[Vector4] = [
-		Vector4(-4.92, 0.02, 0.54, 0.51), Vector4(-4.87, 0.02, 0.61, 0.58),
+		Vector4(-4.92, 0.02, 0.63, 0.61), Vector4(-4.87, 0.02, 0.67, 0.64),
 		Vector4(-4.77, 0.02, 0.70, 0.65), Vector4(-4.60, 0.02, 0.75, 0.71),
 		Vector4(-4.39, 0.02, 0.768, 0.73),
 	]
@@ -127,5 +131,35 @@ func _build_nose() -> void:
 
 func _vertex(surface: SurfaceTool, point: Vector3) -> void:
 	var u: float = smoothstep(-0.58, -0.22, point.y)
-	surface.set_color(Color("e4e7e4").lerp(Color("7e9d83"), u))
+	surface.set_color(Color("b5b4a4").lerp(Color("687957"), u))
 	surface.add_vertex(point)
+
+func _build_exterior_details() -> void:
+	var lamps: StandardMaterial3D = _paint(Color("8b3330"))
+	var band: Material = _paint(Color("526557"))
+	DETAIL.rod(self, "Radio mast", Vector3(0,1.11,-.62), Vector3(0,1.54,-.49), .018, band, .012)
+	for side: float in [-1.0, 1.0]:
+		DETAIL.rod(self, "Canopy longitudinal frame", Vector3(side*.370,1.032,-2.01), Vector3(side*.337,.995,.90), .014, _trim)
+		DETAIL.rod(self, "Short exhaust outlet", Vector3(side*.737,-.14,-4.00), Vector3(side*.763,-.166,-3.70), .039, _dark, .029)
+		# Cambered wing insignia follows a sampled surface, not a flat billboard.
+		var disc := SurfaceTool.new()
+		disc.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var centre: Vector3 = _outer_wing_mark(Vector2(side*5.47,-1.34))
+		for index: int in 32:
+			var a: float = TAU * index / 32.
+			var b: float = TAU * (index+1) / 32.
+			var p: Vector2 = Vector2(side*5.47,-1.34)
+			var q: Vector2 = p + Vector2(cos(a), sin(a)) * .56
+			var r: Vector2 = p + Vector2(cos(b), sin(b)) * .56
+			DETAIL.triangle(disc, centre, _outer_wing_mark(q), _outer_wing_mark(r), Vector3.UP)
+		_mesh("Wing national marking", DETAIL.finish(disc), lamps)
+
+func _outer_wing_mark(p: Vector2) -> Vector3:
+	var x: float = absf(p.x)
+	var mix: float = clampf((x-5.10)/(6.26-5.10),0.,1.)
+	var a: float = lerpf(-2.52,-2.40,mix)
+	var b: float = lerpf(-.21,-.57,mix)
+	var fraction: float = clampf((p.y-a)/(b-a),0.,1.)
+	var thickness: float = lerpf(.127,.092,mix)
+	var surface: float = -.38 + .102*x + thickness * sqrt(maxf(0.,1. - pow(2.*fraction-1.,2.))) * (1.05-.30*fraction)
+	return Vector3(p.x, surface + .016, p.y)

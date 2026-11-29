@@ -31,11 +31,13 @@ const TAIL_GLASS: Array = [
 const WING: Array = [
 	[0.0,-4.29,5.38,0.02,0.175],[0.83,-4.12,5.10,0.04,0.164],
 	[1.10,-3.9117391304,4.7734782609,0.0391304348,0.145],[1.15,-3.91,4.77,0.04,0.145],[3.85,-3.65,4.25,0.18,0.136],
-	[7.10,-3.27,3.30,0.38,0.115],[10.70,-2.86,2.19,0.60,0.105],[11.90,-2.70,1.75,0.67,0.095],
-	[12.24,-2.60,1.47,0.69,0.085],[12.38,-2.46,1.15,0.70,0.080],[12.44,-2.23,0.69,0.70,0.080]]
+	[7.10,-3.27,3.30,0.38,0.115],[10.70,-2.86,2.19,0.60,0.105],[11.90,-2.75,1.82,0.67,0.093],
+	[12.13,-2.67,1.68,.684,.086],[12.27,-2.55,1.52,.693,.081],
+	[12.36,-2.41,1.29,.697,.074],[12.42,-2.28,.94,.700,.064],[12.44,-2.18,.53,.700,.055]]
 const TAIL: Array = [
 	[0.0,6.65,2.65,0.20,0.10],[0.65,6.78,2.50,0.22,0.10],[2.50,7.27,1.95,0.29,0.09],
-	[4.10,7.84,1.22,0.35,0.09],[4.48,8.17,0.58,0.37,0.09],[4.58,8.43,0.025,0.38,0.09]]
+	[4.10,7.77,1.43,0.35,0.09],[4.59,8.05,1.07,0.365,0.09],
+	[4.79,8.22,.80,.373,.085],[4.88,8.34,.40,.376,.077],[4.89,8.47,.15,.377,.063]]
 # Canopy crown heights and widths. Side sills are sampled from the fuselage.
 const CANOPY: Array = [
 	[-7.00,1.16,0.44,0.0,0.0],[-6.46,1.80,0.69,0.0,0.0],[-6.12,1.98,0.79,0.0,0.0],
@@ -117,7 +119,23 @@ func _build_body() -> void:
 	G.part(center,"ContinuousCigarBody",G.loft(BODY,-8.78,5.90,materials.top.albedo_color,materials.bottom.albedo_color,CUT),materials.skin)
 	var tail: Node3D = fixed(damage_modules.tail)
 	G.part(tail,"TaperedAftBody",G.loft(BODY,5.90,8.68,materials.top.albedo_color,materials.bottom.albedo_color),materials.skin)
-	# Minor observation windows omitted; V1 keeps the continuous, clean shell.
+	# Shallow inset-looking observation panes, projected onto the existing shell.
+	# Their count and exact size are an art estimate, not a scale reconstruction.
+	for side: float in [-1.0,1.0]:
+		for shape: Vector3 in [Vector3(-8.03,.275,.205),Vector3(-7.47,.33,.19),Vector3(3.08,.42,.13)]:
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for cell: int in 7:
+				var z0: float = shape.x+shape.z*(-1.0+2.0*cell/7.0)
+				var z1: float = z0+2.0*shape.z/7.0
+				G.quad(st,_window_point(z0,shape.y-.083,side),_window_point(z1,shape.y-.083,side),
+					_window_point(z1,shape.y+.083,side),_window_point(z0,shape.y+.083,side),Vector3(side,0,0))
+			G.part(center,"ShallowObservationPane",G.finish(st),materials.glass)
+
+func _window_point(z: float, y: float, side: float) -> Vector3:
+	var row: Array = G.sample(BODY,z)
+	var a: float = acos(clampf((y-float(row[1]))/float(row[3]),-1.0,1.0))*side
+	return G.shell_point(BODY,z,a)+Vector3(.016*side,0,0)
 
 func _build_wings() -> void:
 	for side: float in [-1.0,1.0]:
@@ -153,17 +171,18 @@ func _build_tail() -> void:
 	var skin: Node3D = fixed(damage_modules.tail,"TailFixed")
 	for side: float in [-1.0,1.0]:
 		var id: String = "left" if side<0 else "right"
-		G.part(skin,"Stabilizer",G.wing(TAIL,side,0.0,4.58,0.0,0.72,Vector3.ZERO,materials.top.albedo_color,materials.bottom.albedo_color),materials.skin)
+		G.part(skin,"Stabilizer",G.wing(TAIL,side,0.0,4.89,0.0,0.72,Vector3.ZERO,materials.top.albedo_color,materials.bottom.albedo_color),materials.skin)
 		var pivot: Vector3 = G.wing_point(TAIL,0.45,0.72,true); pivot.x *= side
 		var axis: Node3D = G.group(damage_modules.tail,"Elevator"+id.to_pascal_case(),pivot)
-		G.part(axis,"ElevatorSkin",G.wing(TAIL,side,0.45,4.58,0.72,1.0,pivot,materials.top.albedo_color,materials.bottom.albedo_color),materials.skin)
+		G.part(axis,"ElevatorSkin",G.wing(TAIL,side,0.45,4.89,0.72,1.0,pivot,materials.top.albedo_color,materials.bottom.albedo_color),materials.skin)
 		surfaces["elevator_"+id] = axis
 		mark(axis,"ELEVATOR_"+id.to_upper()+"_HINGE",Vector3.ZERO,"photo-estimated local +X axis")
-	var fin: PackedVector2Array = PackedVector2Array([Vector2(0.25,6.45),Vector2(0.72,6.82),Vector2(2.65,7.75),Vector2(3.10,8.18),Vector2(3.13,8.72),Vector2(2.94,8.99),Vector2(0.32,8.99)])
+	var fin: PackedVector2Array = PackedVector2Array([Vector2(.25,6.47),Vector2(.58,6.65),Vector2(1.05,6.92),Vector2(2.60,7.79),
+		Vector2(2.95,8.07),Vector2(3.09,8.32),Vector2(3.12,8.58),Vector2(3.085,8.76),Vector2(3.00,8.92),Vector2(2.94,8.99),Vector2(.32,8.99)])
 	G.plate(skin,"SweptRoundedFin",fin,0.14,materials.top)
 	var pivot: Vector3 = Vector3(0.0,0.40,8.99)
 	var axis: Node3D = G.group(damage_modules.tail,"Rudder",pivot)
-	G.plate(axis,"RudderSkin",PackedVector2Array([Vector2(0.32,8.99),Vector2(2.94,8.99),Vector2(2.70,9.39),Vector2(0.35,9.50)]),0.12,materials.top,pivot)
+	G.plate(axis,"RudderSkin",PackedVector2Array([Vector2(0.32,8.99),Vector2(2.94,8.99),Vector2(2.85,9.068),Vector2(2.72,9.12),Vector2(0.35,9.50)]),0.12,materials.top,pivot)
 	surfaces.rudder = axis
 	mark(axis,"RUDDER_HINGE",Vector3.ZERO,"photo-estimated local +Y axis")
 

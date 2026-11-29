@@ -495,6 +495,7 @@ func _hide_airfield_parts(emplacement: Node3D, child_names: Array[String]) -> vo
 
 
 func _spawn_fighters() -> void:
+	var numbers := preload("res://scripts/presentation/models/aircraft_numbering.gd").new()
 	var initial: Array[Dictionary] = [
 		{"id": "A6M5a_01", "side": JAPANESE, "scene": A6M5_SCENE, "position": Vector3(-660.0, 360.0, -1080.0), "heading": -1.47, "speed": 136.0, "turn_rate": 38.0, "climb_rate": 20.0, "altitude_offset": 18.0, "gun": "a6m5", "muzzle_names": ["20 mm muzzle"], "gun_speed": 790.0, "gun_interval": 0.16, "health": 100.0, "ammo": 250},
 		{"id": "A6M5a_02", "side": JAPANESE, "scene": A6M5_SCENE, "position": Vector3(-850.0, 485.0, -1370.0), "heading": -1.40, "speed": 142.0, "turn_rate": 36.0, "climb_rate": 19.0, "altitude_offset": 24.0, "gun": "a6m5", "muzzle_names": ["20 mm muzzle"], "gun_speed": 790.0, "gun_interval": 0.16, "health": 100.0, "ammo": 250},
@@ -509,6 +510,8 @@ func _spawn_fighters() -> void:
 		plane.set_meta("side", spec.side)
 		plane.set_meta("service_year", "1944" if spec.gun == "a6m5" else "1944–1945")
 		add_child(plane)
+		var id: String = "jp_a6m5a_1944" if spec.gun == "a6m5" else "us_f6f5_1944"
+		numbers.apply(plane,id,numbers.allocate(str(spec.id)))
 		var muzzle_markers: Array[Node3D] = []
 		for muzzle_name: String in spec.muzzle_names:
 			for node: Node in plane.find_children(muzzle_name, "MeshInstance3D", true, false):

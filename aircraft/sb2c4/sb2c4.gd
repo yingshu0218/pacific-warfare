@@ -243,9 +243,10 @@ func _build_sb2c_fuselage(stations: Array[Vector4]) -> void:
 
 func _build_airframe() -> void:
 	fuselage_profile = [
-		Vector4(2.38, 0.045, 0.045, -5.15), Vector4(2.38, 0.62, 0.60, -5.02),
-		Vector4(2.38, 0.80, 0.78, -4.82), Vector4(2.38, 0.84, 0.82, -4.52),
-		Vector4(2.35, 0.82, 0.78, -3.82), Vector4(2.32, 0.75, 0.70, -3.40),
+		Vector4(2.38, 0.045, 0.045, -5.15), Vector4(2.38, 0.61, 0.60, -5.10),
+		Vector4(2.38, 0.77, 0.74, -5.02), Vector4(2.38, 0.80, 0.78, -4.82),
+		Vector4(2.38, 0.815, 0.80, -4.52), Vector4(2.37, 0.815, 0.80, -4.05),
+		Vector4(2.36, 0.787, 0.75, -3.78), Vector4(2.32, 0.746, 0.70, -3.40),
 		Vector4(2.26, 0.73, 0.71, -2.73), Vector4(2.20, 0.68, 0.70, -1.54),
 		Vector4(2.20, 0.65, 0.68, -0.28), Vector4(2.18, 0.60, 0.65, 0.98),
 		Vector4(2.16, 0.58, 0.63, 2.07), Vector4(2.23, 0.47, 0.52, 3.10),
@@ -267,8 +268,8 @@ func _build_airframe() -> void:
 		Vector2(2.65, 2.60), Vector2(5.38, 2.44), Vector2(5.45, 2.82),
 		Vector2(5.46, 3.28), Vector2(5.42, 3.68), Vector2(5.30, 3.98),
 		Vector2(5.10, 4.23), Vector2(4.80, 4.42), Vector2(4.50, 4.46),
-		Vector2(4.21, 4.35), Vector2(3.92, 4.12), Vector2(3.60, 3.80),
-		Vector2(3.26, 3.36), Vector2(2.92, 2.93)
+		Vector2(4.18, 4.33), Vector2(3.85, 4.05), Vector2(3.50, 3.66),
+		Vector2(3.18, 3.30), Vector2(2.86, 2.91)
 	]), 0.30, materials["top"])
 	_add_marker(fuselage_module, "CONTROL_TAILPLANE_ROOT", Vector3(0.0, 2.48, 3.48), "fuselage_module", "tailplane structural attachment; photo-based estimate", 0.6)
 	_add_marker(wing_module, "GEAR_MAIN_PORT", Vector3(-1.92, 2.00, -0.84), "wing_module", "main gear trunnion; photo-based estimate", 0.6)
@@ -401,6 +402,24 @@ func _build_engine() -> void:
 	_move_new_children(powerplant_module, first_child)
 	var spinner: MeshInstance3D = propeller.get_node("Spinner") as MeshInstance3D
 	spinner.material_override = materials["top"]
+	# Dark face and narrow lip are display meshes; keep the propeller node and origin unchanged.
+	_add_cylinder(powerplant_module, "Rounded radial dark inset", 0.56, 0.018, Vector3(0.0, 2.38, -5.119), materials["dark_steel"], "z", 40)
+	_add_cowling_joint(-4.04)
+
+func _add_cowling_joint(z: float) -> void:
+	var cap := TorusMesh.new()
+	cap.inner_radius = .789
+	cap.outer_radius = .813
+	cap.rings = 48
+	cap.ring_segments = 8
+	var joint := MeshInstance3D.new()
+	joint.name = "Subtle circumferential cowling break"
+	joint.mesh = cap
+	joint.material_override = materials["frame"]
+	powerplant_module.add_child(joint)
+	joint.position = Vector3(0,2.37,z)
+	joint.rotation.x = PI*.5
+	joint.scale.z = .965
 
 
 func _build_cockpit() -> void:

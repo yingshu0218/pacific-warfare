@@ -8,8 +8,8 @@ const BODY: Array[Vector4] = [
 	Vector4(2.80,.02,.615,.81),Vector4(4.31,.07,.51,.62),Vector4(5.60,.13,.38,.44),
 	Vector4(6.82,.20,.235,.30),Vector4(7.59,.22,.135,.16),Vector4(8.01,.20,.018,.028)]
 const WING: Array[Vector4] = [
-	Vector4(.40,-4.68,.48,.47),Vector4(.83,-4.64,.42,.45),Vector4(1.60,-4.49,.29,.41),
-	Vector4(2.64,-4.30,.12,.39),Vector4(3.55,-4.15,-.02,.36),Vector4(4.75,-3.92,-.23,.31),
+	Vector4(.40,-4.35,.67,.47),Vector4(.83,-4.31,.58,.45),Vector4(1.60,-4.20,.38,.41),
+	Vector4(2.64,-4.13,.14,.39),Vector4(3.55,-3.98,-.02,.36),Vector4(4.75,-3.92,-.23,.31),
 	Vector4(6.15,-3.64,-.42,.26),Vector4(7.65,-3.35,-.64,.20),Vector4(9.10,-3.03,-.86,.15),
 	Vector4(10.39,-2.73,-1.08,.10),Vector4(10.91,-2.59,-1.30,.071),Vector4(11.16,-2.43,-1.56,.047),
 	Vector4(11.25,-2.18,-1.94,.022)]
@@ -31,12 +31,12 @@ func _ready() -> void:
 	_glass = _paint(Color("3b5159"))
 	_glass.roughness = .24
 	_glass.metallic = .25
-	_frame = _paint(Color("5e654d"))
+	_frame = _paint(Color("707160"))
 	_joint = _paint(Color("3e4837"))
 	_metal = _paint(Color("4e5149"))
 	_metal.metallic = .34
 	_dark = _paint(Color("252b29"))
-	_cowl = _paint(Color("343a35"))
+	_cowl = _paint(Color("606453"))
 	_cowl.metallic = .16
 	_marking = _paint(Color("993b32"))
 	_loft("Fuselage",_body_rings(BODY),_skin)
@@ -110,9 +110,9 @@ func _glazing() -> void:
 		Vector4(-8.01,-.40,.025,.035),Vector4(-7.97,-.39,.18,.205),Vector4(-7.81,-.38,.345,.325),
 		Vector4(-7.59,-.365,.455,.455),Vector4(-7.26,-.35,.525,.515),Vector4(-6.96,-.35,.56,.56)]
 	var flight: Array[Vector4] = [
-		Vector4(-5.96,.62,.35,.049),Vector4(-5.67,.655,.432,.205),Vector4(-5.34,.73,.455,.355),
-		Vector4(-4.94,.76,.48,.405),Vector4(-4.55,.78,.485,.373),Vector4(-4.10,.80,.457,.31),
-		Vector4(-3.76,.825,.40,.16),Vector4(-3.46,.871,.24,.105)]
+		Vector4(-6.00,.602,.34,.048),Vector4(-5.76,.658,.406,.133),Vector4(-5.37,.737,.451,.32),
+		Vector4(-5.04,.770,.473,.388),Vector4(-4.55,.802,.487,.362),Vector4(-4.10,.810,.465,.291),
+		Vector4(-3.76,.830,.404,.143),Vector4(-3.46,.871,.24,.091)]
 	var dorsal: Array[Vector4] = [
 		Vector4(-1.40,.982,.27,.04),Vector4(-1.06,.97,.365,.19),Vector4(-.61,.955,.405,.229),
 		Vector4(-.07,.921,.407,.244),Vector4(.49,.899,.403,.24),Vector4(1.04,.874,.391,.216),
@@ -198,23 +198,23 @@ func _body_patch(label: String,side: float,z: float,theta: float,halfz: float,ha
 
 func _nacelles() -> void:
 	var pod: Array[Vector4] = [
-		Vector4(-5.10,-.48,.83,.88),Vector4(-4.98,-.48,.83,.88),Vector4(-4.24,-.48,.815,.87),
+		Vector4(-5.10,-.48,.865,.87),Vector4(-4.98,-.48,.867,.87),Vector4(-4.24,-.48,.84,.851),
 		Vector4(-3.26,-.48,.78,.81),Vector4(-2.47,-.43,.68,.70),Vector4(-1.75,-.33,.56,.55),
 		Vector4(-1.02,-.16,.37,.31),Vector4(-.48,-.08,.14,.13),Vector4(-.32,-.08,.038,.032)]
 	var cowl: Array[Vector4] = [
-		Vector4(-5.91,-.45,.57,.61),Vector4(-5.82,-.46,.71,.765),Vector4(-5.62,-.45,.78,.84),pod[0]]
-	var lip: Array[Vector4] = [cowl[0],Vector4(-5.95,-.45,.545,.59),Vector4(-5.91,-.45,.462,.515),Vector4(-5.78,-.45,.44,.482)]
-	var recess: Array[Vector4] = [Vector4(-5.77,-.45,.445,.487),Vector4(-5.74,-.45,.452,.495)]
+		Vector4(-5.91,-.45,.603,.61),Vector4(-5.82,-.46,.766,.765),Vector4(-5.62,-.45,.824,.84),pod[0]]
+	var lip: Array[Vector4] = [cowl[0],Vector4(-5.95,-.45,.558,.59),Vector4(-5.91,-.45,.492,.515),Vector4(-5.78,-.45,.470,.482)]
+	var recess: Array[Vector4] = [Vector4(-5.77,-.45,.475,.487),Vector4(-5.74,-.45,.480,.495)]
 	var hub: Array[Vector4] = [
 		Vector4(-6.52,-.41,.027,.028),Vector4(-6.43,-.41,.129,.14),Vector4(-6.21,-.41,.211,.217),
 		Vector4(-6.01,-.41,.254,.268),Vector4(-5.85,-.41,.213,.226)]
 	var well: Array[Vector4] = [
 		Vector4(-4.12,-1.17,.275,.20),Vector4(-3.86,-1.20,.455,.24),Vector4(-3.44,-1.18,.46,.24),
 		Vector4(-2.93,-1.095,.383,.19),Vector4(-2.56,-.99,.22,.125),Vector4(-2.33,-.94,.062,.047)]
-	var band: Array[Vector4] = [Vector4(-5.14,-.48,.835,.882),Vector4(-5.10,-.48,.835,.882)]
+	var band: Array[Vector4] = [Vector4(-5.14,-.48,.867,.875),Vector4(-5.10,-.48,.867,.875)]
 	for side: float in [-1.0,1.0]:
 		var code := _side_code(side)
-		var x: float = 2.68*side
+		var x: float = 2.79*side
 		_loft("Nacelle "+code,_body_rings(pod),_skin).position.x=x
 		_loft("Cowling "+code,_body_rings(cowl),_cowl,false).position.x=x
 		_loft("Rolled inlet "+code,_body_rings(lip),_cowl,false).position.x=x

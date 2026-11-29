@@ -170,6 +170,7 @@ func _build_static_models() -> void:
 	(models.jp_cv as Node3D).add_child(d4y)
 	d4y.transform = Transform3D(Basis.IDENTITY,Vector3(0,14.15,-80))*d4y.get_parked_transform()
 	StaticModelBatch.apply(d4y,"s14_static_d4y2")
+	AIRFRAME_NUMBERS.apply(d4y, "jp_d4y2_model12_1944_10", airframe_numbers.allocate("static:d4y2"))
 	static_models.d4y2 = d4y
 	var g4m: Node3D = (load("res://aircraft/g4m1/g4m1.tscn") as PackedScene).instantiate() as Node3D
 	add_child(g4m)
@@ -177,12 +178,14 @@ func _build_static_models() -> void:
 	var station: Dictionary = regions.airfield.parking_stands[0]
 	g4m.transform = Transform3D(Basis(Vector3.UP,float(station.get("heading_rad",0))),SimData.vec3(station.position_m))*g4m.get_parked_transform()
 	StaticModelBatch.apply(g4m,"s14_static_g4m1")
+	AIRFRAME_NUMBERS.apply(g4m, "jp_g4m1_1942_07", airframe_numbers.allocate("static:g4m1"))
 	static_models.g4m1 = g4m
 	var b25: Node3D = (load("res://aircraft/b25j/b25j.tscn") as PackedScene).instantiate() as Node3D
 	add_child(b25)
 	var other: Dictionary = regions.airfield.parking_stands[7]
 	b25.transform = Transform3D(Basis(Vector3.UP,float(other.heading_rad)),SimData.vec3(other.position_m))*b25.get_parked_transform()
 	StaticModelBatch.apply(b25,"s14_static_b25j")
+	AIRFRAME_NUMBERS.apply(b25, "us_b25j_1944_07", airframe_numbers.allocate("static:b25j"))
 	static_models.b25j = b25
 
 func _clear_static_models() -> void:

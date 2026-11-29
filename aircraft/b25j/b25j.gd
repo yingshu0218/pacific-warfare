@@ -41,15 +41,15 @@ const NACELLE: Array = [
 # Port and starboard share the same pane geometry. x/y/z per explicit corner,
 # independent of the lower bombardier compartment.
 const COCKPIT_FRONT_CENTER_LO := Vector3(0.0,1.041,-5.56)
-const COCKPIT_FRONT_CENTER_HI := Vector3(0.0,1.526,-5.06)
+const COCKPIT_FRONT_CENTER_HI := Vector3(0.0,1.493,-4.98)
 const COCKPIT_WINDSHIELD_LO := Vector3(0.46,0.951,-5.48)
-const COCKPIT_WINDSHIELD_HI := Vector3(0.40,1.507,-5.00)
+const COCKPIT_WINDSHIELD_HI := Vector3(0.443,1.474,-4.96)
 const COCKPIT_CORNER_LO := Vector3(0.701,0.681,-5.28)
-const COCKPIT_CORNER_HI := Vector3(0.624,1.425,-4.84)
+const COCKPIT_CORNER_HI := Vector3(0.648,1.430,-4.81)
 const COCKPIT_SIDE_DIV_LO := Vector3(0.737,0.67,-4.56)
-const COCKPIT_SIDE_DIV_HI := Vector3(0.653,1.427,-4.49)
+const COCKPIT_SIDE_DIV_HI := Vector3(0.685,1.433,-4.48)
 const COCKPIT_SIDE_AFT_LO := Vector3(0.719,0.681,-3.89)
-const COCKPIT_SIDE_AFT_HI := Vector3(0.628,1.372,-3.93)
+const COCKPIT_SIDE_AFT_HI := Vector3(0.654,1.387,-3.93)
 const TAIL_HOOD: Array = [[6.65,0.45,0.25,0.19,0],[7.06,0.45,0.37,0.59,0],[7.55,0.45,0.36,0.57,0],[8.00,0.35,0.26,0.19,0],[8.11,0.30,0.16,0.08,0]]
 const GUN_SPECS: Dictionary = {
 	"nose_flexible":{"at":Vector3(0,0.07,-7.91),"forward":Vector3.FORWARD,"limits":Vector4(-22,22,-25,25),"barrels":1,"length":0.59},
@@ -80,9 +80,8 @@ func _ready() -> void:
 	for row: Array in [["top","4f5334"],["bottom","93968c"],["glass","31444c"],["frame","4a4f37"],["dark","222827"],["steel","8d9698"],["tyre","262a2b"],["yellow","d0ae43"],["bomb","5c6250"],["blue","263e51"],["white","deded2"]]:
 		materials[row[0]]=G.material(Color(row[1]),0.2 if row[0]=="steel" else 0.0)
 	materials.skin=G.material(Color.WHITE);materials.skin.vertex_color_use_as_albedo=true
-	var glazing: StandardMaterial3D=G.material(Color(0.36,0.49,0.52,0.26),0.0)
-	glazing.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA;glazing.roughness=0.18
-	glazing.depth_draw_mode=BaseMaterial3D.DEPTH_DRAW_DISABLED
+	var glazing: StandardMaterial3D=G.material(Color("415960"),0.0)
+	glazing.roughness=0.27
 	materials.clear=glazing
 	materials.glass.roughness=0.23
 	materials["seam"]=G.material(Color("3e4230"))
@@ -219,7 +218,7 @@ func _build_flight_deck_canopy(host: Node3D) -> void:
 	var roof := SurfaceTool.new(); roof.begin(Mesh.PRIMITIVE_TRIANGLES); roof.set_smooth_group(0)
 	var glass := SurfaceTool.new(); glass.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var frames := SurfaceTool.new(); frames.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var win: StandardMaterial3D = G.material(Color("4b5d5f"),0.0)
+	var win: StandardMaterial3D = G.material(Color("50646a"),0.0)
 	win.roughness = 0.28
 	for side: float in [-1.0,1.0]:
 		var front_normal := Vector3(side*0.06,0.46,-0.89)
@@ -249,8 +248,8 @@ func _build_flight_deck_canopy(host: Node3D) -> void:
 			[c1,d1,side_normal,.034],[d1,a1,side_normal,.034]]:
 			_cockpit_rim(frames,row[0],row[1],row[2],row[3])
 		# High points run along the crown and turn into the existing fuselage.
-		var crown_mid := Vector3(0,1.524,-4.53)
-		var crown_aft := Vector3(0,1.467,-3.96)
+		var crown_mid := Vector3(0,1.485,-4.53)
+		var crown_aft := Vector3(0,1.443,-3.96)
 		var crown_taper := Vector3(0,1.235,-3.43)
 		var crown_join: Vector3 = G.shell_point(BODY,-3.03,0.0)
 		var shoulder_taper := Vector3(side*.562,1.118,-3.46)
@@ -284,12 +283,12 @@ func _build_glazing() -> void:
 			G.quad(roof if painted else glass,_nose_point(split[j],a),_nose_point(split[j+1],a),_nose_point(split[j+1],b),_nose_point(split[j],b),n,materials.bottom.albedo_color if n.y<0.0 else materials.top.albedo_color)
 	G.part(skin,"PaintedNoseKeelAndShoulders",G.finish(roof),materials.skin)
 	G.part(skin,"BombardierGlazing",G.finish(glass),materials.clear)
-	# Tonal floor and bulkhead keep the glass legible without building an interior.
-	G.box(skin,"NoseFloorShadow",Vector3(0.84,0.06,1.39),Vector3(0,-0.37,-6.91),materials.dark)
+	# Opaque shaded panes avoid the detached floor / wireframe artifact at viewer distances.
+	# The lower fairing wraps beneath the separate glass nose; no interior geometry is exposed.
 	_detail_ellipsoid(skin,"NoseTipSeal",Vector3(0.106,0.103,0.016),Vector3(0,0.04,-8.134225),materials.glass)
-	for z: float in [-8.01,-7.49,-6.91,-6.36,-5.88]:
+	for z: float in [-8.01,-7.52,-6.96,-6.44,-5.88]:
 		var arc: float=PI*0.66 if z>-7.45 else PI*0.83
-		G.arch(skin,"NoseCrossFrame",NOSE,z,0.038,materials.frame,TAU-arc,TAU+arc)
+		G.arch(skin,"NoseCrossFrame",NOSE,z,0.029,materials.frame,TAU-arc,TAU+arc)
 	for a: float in [0.0,PI*0.28,-PI*0.28,PI*0.58,-PI*0.58]:
 		for j: int in range(1,split.size()-1):
 			if j>=9 and absf(a)<PI*0.28: continue

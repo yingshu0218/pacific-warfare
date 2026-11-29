@@ -5,8 +5,8 @@ const LENGTH_M: float = 30.1752
 const SPAN_M: float = 43.053
 const BODY: Array = [
 	[-15.04,.13,.024,.035,.038],[-15.00,.13,.29,.29,.31],[-14.88,.13,.51,.54,.54],
-	[-14.69,.12,.72,.73,.74],[-14.40,.11,.92,.92,.94],[-14.02,.09,1.10,1.09,1.12],
-	[-13.55,.065,1.28,1.24,1.27],[-13.00,.043,1.42,1.38,1.41],[-12.40,.025,1.53,1.48,1.50],
+	[-14.69,.12,.71,.70,.73],[-14.40,.11,.90,.88,.92],[-14.02,.09,1.09,1.05,1.11],
+	[-13.55,.065,1.28,1.23,1.27],[-13.00,.043,1.43,1.40,1.42],[-12.40,.025,1.54,1.51,1.51],
 	[-11.72,.014,1.61,1.57,1.57],[-10.94,.008,1.65,1.625,1.62],[-9.90,.003,1.669,1.65,1.657],
 	[-9.15,0,1.675,1.66,1.66],
 	[-6.17,0,1.68,1.67,1.67],[-1.60,0,1.68,1.67,1.67],[2.50,0,1.68,1.67,1.67],
@@ -50,6 +50,8 @@ func _ready() -> void:
 	_set_batch_paint(Color("b6bbbe"),Color("a7adb0"))
 	var fuselage: Node3D = GEO.group(self,"PressurizedFuselage")
 	_blended_shell(fuselage,"AluminumShell",BODY)
+	paint.glass.albedo_color=Color("344d57")
+	paint.glass.roughness=.26
 	_nose_windows(fuselage)
 	_detail_fuselage(fuselage)
 	var wing: Node3D = GEO.group(self,"HighAspectMainplane")
@@ -145,15 +147,15 @@ func _nose_windows(host: Node3D) -> void:
 		if cos((a+b)*.5) > -.72:
 			_pane(glazing,-14.676,-14.245,a+.029,b-.029,"ObserverWrapPane")
 	for lane: int in range(-2,2):
-		_pane(glazing,-14.20,-13.52,lane*.50+.024,(lane+1)*.50-.024,"PilotWindshield",.016,
+		_pane(glazing,-14.27,-13.54,lane*.54+.022,(lane+1)*.54-.022,"PilotWindshield",.016,
 			Vector2(lane*.075,(lane+1)*.075))
-		_pane(glazing,-13.465,-12.64,lane*.575+.024,(lane+1)*.575-.024,"PilotRoofPane",.016,
+		_pane(glazing,-13.489,-12.57,lane*.585+.022,(lane+1)*.585-.022,"PilotRoofPane",.016,
 			Vector2(lane*.055,(lane+1)*.055))
 	for side: float in [-1.,1.]:
-		_pane(glazing,-14.39,-13.48,side*1.13,side*1.41,"ObserverSidePane",.017,Vector2(.07,.03)*side)
-		_pane(glazing,-13.43,-12.72,side*1.18,side*1.59,"PilotCornerPane",.017,Vector2(.12,.05)*side)
-		_pane(glazing,-12.67,-11.72,side*1.29,side*1.58,"PilotSidePane",.017,Vector2(.03,-.06)*side)
-		_pane(glazing,-12.59,-11.83,side*.77,side*1.18,"PilotShoulderPane",.016,Vector2(.09,.07)*side)
+		_pane(glazing,-14.39,-13.48,side*1.13,side*1.46,"ObserverSidePane",.017,Vector2(.07,.03)*side)
+		_pane(glazing,-13.43,-12.72,side*1.17,side*1.63,"PilotCornerPane",.017,Vector2(.12,.05)*side)
+		_pane(glazing,-12.67,-11.72,side*1.25,side*1.61,"PilotSidePane",.017,Vector2(.03,-.06)*side)
+		_pane(glazing,-12.59,-11.83,side*.78,side*1.16,"PilotShoulderPane",.016,Vector2(.09,.07)*side)
 		for z: float in [-9.56,-8.73,3.13,3.78]:
 			var a: float = -1.68 if side < 0 else 1.43
 			_pane(host,z,z+.31,a,a+.23,"CabinPort")
@@ -187,6 +189,11 @@ func _radial(host: Node3D,x: float,y: float,z: float,phase: float,profile: Array
 	_blended_shell(nacelle,"StreamlinedCowling",profile)
 	var mouth: float=profile[0][2]
 	_ellipsoid(nacelle,"CowlOpening",Vector3(mouth*.93,mouth*.93,.036),Vector3(0,0,-2.536),paint.dark)
+	for fin: int in range(9):
+		var theta: float=TAU*fin/9.
+		var radial:=Vector3(cos(theta),sin(theta),0)
+		GEO.rod(nacelle,"RecessedCoolingShadow",radial*.27+Vector3(0,0,-2.557),
+			radial*mouth*.90+Vector3(0,0,-2.557),.015,paint.seam)
 	GEO.arch(nacelle,"RolledCowlLip",profile,-2.48,.051,paint.metal)
 	GEO.arch(nacelle,"CowlingRingJoin",profile,-1.88,.019,paint.panel)
 	GEO.arch(nacelle,"RearCowlJoin",profile,-.46,.026,paint.seam)

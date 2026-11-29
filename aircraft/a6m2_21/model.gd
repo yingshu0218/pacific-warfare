@@ -21,22 +21,23 @@ func _configure() -> void:
 	}
 	# Separate outer-panel break and gradual elliptic terminal cap.
 	wing_profile = [
-		Vector4(0.24, 2.67, -1.86, 1.44), Vector4(1.14, 2.43, -1.79, 1.46),
-		Vector4(2.25, 2.13, -1.70, 1.52), Vector4(3.32, 1.87, -1.59, 1.62),
-		Vector4(4.30, 1.63, -1.49, 1.72), Vector4(4.88, 1.44, -1.42, 1.78),
-		Vector4(5.50, 1.24, -1.33, 1.84), Vector4(5.68, 1.11, -1.27, 1.86),
-		Vector4(5.81, 0.93, -1.19, 1.876), Vector4(5.91, 0.70, -1.10, 1.886),
-		Vector4(5.965, 0.49, -1.00, 1.892), Vector4(5.99, 0.28, -0.89, 1.896),
-		Vector4(6.0, 0.07, -0.77, 1.898)
+		Vector4(0.24, 2.72, -2.74, 1.44), Vector4(1.14, 2.60, -2.69, 1.46),
+		Vector4(2.25, 2.31, -2.62, 1.52), Vector4(3.32, 1.92, -2.56, 1.62),
+		Vector4(4.30, 1.70, -2.49, 1.72), Vector4(4.88, 1.54, -2.42, 1.78),
+		Vector4(5.50, 1.29, -2.33, 1.84), Vector4(5.68, 1.15, -2.25, 1.86),
+		Vector4(5.81, 0.95, -2.15, 1.876), Vector4(5.91, 0.73, -2.05, 1.886),
+		Vector4(5.965, 0.50, -1.93, 1.892), Vector4(5.99, 0.28, -1.81, 1.896),
+		Vector4(6.0, 0.045, -1.69, 1.898)
 	]
 	wing_thickness_profile = [
 		Vector2(0.24, 0.145), Vector2(1.46, 0.140), Vector2(2.32, 0.127),
 		Vector2(4.31, 0.100), Vector2(5.50, 0.090), Vector2(6.0, 0.085)
 	]
 	tail_profile = [
-		Vector4(0.09, 1.24, 3.16, 1.94), Vector4(0.65, 1.12, 3.23, 1.985),
-		Vector4(1.14, 0.91, 3.33, 2.027), Vector4(1.44, 0.63, 3.48, 2.057),
-		Vector4(1.64, 0.30, 3.62, 2.077), Vector4(1.67, 0.06, 3.74, 2.08)
+		Vector4(0.09, 1.51, 2.47, 1.94), Vector4(0.64, 1.32, 2.62, 1.97),
+		Vector4(1.19, 1.09, 2.80, 2.00), Vector4(1.65, 0.86, 2.96, 2.04),
+		Vector4(1.98, 0.71, 3.09, 2.06), Vector4(2.16, 0.56, 3.17, 2.07),
+		Vector4(2.29, 0.26, 3.31, 2.08), Vector4(2.32, 0.035, 3.43, 2.08)
 	]
 
 func _build_model() -> void:
@@ -51,19 +52,19 @@ func _build_model() -> void:
 	control_surfaces = _new_group(self, "Control surfaces")
 	for side: float in [-1.0, 1.0]:
 		var label := "Port" if side < 0.0 else "Starboard"
-		_build_wing(wing_profile, side, self, materials["top"], label + " mainplane", 80)
-		_build_wing(tail_profile, side, self, materials["top"], label + " tailplane", 26)
+		_build_wing(wing_profile, side, self, materials["top"], label + " mainplane", 80, Vector3(2.84, 5.49, .764))
+		_build_wing(tail_profile, side, self, materials["top"], label + " tailplane", 26, Vector3(.36, 2.23, .69))
 		_add_hinged_wing_control(label + " aileron", wing_profile, side, 2.84, 5.49, .764, .995, materials["control"])
-		_add_hinged_wing_control(label + " elevator", tail_profile, side, .36, 1.53, .69, .994, materials["control"])
+		_add_hinged_wing_control(label + " elevator", tail_profile, side, .36, 2.23, .69, .994, materials["control"])
 		_add_panel_line(side, 5.49, .02, .98, "Folding tip joint", .0075)
 		_add_panel_line(side, 2.79, .71, .98, "Outboard flap seam")
 		_add_panel_line(side, 1.16, .10, .59, "Inner skin joint")
 		_add_panel_line(side, 3.52, .09, .71, "Outer skin joint")
 		_add_panel_line(side, 4.68, .15, .71, "Outer panel joint")
-		_add_wing_disc("Upper wing hinomaru", side, 3.71, -.625, _wing_y(wing_profile, 3.71, -.625) + .012, .503, materials["insignia_red"])
-		_add_lower_roundel(side, 3.71, -.625, .503)
+		_add_wing_disc("Upper wing hinomaru", side, 3.71, -1.58, _wing_y(wing_profile, 3.71, -1.58) + .012, .503, materials["insignia_red"])
+		_add_lower_roundel(side, 3.71, -1.58, .503)
 		_add_conformal_side_patch("Fuselage hinomaru", side, 1.18, 1.722, _circle(.345, 48), materials["insignia_red"], .013)
-		_add_light(self, label + " tip lens", Vector3(side * 5.891, 1.891, -1.013), materials["lamp_red"] if side < 0 else materials["lamp_green"])
+		_add_light(self, label + " tip lens", Vector3(side * 5.891, 1.891, -1.95), materials["lamp_red"] if side < 0 else materials["lamp_green"])
 
 	_add_extruded_side_shape(self, "Fin", PackedVector2Array([
 		Vector2(3.04, 1.80), Vector2(3.42, 2.13), Vector2(3.62, 2.51),

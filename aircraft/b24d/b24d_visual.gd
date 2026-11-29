@@ -17,7 +17,7 @@ func _ready() -> void:
 	olive = _paint(Color("4e5542"))
 	pale = _paint(Color("777c74"))
 	dark = _paint(Color("222a2d"))
-	glass = _paint(Color("31464f"))
+	glass = _paint(Color("465d63"))
 	glass.roughness = 0.23
 	frame = _paint(Color("606653"))
 	blue = _paint(Color("2c4059"))
@@ -34,7 +34,7 @@ func _ready() -> void:
 
 func build_body() -> void:
 	var stations: Array[Vector4] = [
-		Vector4(-8.83,-0.18,0.77,1.12),Vector4(-8.22,-0.14,0.91,1.18),
+		Vector4(-8.42,-0.16,0.85,1.17),Vector4(-8.05,-0.13,0.93,1.21),
 		Vector4(-7.46,-0.10,1.00,1.25),Vector4(-6.52,-0.08,1.05,1.35),
 		Vector4(-5.44,-0.11,1.10,1.48),Vector4(-4.02,-0.16,1.13,1.52),
 		Vector4(-2.40,-0.19,1.13,1.57),Vector4(-0.60,-0.19,1.13,1.58),
@@ -46,18 +46,18 @@ func build_body() -> void:
 	coat("Fuselage",square(stations,0.48),stations,0.48)
 	var nose: Array[Vector4] = [
 		Vector4(-HALF_LENGTH,-0.19,0.020,0.032),Vector4(-10.047,-0.20,0.19,0.35),
-		Vector4(-9.89,-0.23,0.35,0.57),Vector4(-9.71,-0.25,0.46,0.72),
-		Vector4(-9.44,-0.23,0.56,0.87),Vector4(-9.14,-0.21,0.66,1.00),
-		Vector4(-8.83,-0.18,0.77,1.12)]
+		Vector4(-9.86,-0.20,0.36,0.54),Vector4(-9.57,-0.19,0.51,0.72),
+		Vector4(-9.24,-0.17,0.64,0.87),Vector4(-8.86,-0.16,0.76,1.01),
+		Vector4(-8.42,-0.16,0.85,1.17)]
 	var rim := square(nose,0.48)
 	coat("Nose outer shell",rim,nose,0.48)
 	for j: int in [1,3]:
 		for a: int in [0,3,6,9,12,15,18,21]:
 			window("Nose pane",rim,j,j+2,a,a+3)
 	var canopy: Array[Vector4] = [
-		Vector4(-7.21,1.08,0.78,0.09),Vector4(-6.81,1.27,0.85,0.20),
-		Vector4(-6.49,1.36,0.89,0.24),Vector4(-5.98,1.38,0.92,0.22),
-		Vector4(-5.46,1.27,0.94,0.16),Vector4(-5.18,1.24,0.89,0.06)]
+		Vector4(-7.38,1.08,0.75,0.11),Vector4(-6.98,1.29,0.84,0.21),
+		Vector4(-6.55,1.39,0.89,0.26),Vector4(-6.05,1.40,0.91,0.23),
+		Vector4(-5.49,1.30,0.93,0.15),Vector4(-5.16,1.25,0.89,0.06)]
 	var cabin := square(canopy,0.41)
 	_loft("Cockpit cap",cabin,olive)
 	for j: int in range(4):
@@ -72,7 +72,7 @@ func build_body() -> void:
 	bump.rings=10
 	var blister := _mesh("Low rooftop glazing",bump,glass)
 	blister.position=Vector3(0,1.40,-4.62)
-	blister.scale=Vector3(1,0.62,1.10)
+	blister.scale=Vector3(1,0.56,1.13)
 	var back := square(stations.slice(14),0.48)
 	for a: int in [0,6,12,18]:
 		window("Tail enclosure pane",back,1,3,a,a+5)
@@ -220,6 +220,12 @@ func engine(at: Vector3) -> void:
 	_loft("Rounded cowling lip",_body_rings(ring),frame,false).position=at
 	var aperture: Array[Vector4]=[Vector4(-0.196,0,0.614,0.618),Vector4(-0.178,0,0.639,0.643)]
 	_loft("Recessed cowl face",_body_rings(aperture),dark).position=at
+	# Shadow ribs are decorative, kept behind the painted lip.
+	for i: int in range(7):
+		var a: float=TAU*i/7.0
+		var tint:=box("Cowling shadow rib",at+Vector3(cos(a)*.38,sin(a)*.38,-.203),Vector3(.29,.033,.012),frame)
+		tint.rotation.z=a
+	box("Recessed lower oval intake",at+Vector3(0,-.57,-.200),Vector3(.40,.10,.019),dark)
 	var collar: Array[Vector4]=[Vector4(1.072,-0.039,0.790,0.786),Vector4(1.105,-0.040,0.796,0.790)]
 	_loft("Cowl lap seam",square(collar,0.83),frame,false).position=at
 	var hub: Array[Vector4]=[Vector4(-0.54,0,0.046,0.046),Vector4(-0.46,0,0.145,0.145),Vector4(-0.34,0,0.206,0.206),Vector4(-0.22,0,0.20,0.20)]

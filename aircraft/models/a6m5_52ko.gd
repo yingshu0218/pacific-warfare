@@ -23,21 +23,23 @@ func _configure() -> void:
 		"profile_note": "52 Ko / A6M5a: belt-fed wing cannon, no drum fairing; 0.2 mm thicker wing skin"
 	}
 	wing_profile = [
-		Vector4(0.25, 2.66, -1.88, 1.47), Vector4(1.20, 2.38, -1.82, 1.48),
-		Vector4(2.42, 2.07, -1.72, 1.52), Vector4(3.48, 1.81, -1.64, 1.60),
+		Vector4(0.25, 2.48, -1.88, 1.47), Vector4(1.20, 2.23, -1.82, 1.48),
+		Vector4(2.42, 1.99, -1.72, 1.52), Vector4(3.48, 1.81, -1.64, 1.60),
 		Vector4(4.38, 1.59, -1.58, 1.69), Vector4(4.80, 1.47, -1.55, 1.74),
 		Vector4(5.10, 1.24, -1.45, 1.77), Vector4(5.30, 0.96, -1.34, 1.80),
-		Vector4(5.43, 0.62, -1.19, 1.82), Vector4(5.48, 0.32, -1.06, 1.83),
-		Vector4(5.50, 0.20, -1.00, 1.83)
+		Vector4(5.43, 0.59, -1.16, 1.82), Vector4(5.48, 0.30, -1.03, 1.83),
+		Vector4(5.50, 0.05, -0.91, 1.83)
 	]
 	wing_thickness_profile = [
 		Vector2(0.25, 0.150), Vector2(1.20, 0.145), Vector2(2.42, 0.130),
 		Vector2(4.38, 0.105), Vector2(5.50, 0.090)
 	]
 	tail_profile = [
-		Vector4(0.12, 1.16, 3.18, 1.97), Vector4(0.78, 1.00, 3.27, 1.99),
-		Vector4(1.30, 0.72, 3.42, 2.02), Vector4(1.62, 0.35, 3.57, 2.06),
-		Vector4(1.68, 0.08, 3.70, 2.07)
+		Vector4(0.12, 1.72, 2.34, 1.97), Vector4(0.66, 1.57, 2.47, 1.98),
+		Vector4(1.14, 1.32, 2.66, 2.00), Vector4(1.57, 1.09, 2.81, 2.02),
+		Vector4(1.91, 0.90, 2.95, 2.04), Vector4(2.16, 0.67, 3.08, 2.06),
+		Vector4(2.28, 0.51, 3.17, 2.07), Vector4(2.32, 0.20, 3.34, 2.07),
+		Vector4(2.33, 0.05, 3.43, 2.07)
 	]
 
 
@@ -54,8 +56,8 @@ func _build_model() -> void:
 	_build_fuselage(fuselage)
 	_build_wing(wing_profile, -1.0, self, materials["top"], "Port mainplane", 52, Vector3(3.28, 5.22, 0.75))
 	_build_wing(wing_profile, 1.0, self, materials["top"], "Starboard mainplane", 52, Vector3(3.28, 5.22, 0.75))
-	_build_wing(tail_profile, -1.0, self, materials["top"], "Port tailplane", 22, Vector3(0.42, 1.56, 0.7))
-	_build_wing(tail_profile, 1.0, self, materials["top"], "Starboard tailplane", 22, Vector3(0.42, 1.56, 0.7))
+	_build_wing(tail_profile, -1.0, self, materials["top"], "Port tailplane", 22, Vector3(0.42, 2.22, 0.70))
+	_build_wing(tail_profile, 1.0, self, materials["top"], "Starboard tailplane", 22, Vector3(0.42, 2.22, 0.70))
 	_add_extruded_side_shape(_damage_parent_id("tail"), "Vertical fin", PackedVector2Array([
 		Vector2(3.10, 1.79), Vector2(4.35, 1.80), Vector2(4.44, 1.94), Vector2(4.36, 2.35),
 		Vector2(4.20, 3.18), Vector2(4.06, 3.43), Vector2(3.95, 3.509), Vector2(3.79, 3.44), Vector2(3.62, 2.63)
@@ -65,8 +67,8 @@ func _build_model() -> void:
 	var right_aileron := _add_hinged_wing_control("Starboard aileron", wing_profile, 1.0, 3.28, 5.22, 0.75, 0.99, materials["control"])
 	var left_flap := _add_hinged_wing_control("Port split flap", wing_profile, -1.0, 0.62, 2.48, 0.67, 0.98, materials["control"])
 	var right_flap := _add_hinged_wing_control("Starboard split flap", wing_profile, 1.0, 0.62, 2.48, 0.67, 0.98, materials["control"])
-	_add_hinged_wing_control("Port elevator", tail_profile, -1.0, 0.42, 1.56, 0.70, 0.99, materials["control"])
-	_add_hinged_wing_control("Starboard elevator", tail_profile, 1.0, 0.42, 1.56, 0.70, 0.99, materials["control"])
+	_add_hinged_wing_control("Port elevator", tail_profile, -1.0, 0.42, 2.22, 0.70, 0.99, materials["control"])
+	_add_hinged_wing_control("Starboard elevator", tail_profile, 1.0, 0.42, 2.22, 0.70, 0.99, materials["control"])
 	var rudder_outline := PackedVector2Array([
 		Vector2(4.29, 2.00), Vector2(4.42, 2.03), Vector2(4.38, 2.34),
 		Vector2(4.21, 3.19), Vector2(4.08, 3.43), Vector2(4.00, 3.39), Vector2(4.12, 2.44)
@@ -145,8 +147,8 @@ func _add_zero_guns() -> void:
 func _add_zero_canopy() -> void:
 	var canopy: Array[Vector4] = [
 		Vector4(2.02, 0.08, 0.15, -2.48), Vector4(2.03, 0.32, 0.34, -2.20),
-		Vector4(2.02, 0.47, 0.57, -1.78), Vector4(2.02, 0.51, 0.62, -1.12),
-		Vector4(2.02, 0.49, 0.59, -0.55), Vector4(2.04, 0.41, 0.46, 0.05),
+		Vector4(2.02, 0.47, 0.57, -1.78), Vector4(2.02, 0.46, 0.54, -1.12),
+		Vector4(2.02, 0.46, 0.52, -0.55), Vector4(2.04, 0.39, 0.37, 0.05),
 		Vector4(2.09, 0.20, 0.22, 0.45)
 	]
 	if flight_simplified:

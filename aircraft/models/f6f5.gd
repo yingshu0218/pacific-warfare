@@ -64,22 +64,24 @@ func _configure() -> void:
 		"profile_note": "Gloss Sea Blue finish, bullet-resistant flat windscreen, hydraulic Sto-Wing panels"
 	}
 	wing_profile = [
-		Vector4(0.32, 3.85, -1.90, 2.12), Vector4(0.90, 3.45, -1.88, 2.12),
-		Vector4(1.48, 3.05, -1.84, 2.12), Vector4(2.80, 2.60, -1.71, 2.12),
-		Vector4(3.52, 2.36, -1.64, 2.12), Vector4(4.22, 2.18, -1.56, 2.21),
-		Vector4(5.35, 1.90, -1.45, 2.36), Vector4(5.95, 1.72, -1.36, 2.44),
-		Vector4(6.20, 1.50, -1.24, 2.47), Vector4(6.36, 1.20, -1.08, 2.49),
-		Vector4(6.46, 0.90, -0.95, 2.50), Vector4(6.52, 0.40, -0.68, 2.51),
-		Vector4(6.528, 0.02, -0.49, 2.51)
+		Vector4(0.32, 3.46, -1.90, 2.12), Vector4(0.90, 3.26, -1.88, 2.12),
+		Vector4(1.48, 2.93, -1.84, 2.12), Vector4(2.80, 2.50, -1.71, 2.12),
+		Vector4(3.52, 2.35, -1.64, 2.12), Vector4(4.22, 2.16, -1.56, 2.21),
+		Vector4(5.35, 1.87, -1.45, 2.36), Vector4(5.95, 1.68, -1.36, 2.44),
+		Vector4(6.20, 1.62, -1.27, 2.47), Vector4(6.36, 1.48, -1.21, 2.49),
+		Vector4(6.46, 1.27, -1.08, 2.50), Vector4(6.52, 0.87, -0.86, 2.51),
+		Vector4(6.528, 0.05, -0.44, 2.51)
 	]
 	wing_thickness_profile = [
 		Vector2(0.32, 0.156), Vector2(1.48, 0.150), Vector2(3.52, 0.125),
 		Vector2(5.35, 0.102), Vector2(6.528, 0.090)
 	]
 	tail_profile = [
-		Vector4(0.16, 1.46, 3.66, 2.44), Vector4(0.92, 1.38, 3.72, 2.46),
-		Vector4(1.70, 0.95, 3.93, 2.52), Vector4(2.18, 0.44, 4.20, 2.58),
-		Vector4(2.30, 0.08, 4.38, 2.59)
+		Vector4(0.16, 1.96, 3.12, 2.44), Vector4(0.70, 1.78, 3.27, 2.45),
+		Vector4(1.28, 1.57, 3.46, 2.46), Vector4(1.87, 1.40, 3.63, 2.48),
+		Vector4(2.31, 1.25, 3.78, 2.51), Vector4(2.55, 1.05, 3.91, 2.54),
+		Vector4(2.72, 0.79, 4.12, 2.57), Vector4(2.80, 0.43, 4.38, 2.59),
+		Vector4(2.824, 0.10, 4.54, 2.59)
 	]
 
 
@@ -99,11 +101,12 @@ func _build_model() -> void:
 	_build_fuselage(fuselage, "Wide Grumman fuselage")
 	_build_wing(wing_profile, -1.0, self, materials["top"], "Port folding wing", 52, Vector3(3.52, 6.34, 0.76))
 	_build_wing(wing_profile, 1.0, self, materials["top"], "Starboard folding wing", 52, Vector3(3.52, 6.34, 0.76))
-	_build_wing(tail_profile, -1.0, self, materials["top"], "Port horizontal stabilizer", 26, Vector3(0.42, 2.17, 0.71))
-	_build_wing(tail_profile, 1.0, self, materials["top"], "Starboard horizontal stabilizer", 26, Vector3(0.42, 2.17, 0.71))
+	_build_wing(tail_profile, -1.0, self, materials["top"], "Port horizontal stabilizer", 26, Vector3(0.42, 2.53, 0.71))
+	_build_wing(tail_profile, 1.0, self, materials["top"], "Starboard horizontal stabilizer", 26, Vector3(0.42, 2.53, 0.71))
 	_add_extruded_side_shape(_damage_parent_id("tail"), "Vertical stabilizer", PackedVector2Array([
-		Vector2(3.50, 2.47), Vector2(4.91, 2.44), Vector2(5.05, 2.55), Vector2(5.00, 2.94),
-		Vector2(4.77, 3.57), Vector2(4.57, 3.91), Vector2(4.40, 3.99), Vector2(4.14, 3.80), Vector2(3.83, 3.16)
+		Vector2(3.25, 2.47), Vector2(4.91, 2.44), Vector2(5.05, 2.55), Vector2(5.00, 2.94),
+		Vector2(4.77, 3.57), Vector2(4.57, 3.91), Vector2(4.40, 3.99), Vector2(4.09, 3.85), Vector2(3.91, 3.58),
+		Vector2(3.71, 3.14), Vector2(3.54, 2.84), Vector2(3.39, 2.64)
 	]), 0.20, materials["top"])
 	control_surfaces = _new_group(self, "Control surfaces")
 	_add_hinged_wing_control("Port aileron", wing_profile, -1.0, 3.52, 6.34, 0.76, 0.99, materials["control"])
@@ -112,8 +115,8 @@ func _build_model() -> void:
 	_add_hinged_wing_control("Starboard inboard flap", wing_profile, 1.0, INBOARD_FLAP_START_M, 2.30, INBOARD_FLAP_CHORD_START, 0.99, materials["control"])
 	_add_hinged_wing_control("Port outboard flap", wing_profile, -1.0, 2.30, 3.35, 0.69, 0.98, materials["control"])
 	_add_hinged_wing_control("Starboard outboard flap", wing_profile, 1.0, 2.30, 3.35, 0.69, 0.98, materials["control"])
-	_add_hinged_wing_control("Port elevator", tail_profile, -1.0, 0.42, 2.17, 0.71, 0.99, materials["control"])
-	_add_hinged_wing_control("Starboard elevator", tail_profile, 1.0, 0.42, 2.17, 0.71, 0.99, materials["control"])
+	_add_hinged_wing_control("Port elevator", tail_profile, -1.0, 0.42, 2.53, 0.71, 0.99, materials["control"])
+	_add_hinged_wing_control("Starboard elevator", tail_profile, 1.0, 0.42, 2.53, 0.71, 0.99, materials["control"])
 	var rudder_outline := PackedVector2Array([
 		Vector2(4.85, 2.58), Vector2(5.02, 2.63), Vector2(4.99, 2.96),
 		Vector2(4.76, 3.59), Vector2(4.58, 3.88), Vector2(4.45, 3.87), Vector2(4.61, 3.02)
@@ -307,8 +310,8 @@ func _add_hellcat_guns() -> void:
 func _add_hellcat_canopy() -> void:
 	var canopy: Array[Vector4] = [
 		Vector4(3.02, 0.10, 0.16, -1.70), Vector4(3.02, 0.34, 0.42, -1.45),
-		Vector4(3.02, 0.51, 0.58, -1.05), Vector4(3.02, 0.57, 0.61, -0.40),
-		Vector4(3.02, 0.55, 0.58, 0.22), Vector4(3.03, 0.44, 0.46, 0.62),
+		Vector4(3.02, 0.51, 0.58, -1.05), Vector4(3.02, 0.493, 0.540, -0.55),
+		Vector4(3.03, 0.46, 0.47, 0.05), Vector4(3.04, 0.37, 0.31, 0.43),
 		Vector4(3.05, 0.15, 0.18, 0.83)
 	]
 	if flight_simplified:

@@ -12,7 +12,7 @@ var _prop: StandardMaterial3D
 
 
 func _ready() -> void:
-	_blue = _paint(Color("49667a"), true)
+	_blue = _paint(Color("526876"), true)
 	_navy = _paint(Color("324a61"))
 	_canopy = _paint(Color("263944"))
 	_canopy.roughness = 0.30
@@ -28,11 +28,11 @@ func _body() -> void:
 	# z, vertical center, horizontal radius, vertical radius; visual estimates
 	# from July 1943 arrangement and 1944 photographs, not structure stations.
 	var outline: Array[Vector4] = [
-		Vector4(-5.92, 0.15, 0.71, 0.74), Vector4(-5.76, 0.15, 0.83, 0.84),
-		Vector4(-5.38, 0.15, 0.88, 0.91), Vector4(-4.76, 0.13, 0.91, 1.02),
-		Vector4(-3.90, 0.09, 0.95, 1.15), Vector4(-2.95, 0.05, 0.96, 1.24),
-		Vector4(-1.80, 0.00, 0.96, 1.29), Vector4(-0.65, -0.01, 0.94, 1.28),
-		Vector4(0.65, -0.02, 0.87, 1.17), Vector4(1.75, 0.03, 0.75, 1.01),
+		Vector4(-5.92, 0.15, 0.71, 0.74), Vector4(-5.76, 0.15, 0.85, 0.85),
+		Vector4(-5.38, 0.14, 0.89, 0.91), Vector4(-4.76, 0.10, 0.92, 0.98),
+		Vector4(-3.90, 0.06, 0.97, 1.13), Vector4(-2.95, -0.03, 0.995, 1.23),
+		Vector4(-1.80, -0.09, 1.01, 1.33), Vector4(-0.65, -0.09, 0.995, 1.32),
+		Vector4(0.65, -0.04, 0.90, 1.22), Vector4(1.75, 0.09, 0.77, 1.005),
 		Vector4(3.00, 0.13, 0.60, 0.79), Vector4(4.22, 0.25, 0.40, 0.55),
 		Vector4(5.37, 0.39, 0.25, 0.37), Vector4(6.08, 0.48, 0.12, 0.19),
 	]
@@ -62,19 +62,87 @@ func _cockpit() -> void:
 	blister.height = 1.12
 	var bubble := _mesh("Rear glazed blister", blister, _canopy)
 	bubble.position = Vector3(0.0, 1.26, 0.54)
-	bubble.scale = Vector3(1.07, 0.88, 1.12)
+	bubble.scale = Vector3(1.02, 0.96, 0.96)
+	# Collar dresses the glazing break; no gameplay turret or armament changes.
+	var surround := CylinderMesh.new()
+	surround.top_radius = .57
+	surround.bottom_radius = .61
+	surround.height = .13
+	surround.radial_segments = 18
+	var surround_node := _mesh("Aft glazing shoulder",surround,_navy)
+	surround_node.position = Vector3(0.,1.18,.54)
+	surround_node.scale.z = 1.16
 
 
 func _wing() -> void:
 	# x, leading z, trailing z, half thickness; broad inboard panels and tapered outer wings.
 	var outline: Array[Vector4] = [
-		Vector4(0.48, -3.38, 0.54, 0.24), Vector4(1.28, -3.38, 0.54, 0.26),
-		Vector4(2.34, -3.32, 0.53, 0.23), Vector4(4.75, -2.95, -0.08, 0.16),
-		Vector4(7.67, -2.51, -0.73, 0.095), Vector4(8.08, -2.45, -0.83, 0.061),
-		Vector4(HALF_SPAN_M, -2.23, -1.02, 0.029),
+		Vector4(0.48, -3.38, 0.56, 0.24), Vector4(1.28, -3.38, 0.56, 0.26),
+		Vector4(2.34, -3.32, 0.53, 0.23), Vector4(4.75, -2.98, -0.04, 0.16),
+		Vector4(7.42, -2.55, -0.34, 0.095), Vector4(7.88, -2.43, -0.53, 0.073),
+		Vector4(8.12, -2.25, -0.73, 0.056), Vector4(HALF_SPAN_M, -1.99, -1.12, 0.030),
 	]
 	for side: float in [-1.0, 1.0]:
 		_loft("Wing L" if side < 0.0 else "Wing R", _span_rings(outline, side, -0.29, 0.085), _blue)
+		_paint_wing_mark(outline,side)
+
+func _paint_wing_mark(profile: Array[Vector4],side: float) -> void:
+	# Late-war standard insignia interpreted as two thin surface decals.
+	# Port upper / starboard lower, not a texture baked into the silhouette.
+	var upper: bool = side < 0.
+	var mat := _paint(Color.WHITE,true)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var navy: Color = Color("25384e")
+	var white: Color = Color("d9ddd6")
+	for j:int in 24:
+		var a:float=TAU*j/24.
+		var b:float=TAU*(j+1)/24.
+		_mark_tri(st,profile,side,upper,Vector2.ZERO,Vector2(cos(a),sin(a))*.49,Vector2(cos(b),sin(b))*.49,navy,0.)
+	for flip:float in [-1.,1.]:
+		for layer:int in 2:
+			var inner:float=.32
+			var outer:float=.86 if layer==0 else .81
+			var depth:float=.172 if layer==0 else .116
+			var a:=Vector2(flip*inner,-depth)
+			var b:=Vector2(flip*outer,-depth)
+			var c:=Vector2(flip*outer,depth)
+			var d:=Vector2(flip*inner,depth)
+			if layer==1:
+				a.x=flip*.44
+				d.x=flip*.44
+			_mark_tri(st,profile,side,upper,a,b,c,navy if layer==0 else white,.002+layer*.002)
+			_mark_tri(st,profile,side,upper,a,c,d,navy if layer==0 else white,.002+layer*.002)
+	for j:int in 10:
+		var a:float=-PI/2.+TAU*j/10.
+		var b:float=-PI/2.+TAU*(j+1)/10.
+		_mark_tri(st,profile,side,upper,Vector2.ZERO,Vector2(cos(a),sin(a))*(.395 if j%2==0 else .160),
+			Vector2(cos(b),sin(b))*(.160 if j%2==0 else .395),white,.005)
+	st.generate_normals()
+	_mesh("Upper port insignia" if upper else "Lower starboard insignia",st.commit(),mat)
+
+func _mark_tri(st:SurfaceTool,profile:Array[Vector4],side:float,upper:bool,a:Vector2,b:Vector2,c:Vector2,tint:Color,lift:float) -> void:
+	var pts:Array[Vector3]=[]
+	for p:Vector2 in [a,b,c]:
+		var x:float=5.80+p.x
+		var z:float=-1.48+p.y
+		var row:=profile.back() as Vector4
+		for i:int in range(1,profile.size()):
+			if x<=profile[i].x:
+				var lo:Vector4=profile[i-1]
+				var hi:Vector4=profile[i]
+				row=lo.lerp(hi,(x-lo.x)/(hi.x-lo.x))
+				break
+		var chord:float=clampf((z-row.y)/(row.z-row.y),0.,1.)
+		var section_y:float=sqrt(maxf(0.,1.-pow(2.*chord-1.,2.)))*row.w*(1.05-.3*chord)
+		pts.append(Vector3(side*x,-.29+.085*x+(section_y+.018+lift)*(1. if upper else -1.),z))
+	var normal:Vector3=Vector3.UP if upper else Vector3.DOWN
+	var order:Array=[0,2,1] if (pts[1]-pts[0]).cross(pts[2]-pts[0]).dot(normal)>0. else [0,1,2]
+	for index:int in order:
+		st.set_color(tint)
+		st.add_vertex(pts[index])
+
 
 
 func _tail() -> void:

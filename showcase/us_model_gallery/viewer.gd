@@ -1,21 +1,23 @@
 extends Node3D
 ## Read-only inspection of the newly added standalone exterior models.
 const GUN_CONTROLS := preload("res://scripts/presentation/models/archive_gun_controls.gd")
+const NUMBERS := preload("res://scripts/presentation/models/aircraft_numbering.gd")
 const CATALOG := "res://data/visual_catalogs/us_expansion.json"
 
 @export_file("*.json") var catalog_path: String = CATALOG
 @export var full_archive: bool = false
 const VIEWS: Array[Vector3] = [
 	Vector3(1.02, 0.61, -1.25), Vector3(-1.03, 0.58, 0.97),
-	Vector3(0.0, 1.9, -0.014), Vector3(1.25, 0.08, -0.03)
+	Vector3(0.0, 1.9, -0.014), Vector3(1.25, 0.08, -0.03), Vector3(0.0, 0.0, -1.25)
 ]
-const VIEW_LABELS: Array[String] = ["艏／机头斜视", "艉／机尾斜视", "俯视", "侧视"]
+const VIEW_LABELS: Array[String] = ["艏／机头斜视", "艉／机尾斜视", "俯视", "侧视", "正面"]
 
 @onready var camera: Camera3D = $Camera
 @onready var water: MeshInstance3D = $Water
 @onready var caption: Label = $UI/Caption
 var catalog: Array = []
 var model: Node3D
+var number_book := NUMBERS.new()
 var selected: int = -1
 var view: int = 0
 var bounds: AABB
@@ -32,6 +34,9 @@ func _ready() -> void:
 		push_error("Missing US visual model catalog")
 		return
 	catalog = entries
+	for entry: Dictionary in catalog:
+		if str(entry["kind"]) == "aircraft":
+			number_book.allocate(str(entry["id"]))
 	if full_archive:
 		picker = OptionButton.new()
 		picker.position = Vector2(22, 82)
@@ -71,6 +76,10 @@ func select_model(index: int) -> bool:
 		model.free()
 	model = next_model
 	add_child(model)
+	if str(entry["kind"]) == "aircraft":
+		var id: String = str(entry["id"])
+		if not NUMBERS.apply(model,id,number_book.allocate(id)):
+			push_warning("Missing archive aircraft number panel: " + id)
 	if picker != null:
 		picker.select(index)
 	selected = index

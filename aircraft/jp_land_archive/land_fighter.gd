@@ -20,28 +20,28 @@ const HIEN_BODY := [
 	[3.60,.381,.100,.128,.131],[4.01,.388,.066,.088,.092],[4.31,.394,.032,.051,.056],
 	[4.43,.397,.016,.030,.031]]
 const HAYA_WING := [
-	[.25,-1.42,2.56,.02,.138],[.55,-1.42,2.55,.022,.13],[.86,-1.36,2.44,.065,.132],
-	[1.48,-1.29,2.32,.111,.128],[2.16,-1.21,2.18,.174,.12],[3.11,-1.10,1.991,.275,.107],
-	[4.12,-.98,1.75,.375,.097],[4.82,-.866,1.52,.441,.08],[5.13,-.746,1.25,.470,.074],
-	[5.31,-.550,.861,.488,.055],[5.40,-.344,.482,.496,.03],[5.42,-.155,.090,.503,.014]]
+	[0.25,-2.52578,2.53773,0.02,0.138],[0.55,-2.52655,2.48494,0.022,0.13],[0.86,-2.51895,2.4165,0.065,0.132],
+	[1.48,-2.50329,2.27126,0.111,0.128],[2.16,-2.48351,2.10941,0.174,0.12],[3.11,-2.45909,1.87983,0.275,0.107],
+	[4.12,-2.43176,1.61435,0.375,0.097],[4.82,-2.40395,1.42993,0.441,0.08],[5.13,-2.33806,1.22097,0.47,0.074],
+	[5.31,-2.13512,0.80454,0.488,0.055],[5.4,-1.73472,0.36782,0.496,0.03],[5.42,-1.5876,0.1492,0.503,0.014]]
 const HIEN_WING := [
-	[.24,-1.48,2.67,.005,.146],[.60,-1.48,2.66,.018,.145],[1.03,-1.47,2.58,.055,.136],
-	[1.64,-1.44,2.42,.105,.126],[2.45,-1.39,2.19,.185,.115],[3.52,-1.31,1.94,.29,.105],
-	[4.61,-1.17,1.70,.399,.092],[5.35,-1.036,1.47,.474,.084],[5.66,-.923,1.28,.507,.073],
-	[5.85,-.786,1.03,.526,.06],[5.95,-.606,.722,.536,.047],[5.99,-.459,.430,.539,.028],
-	[6.00,-.34,.21,.54,.019]]
+	[0.24,-2.31052,2.51472,0.005,0.146],[0.6,-2.26158,2.41401,0.018,0.145],[1.03,-2.20093,2.27859,0.055,0.136],
+	[1.64,-2.12892,2.08601,0.105,0.126],[2.45,-2.05332,1.85771,0.185,0.115],[3.52,-1.96817,1.60883,0.29,0.105],
+	[4.61,-1.85619,1.32143,0.399,0.092],[5.35,-1.77148,1.10358,0.474,0.084],[5.66,-1.70561,0.9689,0.507,0.073],
+	[5.85,-1.60875,0.79303,0.526,0.06],[5.95,-1.42665,0.56569,0.536,0.047],[5.99,-1.30956,0.39305,0.539,0.028],
+	[6.0,-1.23785,0.27306,0.54,0.019]]
 const HAYA_TAIL := [[.025,2.76,1.40,.371,.109],[.33,2.80,1.38,.38,.10],[.68,2.89,1.25,.389,.085],
 	[1.14,3.06,1.06,.42,.078],[1.47,3.26,.80,.441,.064],[1.66,3.46,.53,.46,.044],[1.73,3.68,.18,.470,.02]]
 const HIEN_TAIL := [[.025,2.65,1.49,.431,.103],[.35,2.71,1.46,.440,.097],[.72,2.83,1.31,.45,.085],
 	[1.20,3.00,1.14,.48,.074],[1.59,3.18,.91,.506,.06],[1.86,3.39,.65,.524,.043],[1.98,3.55,.31,.535,.026],[2.00,3.65,.12,.537,.015]]
 const HAYA_GLASS := [
-	[-1.31,.653,.279,.044,.04],[-1.23,.650,.335,.158,.048],[-1.07,.647,.356,.389,.039],
-	[-.89,.638,.363,.485,.047],[-.63,.632,.367,.495,.045],[-.32,.618,.354,.461,.048],
-	[-.07,.593,.331,.376,.052],[.21,.550,.297,.251,.042],[.43,.526,.241,.14,.03],[.62,.516,.146,.062,.025]]
+	[-1.77,0.665,0.27482,0.04466,0.04],[-1.69,0.662,0.32998,0.16037,0.048],[-1.53,0.659,0.35066,0.39483,0.039],
+	[-1.35,0.65,0.35756,0.49227,0.047],[-1.09,0.644,0.3615,0.50242,0.045],[-0.78,0.63,0.34869,0.46791,0.048],
+	[-0.53,0.605,0.32604,0.38164,0.052],[-0.25,0.562,0.29254,0.25476,0.042],[-0.03,0.538,0.23738,0.1421,0.03],[0.16,0.528,0.14381,0.06293,0.025]]
 const HIEN_GLASS := [
-	[-1.12,.750,.297,.044,.05],[-1.02,.753,.326,.154,.050],[-.86,.756,.354,.330,.049],
-	[-.69,.762,.369,.408,.046],[-.48,.768,.377,.432,.046],[-.24,.761,.371,.417,.039],
-	[.01,.745,.349,.384,.041],[.25,.720,.332,.327,.050],[.49,.691,.303,.234,.047],[.66,.651,.260,.15,.036],[.81,.619,.214,.04,.024]]
+	[-1.64,0.765,0.28928,0.04092,0.05],[-1.54,0.768,0.31752,0.14322,0.05],[-1.38,0.771,0.3448,0.3069,0.049],
+	[-1.21,0.777,0.35941,0.37944,0.046],[-1,0.783,0.3672,0.40176,0.046],[-0.76,0.776,0.36135,0.38781,0.039],
+	[-0.51,0.76,0.33993,0.35712,0.041],[-0.27,0.735,0.32337,0.30411,0.05],[-0.03,0.706,0.29512,0.21762,0.047],[0.14,0.666,0.25324,0.1395,0.036],[0.29,0.634,0.20844,0.0372,0.024]]
 
 func _ready() -> void:
 	var hayabusa: bool = variant == 0
@@ -52,7 +52,7 @@ func _ready() -> void:
 	paint.rubber = GEO.material(Color("262a29"))
 	paint.radial = GEO.material(Color("353d37"))
 	paint.olive = GEO.material(Color("656b4e"))
-	paint.mottle = GEO.material(Color("747960"))
+	paint.mottle = GEO.material(Color("6f755e"))
 	paint.red = GEO.material(Color("9e3930"))
 	paint.warm_dark = GEO.material(Color("493c33"))
 	var frame: Node3D = GEO.group(self,"Fuselage")
@@ -83,7 +83,9 @@ func _ready() -> void:
 		_gear(side,hayabusa)
 		_disc(insignia,"FuselageRoundel","body",body,Vector2(1.14 if hayabusa else 1.27,.305),.278 if hayabusa else .354,side)
 		for surface: float in [-1.0,1.0]:
-			var center := Vector2(side*(3.49 if hayabusa else 4.03),-.291)
+			var roundel_x: float = 3.49 if hayabusa else 4.03
+			var wing_row: Array = GEO.sample(wing,roundel_x)
+			var center := Vector2(side*roundel_x,wing_row[1]+wing_row[2]*.48)
 			_disc(insignia,"WingRoundel","wing",wing,center,.486 if hayabusa else .475,surface)
 		if hayabusa:
 			_rear_band(insignia,body,side)
@@ -91,7 +93,7 @@ func _ready() -> void:
 	var hub := Vector3(0,-.426,3.8 if hayabusa else 3.71)
 	GEO.rod(self,"TailLeg",Vector3(0,.190,3.54),hub,.047,paint.frame)
 	_ellipsoid(self,"TailWheel",Vector3(.074,.151,.151),hub,paint.rubber)
-	GEO.rod(self,"ShortAntenna",Vector3(0,.580,.68),Vector3(0,1.42,.80),.019,paint.frame)
+	GEO.rod(self,"ShortAntenna",Vector3(0,.590,.51),Vector3(0,1.42,.63),.019,paint.frame)
 
 func _radial_cowl(host: Node3D,body: Array) -> void:
 	GEO.arch(host,"CowlRearSheetLine",body,-3.11,.022,paint.radial)
@@ -100,6 +102,9 @@ func _radial_cowl(host: Node3D,body: Array) -> void:
 		var a: float = TAU*slot/14.0
 		var radial := Vector3(sin(a),cos(a),0)
 		GEO.rod(host,"ClosedRecessFacet",Vector3(0,.142,-4.09)+radial*.132,Vector3(0,.142,-4.097)+radial*.370,.028,paint.frame)
+	# Museum airframe/cowling: the ring stays thick with a tucked lower shoulder.
+	GEO.arch(host,"RolledCowlLip",body,-3.997,.018,paint.metal)
+	GEO.arch(host,"CollectorSheetBoundary",body,-3.41,.010,paint.seam)
 	_prop(host,Vector3(0,.145,-4.105),1.462,Vector3(.157,.156,.150),.42,1.0,paint.metal)
 	for side: float in [-1.,1.]:
 		var fairing := Vector3(side*.446,-.186,-3.29)
@@ -113,17 +118,21 @@ func _inline_forms(host: Node3D,body: Array) -> void:
 			var z: float = -3.57+i*.143
 			var row: Array = GEO.sample(body,z)
 			_ellipsoid(host,"ClosedExhaustShadow",Vector3(.039,.033,.096),Vector3(side*(row[2]-.001),.105+i*.009,z),paint.warm_dark)
+		var lo: Vector3=Vector3(side*.307,-.111,-3.89)
+		var hi: Vector3=Vector3(side*.448,-.091,-2.31)
+		GEO.rod(host,"NarrowCowlingPanelLowerEdge",lo,hi,.011,paint.seam)
 
 func _radiator(host: Node3D) -> void:
-	var rows: Array = [[-.03,-.269,.18,.120,.12],[.14,-.328,.301,.145,.17],[.32,-.368,.34,.154,.255],
-		[.64,-.351,.328,.143,.218],[.99,-.316,.262,.137,.158],[1.28,-.278,.161,.11,.094],[1.44,-.239,.048,.052,.055]]
+	var rows: Array = [[-.53,-.265,.16,.120,.10],[-.35,-.335,.280,.134,.189],[-.15,-.389,.353,.142,.208],
+		[.15,-.398,.358,.150,.228],[.52,-.362,.322,.139,.190],[.84,-.306,.245,.129,.119],
+		[1.15,-.268,.158,.111,.061],[1.36,-.241,.040,.052,.038]]
 	_body(host,"ClosedRoundedRadiatorHousing",rows)
-	_ellipsoid(host,"RecessedRadiatorFace",Vector3(.243,.112,.069),Vector3(0,-.398,.162),paint.radial)
+	_ellipsoid(host,"RecessedRadiatorFace",Vector3(.239,.105,.058),Vector3(0,-.416,-.36),paint.radial)
 
 func _gear(side: float,hayabusa: bool) -> void:
 	var g: Node3D = GEO.group(self,"PortLandingGear" if side<0. else "StarboardLandingGear")
-	var mount := Vector3(side*(1.81 if hayabusa else 1.77),-.066,-.79)
-	var hub := Vector3(side*(1.93 if hayabusa else 1.96),-1.069,-1.01 if hayabusa else -.968)
+	var mount := Vector3(side*(1.81 if hayabusa else 1.77),-.10,-1.66 if hayabusa else -1.58)
+	var hub := Vector3(side*(1.93 if hayabusa else 1.96),-1.069,-1.78 if hayabusa else -1.69)
 	GEO.rod(g,"OleoLeg",mount,hub,.064,paint.metal)
 	GEO.rod(g,"Brace",mount+Vector3(side*-.27,.02,.49),hub+Vector3.UP*.19,.033,paint.frame)
 	_ellipsoid(g,"Tyre",Vector3(.124,.281,.281),hub,paint.rubber)
@@ -147,13 +156,13 @@ func _spray_patches(host: Node3D,body: Array,wing: Array,side: float) -> void:
 		var row: Array = GEO.sample(body,z)
 		var c := Vector2(z,row[1]+row[3]*(.50+.22*sin(i*4.96+side)))
 		_olive_island(host,"body",body,c,Vector2(.13+.066*sin(i*4.22),.042+.014*cos(i*3.3)),side,i)
-	for ix: int in 12:
-		var sx: float = side*(.85+.322*ix)
+	for ix: int in 10:
+		var sx: float = side*(.86+.386*ix)
 		var row: Array = GEO.sample(wing,absf(sx))
 		for j: int in 3:
 			var z: float = row[1]+row[2]*(.19+j*.29+.07*sin(ix*3.9+j))
 			var c := Vector2(sx+.04*sin(j*2.6+ix),z)
-			_olive_island(host,"wing",wing,c,Vector2(.115+.046*sin(ix*4.75+j),.14+.07*cos(ix*2.55+j)),1.0,ix*4+j)
+			_olive_island(host,"wing",wing,c,Vector2(.173+.069*sin(ix*4.75+j),.154+.089*cos(ix*2.55+j)),1.0,ix*4+j)
 
 func _olive_island(host: Node3D,kind: String,profile: Array,c: Vector2,sz: Vector2,side: float,n: int) -> void:
 	var pts: Array[Vector2] = []

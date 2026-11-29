@@ -138,14 +138,3 @@ func _wing_seam(host: Node3D,p: Array, side: float,span: float) -> void:
 		a.x*=side;b.x*=side
 		var seam: MeshInstance3D=GEO.box(host,"SheetJoin",Vector3(.014,.010,a.distance_to(b)),(a+b)*.5+Vector3.UP*.009,paint.seam)
 		seam.basis=Basis.looking_at((b-a).normalized(),Vector3.UP)
-
-func _encode_number(host: Node3D,p: Array,center: Vector2,half: float,side: float,code: String) -> void:
-	const SEG: Dictionary={"2":[0,1,3,4,6],"9":[0,1,2,3,5,6]}
-	var rows: Array=[[0,1,1.04,.12],[.52,.5,.13,.88],[-.52,.5,.13,.88],[0,0,1.04,.12],[-.52,-.5,.13,.88],[.52,-.5,.13,.88],[0,-1,1.04,.12]]
-	# Left-to-right depends which side is being viewed.
-	var sign_h: float=-1. if side>0. else 1.
-	for j: int in code.length():
-		for part: int in SEG[code[j]]:
-			var r: Array=rows[part]
-			var at: Vector2=center+Vector2((r[0]+(j-.5)*1.55)*half*sign_h,r[1]*half)
-			_decal(host,"CodeStroke","body",p,_quad2(at,r[2]*half,r[3]*half),side,.021,paint.white)

@@ -12,8 +12,8 @@ const TAIL_WHEEL_CENTER_M: Vector3 = Vector3(0.0, -0.34, 4.20)
 const TAIL_WHEEL_RADIUS_M: float = 0.12
 # [z, center_y, half_width, upper_radius, lower_radius]; photographic reconstruction.
 const BODY: Array = [
-	[-4.72, 0.0, 0.32, 0.32, 0.36], [-4.50, 0.018, 0.405, 0.43, 0.50],
-	[-4.05, 0.025, 0.463, 0.50, 0.58], [-3.48, 0.018, 0.503, 0.535, 0.63],
+	[-4.72, 0.0, 0.32, 0.32, 0.36], [-4.50, 0.018, 0.367, 0.411, 0.466],
+	[-4.05, 0.025, 0.414, 0.464, 0.532], [-3.48, 0.018, 0.467, 0.510, 0.584],
 	[-2.80, 0.009, 0.531, 0.56, 0.64], [-2.20, 0.0, 0.557, 0.59, 0.65],
 	[-1.50, 0.0, 0.574, 0.59, 0.68], [-0.90, 0.0, 0.55, 0.57, 0.67],
 	[0.30, 0.0, 0.52, 0.55, 0.65], [1.45, 0.0, 0.46, 0.48, 0.58],
@@ -35,7 +35,7 @@ const TAIL: Array = [
 # [z, crown_y, half_width]. The sill is the outer skin of BODY at this width.
 const CANOPY: Array = [
 	[-2.15, 0.59, 0.23], [-1.74, 1.06, 0.378], [-1.27, 1.133, 0.432],
-	[-0.55, 1.13, 0.425], [0.16, 1.068, 0.397], [0.72, 0.94, 0.353],
+	[-0.55, 1.102, 0.417], [0.16, 1.025, 0.386], [0.72, 0.94, 0.353],
 	[1.28, 0.72, 0.264], [1.74, 0.464, 0.09]]
 
 var materials: Dictionary = {}
@@ -121,6 +121,13 @@ func _build_body() -> void:
 		G.triangle(mouth, inlet, inlet + Vector3(cos(a) * 0.206, sin(a) * 0.077, 0.0),
 			inlet + Vector3(cos(b) * 0.206, sin(b) * 0.077, 0.0), Vector3.FORWARD)
 	G.part(damage_modules.engine, "RadiatorMouthShadow", G.finish(mouth), materials.dark)
+	# Individual dark exhaust mouths set along the inline cowl shoulder.
+	for side: float in [-1.0, 1.0]:
+		for index: int in 6:
+			var z: float = -3.77 + index * .119
+			var section: Array = G.sample(BODY, z)
+			var at := Vector3(side * (float(section[2]) * .969), .128, z)
+			G.rod(damage_modules.engine, "ExhaustPort", at, at + Vector3(side * .031, -.011, .078), .019, materials.dark, .015)
 	for side: float in [-1.0, 1.0]:
 		for i: int in range(6):
 			var z: float = -3.96 + float(i) * 0.18
