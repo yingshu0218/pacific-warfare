@@ -163,7 +163,7 @@ func _build_airfield_details() -> void:
 	# Build planar, non-overlapping surfaces at the crossing. Concrete takes
 	# precedence over gravel at a crossing, including its visible slab joints.
 	var covered: Array[PackedVector2Array] = []
-	var ordered: Array = [features.runway,features.cross_runways[0],features.secondary_runway,features.cross_runways[1]]
+	var ordered: Array = [features.runway,features.secondary_runway]+features.cross_runways
 	for row: Dictionary in ordered:
 		_draw_main_strip(row,covered)
 	var apron: Dictionary = features.apron
@@ -223,8 +223,8 @@ func _draw_main_strip(row: Dictionary,covered: Array[PackedVector2Array]) -> voi
 	var w := s.z*.5
 	var heading := Basis(Vector3.UP,-deg_to_rad(float(row.heading_deg)))
 	var concrete := str(row.surface)=="concrete"
-	var slab := Color("aaa79a") if concrete else Color("928568")
-	var joints := Color("929085") if concrete else Color("82775e")
+	var slab := Color("aaa79a") if concrete else Color("a1977c")
+	var joints := Color("929085") if concrete else Color("93886e")
 	var whole := _airfield_rectangle(p,heading,-h,h,w)
 	_paint_airfield_cut(whole,covered,p.y+.253,joints)
 	var count := ceili(s.x/(13. if concrete else 24.))

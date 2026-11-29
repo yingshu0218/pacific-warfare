@@ -3,6 +3,7 @@ extends Node3D
 const CHART := "res://data/maps/qj04_island.json"
 const VIEW := preload("res://scripts/qingjia/qj04/island_view.gd")
 const CLOUD := preload("res://scripts/qingjia/cloud_layer.gd")
+const RUNWAY_PREVIEW := preload("res://scripts/qingjia/qj04/runway_preview.gd")
 const FONT := preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
 var terrain: Dictionary
 var camera: Camera3D
@@ -11,6 +12,8 @@ var cloud_layer: MeshInstance3D
 var island_view: Node3D
 var overlay: CanvasLayer
 var picker: OptionButton
+var runway_preview: Node3D
+var runway_status: Label
 var selection: int = 0
 var clock_s: float = 0.0
 var speed_mps: float = 265.0
@@ -40,6 +43,9 @@ func _ready() -> void:
 	camera.current = true
 	add_child(camera)
 	_hud()
+	runway_preview = RUNWAY_PREVIEW.new()
+	add_child(runway_preview)
+	runway_preview.configure(terrain.source.features, runway_status)
 	show_view(0)
 
 func _hud() -> void:
@@ -73,6 +79,8 @@ func _hud() -> void:
 	hint.text = "1–9、0 快速切换 / 下拉查看全部\nWASD 移动   Q/E 升降   H 隐藏"
 	hint.modulate = Color("c6d0d6")
 	list.add_child(hint)
+	runway_status = Label.new()
+	list.add_child(runway_status)
 
 func show_view(index: int) -> void:
 	if index < 0 or index >= terrain.source.viewpoints.size():
@@ -89,9 +97,11 @@ func show_view(index: int) -> void:
 	atmosphere.update_observer(camera.position)
 	selection = index
 	picker.select(index)
+	runway_preview.set_active(row.id == "airfield_demo")
 
 func _process(delta: float) -> void:
 	clock_s += delta
+	runway_preview.advance(delta)
 	atmosphere.advance(clock_s)
 	cloud_layer.advance(clock_s)
 	island_view.advance(clock_s)
