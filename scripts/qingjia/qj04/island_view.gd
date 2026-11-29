@@ -27,6 +27,10 @@ func build(data: Dictionary) -> void:
 	tableau.name = "ScenicAATableaux"
 	add_child(tableau)
 	tableau.build(data, data.source.get("scenic_clusters", []))
+	var islet_works := preload("res://scripts/qingjia/qj04/islet_works.gd").new()
+	islet_works.name = "IsletCrossingsAndLandscapes"
+	add_child(islet_works)
+	islet_works.build(data)
 	statistics["west_woods_trees"] = west_woods_trees
 
 func _build_vegetation(material: Material) -> void:
