@@ -1,43 +1,71 @@
 extends "res://scripts/qingjia/qj03_props/coastland_exterior.gd"
-## Fictional, solid scenery silhouettes. No actor, collider, muzzle, mount rig,
-## targeting parameters, or tactical simulation data.
+## Graphic-only grouping of existing model exteriors; no collider, muzzle or rig.
 var finish_style := "field"
 var shoe_depth := 0.65
-var outer_green := false
+var connected := true
+var weapon_art_id := ""
+var single_display_meshes: Array[Dictionary] = []
+var figure_height := .23
+const CENTERS := [Vector3(-4.6,0,.86),Vector3(4.6,0,-.86)]
+
+func _ready() -> void:
+	super._ready()
+	set_meta("scenic_asset_id",weapon_art_id)
+	set_meta("scenic_bag_style","connected" if connected else "individual")
+	set_meta("scenic_piece_count",CENTERS.size())
+	for center: Vector3 in CENTERS:
+		for entry: Dictionary in single_display_meshes:
+			var item := MeshInstance3D.new()
+			item.mesh = entry.mesh
+			item.material_override = entry.material
+			item.transform = Transform3D(Basis.IDENTITY,center+Vector3.UP*figure_height)*entry.pose
+			add_child(item)
 
 func _open_plinth() -> void:
-	var is_quay := finish_style == "quay"
-	var floor_color := "dark_cement" if is_quay else ("grass" if outer_green else "linen")
-	if is_quay:
-		_box(Vector3(0.0, 0.04-shoe_depth*.5, 0.0), Vector3(18.8, 0.16+shoe_depth, 12.6), floor_color)
+	var quay := finish_style == "quay"
+	figure_height = .12 if quay else .23
+	var floor_color := "dark_cement" if quay else ("linen" if connected else "grass")
+	if quay:
+		_box(Vector3(0.0, .04-shoe_depth*.5, 0.0), Vector3(18.8,.16+shoe_depth,12.6),floor_color)
 	else:
-		for side: float in [-1.0, 1.0]:
-			var pad := Vector3(4.6*side, .1-shoe_depth*.5, -.86*side)
-			_cylinder(pad, 3.65, 3.99, .25+shoe_depth, floor_color, 18)
-		_box(Vector3(0., .05-shoe_depth*.5, 0.), Vector3(10.4, .14+shoe_depth, 2.2), floor_color)
-	for side: float in [-1.0, 1.0]:
-		_platform(Vector3(4.6*side, .12 if is_quay else .23, -.86*side))
-	if not outer_green:
-		var tone := "linen" if not is_quay else "dark_cement"
-		_box(Vector3(0., .12-shoe_depth*.5, 3.67), Vector3(3.8,.24+shoe_depth,2.6), tone)
-		_box(Vector3(0.0, .96, 3.45), Vector3(2.9, 1.45, 1.6), tone)
-		_box(Vector3(0.0, 1.74, 3.45), Vector3(3.15, .18, 1.85), "linen_lite" if not is_quay else "edge")
-		_crate(Vector3(1.9, .38, 3.40), .25)
-	_crate(Vector3(-1.55, .38, 1.46), -.2)
+		for center: Vector3 in CENTERS:
+			_cylinder(center+Vector3.UP*(.10-shoe_depth*.5), 3.65,3.99,.25+shoe_depth,floor_color,18)
+	if connected:
+		if not quay:
+			_box(Vector3(0,.05-shoe_depth*.5,0),Vector3(10.4,.14+shoe_depth,2.3),floor_color)
+		_connected_sandbags()
+		var tone := "dark_cement" if quay else "linen"
+		_box(Vector3(.05,.13-shoe_depth*.5,3.5),Vector3(2.6,.26+shoe_depth,1.65),tone)
+		_crate(Vector3(-.54,.27,3.26),.15)
+		_crate(Vector3(.43,.27,3.61),-.1)
+	else:
+		for center: Vector3 in CENTERS: _single_sandbags(center)
 
-func _platform(p: Vector3) -> void:
-	_cylinder(p + Vector3.UP*.08, 3.52, 3.55, .16, "dark_cement" if not outer_green else "grass", 24)
+func _connected_sandbags() -> void:
+	# A continuous double-lobe exterior outline with one opening in the middle.
+	var outline := PackedVector2Array([
+		Vector2(-1.23,4.12), Vector2(-3.18,5.15), Vector2(-5.65,5.32), Vector2(-7.74,4.12),
+		Vector2(-8.75,2.18), Vector2(-8.55,-.37), Vector2(-7.13,-2.60), Vector2(-4.82,-3.23),
+		Vector2(-2.42,-2.79), Vector2(-.67,-2.62), Vector2(1.01,-3.26), Vector2(3.1,-4.60),
+		Vector2(5.62,-4.75), Vector2(7.96,-3.30), Vector2(8.52,-.91), Vector2(8.02,1.54),
+		Vector2(6.30,3.16), Vector2(4.21,3.94), Vector2(1.29,4.03),
+	])
+	var curve := Curve2D.new()
+	for p: Vector2 in outline:
+		curve.add_point(p)
+	var length := curve.get_baked_length()
+	var slots := ceili(length/.7)
 	for row: int in range(2):
-		for slot: int in range(23):
-			# Break the decorative rim next to the shared foreground strip.
-			if slot in [5, 6, 7]:
-				continue
-			var a := (float(slot)+.5*row)*TAU/23.0
-			var b := Vector3(cos(a)*(3.25-.12*row), .30+.26*row, sin(a)*(3.25-.12*row))
-			_bag(p+b, -a+PI*.5, slot+row*23)
-	_cylinder(p + Vector3.UP*.31, .68, .9, .36, "dark_cement", 12)
-	_body(p+Vector3(0.0,.63,.17), Vector3(1.34,.48,1.06))
-	_box(p+Vector3(-.52, .89, .32), Vector3(.16, .44, .64), "metal_lite")
-	# Stylised raised, capped sculpture edges; no separate working components.
-	for side: float in [-1.0, 1.0]:
-		_solid_boom(p+Vector3(side*.22,.73,-.16), p+Vector3(side*.22,1.67,-1.64), .09)
+		for slot: int in range(slots):
+			var t := (float(slot)+.4*row)*length/slots
+			var p := curve.sample_baked(t)
+			var next := curve.sample_baked(minf(t+.28,length))
+			var yaw := -(next-p).angle()
+			_bag(Vector3(p.x,.40+.26*row,p.y),yaw,slot+row)
+
+func _single_sandbags(center: Vector3) -> void:
+	for row: int in range(2):
+		for slot: int in range(24):
+			var a := (float(slot)+.5*row)*TAU/24.0
+			var b := Vector3(cos(a)*(3.24-.12*row),.41+.25*row,sin(a)*(3.24-.12*row))
+			_bag(center+b,-a+PI*.5,slot+row)

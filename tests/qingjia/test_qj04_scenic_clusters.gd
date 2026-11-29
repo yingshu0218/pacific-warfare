@@ -47,6 +47,9 @@ func _run() -> void:
 		var node := group.get_node(id) as Node3D
 		_check(is_equal_approx(node.position.y,range_y.y+.035),id+" rests on sampled grade")
 		_check(node.get_child_count()>=7,id+" rendered material batches")
+		_check(node.get_meta("scenic_asset_id")==("navy_96" if row.district=="fleet_quay" else "army_98"),id+" uses the correct existing service exterior")
+		_check(node.get_meta("scenic_bag_style")==("individual" if row.district=="outskirts" else "connected"),id+" uses the authored sandbag silhouette")
+		_check(node.get_meta("scenic_piece_count")==2,id+" readable as two figures in one scenic group")
 		var only_meshes := true
 		for child: Node in node.get_children():
 			only_meshes = only_meshes and child is MeshInstance3D and child.get_child_count()==0
