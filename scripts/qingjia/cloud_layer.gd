@@ -12,6 +12,7 @@ const WIND_MPS := Vector2(6.3, 4.0)
 @export var cloud_reach_m: float = 22000.0
 @export var footprint_scale: float = 1.0
 @export var density_gain: float = 1.0
+@export_range(20,48) var sample_count: int = 48
 
 static var _cloud_detail: NoiseTexture3D
 var cloud_material: ShaderMaterial
@@ -28,6 +29,9 @@ func _ready() -> void:
 	cloud_material = ShaderMaterial.new()
 	cloud_material.shader = preload("res://scripts/qingjia/cloud_layer.gdshader")
 	cloud_material.set_shader_parameter("cloud_detail", _shared_noise())
+	cloud_material.set_shader_parameter("sample_count", clampi(sample_count,20,48))
+	# Draw before transparent foreground effects, with opaque occlusion via depth.
+	cloud_material.render_priority = -6
 	cloud_material.set_shader_parameter("cloud_bottom", base_m)
 	cloud_material.set_shader_parameter("cloud_top", base_m + volume.size.y)
 	cloud_material.set_shader_parameter("cloud_extent", HALF_EXTENT_M)

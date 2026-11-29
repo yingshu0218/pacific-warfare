@@ -331,6 +331,8 @@ func _make_wake(id: String, length_m: float) -> void:
 	wake.mesh = mesh
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = preload("res://scripts/presentation/wake.gdshader")
+	# Sea-surface details belong behind atmospheric volumes.
+	material.render_priority = -8
 	wake.material_override = material
 	wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(wake)

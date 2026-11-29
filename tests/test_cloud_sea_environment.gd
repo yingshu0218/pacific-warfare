@@ -42,18 +42,27 @@ func run() -> void:
 	game.set_visual_wind(Vector2.ZERO)
 	check(game.effects.smoke_wind_direction.is_equal_approx(CloudSeaEnvironment.WIND.normalized()),
 		"zero direction returns to the default, never a zero shader vector")
+	check(view.world_clouds != null and view.world_clouds.mesh is BoxMesh and not view.sky_material.get_shader_parameter("clouds_enabled"),
+		"the stock playable entry uses a world volume, never a second set of skydome clouds")
+	var volume: MeshInstance3D = view.world_clouds
+	check(volume.mesh.get_aabb().size.y>1000. and volume.position.y>1000., "cloud mesh has a world-space height and thickness")
+	var volume_wind: Vector2 = volume.cloud_material.get_shader_parameter("wind_mps")
+	game.set_visual_wind(Vector2.LEFT)
+	check(volume.cloud_material.get_shader_parameter("wind_mps")==volume_wind,
+		"previous visual-wind option stays scoped to smoke and wave direction")
 	var resources: Dictionary = view.snapshot()
 	for iteration: int in 10:
 		view.advance(float(iteration) * 37.0)
 		view.update_observer(Vector3(iteration * 1000, iteration * 700, -4000))
 		view.set_clouds_enabled(iteration % 2 == 0)
+		check(volume.visible==view.clouds_enabled, "cloud toggle changes the mesh visibility")
 	check(game.session.world.snapshot() == initial, "environment time, wind appearance and camera cannot mutate simulation")
 	view.set_clouds_enabled(true)
 	game.apply_presentation([])
 	game.session.world.set_paused(true)
 	for frame: int in 30:
 		game.apply_presentation(game.session.advance(1.0 / 60.0))
-	check(view.presentation_time_s == 0.0 and view.snapshot().sky_time_s == 0.0 and view.snapshot().water_time_s == 0.0, "pause freezes both absolute material clocks")
+	check(view.presentation_time_s == 0.0 and view.snapshot().sky_time_s == 0.0 and view.snapshot().water_time_s == 0.0 and view.snapshot().volume_time_s == 0.0, "pause freezes both absolute material clocks")
 	game.session.world.set_paused(false)
 	game.session.world.set_time_scale(1.0)
 	for frame: int in 30: game.apply_presentation(game.session.advance(1.0 / 60.0))
@@ -64,13 +73,13 @@ func run() -> void:
 	check(absf(game.session.world.time_s()-2.5)<.0001 and absf(view.presentation_time_s-2.5)<=game.session.world.fixed_delta_s()*4.+.00001
 		and view.presentation_time_s==game.session.presentation_time_s,
 		"4x advances world by the expected interval and both materials follow the interpolated clock within one frame")
-	check(view.snapshot().sky_time_s == view.snapshot().water_time_s, "sky and ocean share exact same time")
+	check(view.snapshot().sky_time_s == view.snapshot().water_time_s and view.snapshot().volume_time_s == view.snapshot().sky_time_s, "cloud volume, sky and ocean share exact same time")
 	var children: int = game.get_child_count()
 	for iteration: int in 3:
 		game._action("restart", null)
 		check(view.presentation_time_s == 0.0, "restart returns visual phase to zero " + str(iteration))
-		check(game.get_child_count() == children and view.get_child_count() == 3, "restart retains one environment " + str(iteration))
-		check(view.snapshot().sky_id == resources.sky_id and view.snapshot().water_id == resources.water_id, "restart reuses material resources " + str(iteration))
+		check(game.get_child_count() == children and view.get_child_count() == 4, "restart retains one environment " + str(iteration))
+		check(view.snapshot().sky_id == resources.sky_id and view.snapshot().water_id == resources.water_id and view.snapshot().volume_id == resources.volume_id, "restart reuses material resources " + str(iteration))
 	var sea: AABB = view.water.mesh.get_aabb()
 	check(sea.size.x >= game.camera.far*2. and sea.size.z >= game.camera.far*2.
 		and absf(sea.size.y)<.001 and view.water.position.y == 0.0,

@@ -10,6 +10,7 @@ uniform float cloud_reach_m = 22000.0;
 uniform float footprint_scale = 1.0;
 uniform float density_gain = 1.0;
 uniform float scene_time = 0.0;
+uniform int sample_count = 48;
 uniform vec2 wind_mps = vec2(6.3, 4.0);
 uniform vec3 cloud_light : source_color = vec3(1.0, 0.97, 0.90);
 uniform vec3 cloud_shade : source_color = vec3(0.50, 0.62, 0.72);
@@ -19,6 +20,13 @@ const vec2 GRID_M = vec2(4800.0,4200.0);
 
 void vertex() {
 	volume_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	// The box is a draw proxy, not the visible surface. Near-horizontal rays
+	// can exit its back face beyond the observer far clip while still passing
+	// through nearby clouds. Keep proxy fragments in clip Z; the ray march and
+	// sampled scene depth, below, control the actual distances and occlusion.
+	vec4 clip = PROJECTION_MATRIX * VIEW_MATRIX * vec4(volume_point, 1.0);
+	clip.z = 0.0;
+	POSITION = clip;
 }
 
 vec2 random2(vec2 cell) {
@@ -76,7 +84,7 @@ void fragment() {
 	}
 	if (exit_m <= enter_m) { discard; }
 	float segment = exit_m - enter_m;
-	float stride = max(23.0,segment / 48.0);
+	float stride = max(23.0,segment / float(sample_count));
 	// Tiny static per-pixel offset breaks long-ray sampling bands without animating.
 	float jitter = fract(sin(dot(FRAGCOORD.xy,vec2(127.1,311.7)))*43758.5453);
 	float cursor = enter_m + mix(0.13,0.87,jitter) * stride;
@@ -87,7 +95,7 @@ void fragment() {
 	vec2 cell_random = vec2(0.0);
 	mat2 cell_spin = mat2(vec2(1.0,0.0),vec2(0.0,1.0));
 	for (int i = 0; i < 48; i++) {
-		if (cursor >= exit_m || opacity > 0.985) { break; }
+		if (i >= sample_count || cursor >= exit_m || opacity > 0.985) { break; }
 		vec3 p = eye + ray * cursor;
 		vec3 weather_p = p - vec3(shift.x,0.0,shift.y);
 		vec2 place = weather_p.xz/footprint_scale + vec2(1750.0,2450.0);

@@ -11,6 +11,10 @@ var world_environment: WorldEnvironment
 var water: MeshInstance3D
 var visual_wind_direction: Vector2 = WIND.normalized()
 var presentation_time_s: float = 0.0
+const CLOUD_VOLUME := preload("res://scripts/qingjia/cloud_layer.gd")
+## Island review scenes own a separately styled instance and its visibility.
+var use_external_cloud_layer: bool = false
+var world_clouds: MeshInstance3D
 var clouds_enabled: bool = true
 var _observer_position: Vector3 = Vector3.INF
 var _chart_id: String = ""
@@ -26,6 +30,8 @@ func _ready() -> void:
 	sky_material.set_shader_parameter("cloud_noise", preload("res://scripts/presentation/environment/cloud_noise.png"))
 	sky_material.set_shader_parameter("wind_direction", WIND)
 	sky_material.set_shader_parameter("horizon_color", HORIZON_COLOR)
+	# The sky backplate never draws painted clouds alongside the volume.
+	sky_material.set_shader_parameter("clouds_enabled", false)
 	# Fixed ambient and disabled environment reflections avoid lighting dependencies
 	# on moving clouds; actual cubemap/render cost is measured, not assumed.
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
@@ -77,6 +83,15 @@ func _ready() -> void:
 	water_material.set_shader_parameter("horizon_color", HORIZON_COLOR)
 	water.material_override = water_material
 	add_child(water)
+	if not use_external_cloud_layer:
+		world_clouds = CLOUD_VOLUME.new()
+		world_clouds.base_m = 1020.
+		world_clouds.top_m = 2680.
+		world_clouds.cloud_reach_m = 21500.
+		world_clouds.footprint_scale = 1.0
+		world_clouds.sample_count = 32
+		world_clouds.visible = clouds_enabled
+		add_child(world_clouds)
 	advance(0.0)
 
 static func normalized_wind(direction: Vector2) -> Vector2:
@@ -94,6 +109,8 @@ func advance(time_s: float) -> void:
 	presentation_time_s = time_s
 	sky_material.set_shader_parameter("simulation_time", time_s)
 	water_material.set_shader_parameter("simulation_time", time_s)
+	if world_clouds != null:
+		world_clouds.advance(time_s)
 
 func update_observer(camera_position: Vector3) -> void:
 	if camera_position == _observer_position: return
@@ -111,9 +128,12 @@ func set_terrain(data: Dictionary) -> void:
 func set_clouds_enabled(value: bool) -> void:
 	if value == clouds_enabled: return
 	clouds_enabled = value
-	sky_material.set_shader_parameter("clouds_enabled", value)
+	if world_clouds != null:
+		world_clouds.visible = value
 
 func snapshot() -> Dictionary:
 	return {"time_s": presentation_time_s, "visual_wind_direction":visual_wind_direction, "sky_time_s": sky_material.get_shader_parameter("simulation_time"),
 		"water_time_s": water_material.get_shader_parameter("simulation_time"), "clouds_enabled": clouds_enabled,
+		"volume_time_s": world_clouds.visual_time_s if world_clouds != null else 0.0,
+		"volume_id": world_clouds.get_instance_id() if world_clouds != null else 0,
 		"children": get_child_count(), "sky_id": sky_material.get_instance_id(), "water_id": water_material.get_instance_id()}

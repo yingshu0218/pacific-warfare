@@ -19,6 +19,7 @@ func _ready() -> void:
 	var chart: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHART))
 	terrain = TerrainQueries.compile(chart)
 	atmosphere = CloudSeaEnvironment.new()
+	atmosphere.use_external_cloud_layer = true
 	add_child(atmosphere)
 	atmosphere.set_terrain(terrain)
 	var env: Environment = atmosphere.world_environment.environment

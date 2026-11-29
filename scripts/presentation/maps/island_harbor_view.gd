@@ -137,6 +137,8 @@ func _build_shore() -> void:
 				_triangles+=1
 	_surface.generate_normals()
 	shore_material=ShaderMaterial.new(); shore_material.shader=preload("res://scripts/presentation/maps/shore.gdshader")
+	# Sea-surface details belong behind atmospheric volumes.
+	shore_material.render_priority = -8
 	_add_mesh(_surface.commit(),shore_material,"ShallowsAndFoam")
 	(get_child(get_child_count()-1) as MeshInstance3D).cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
