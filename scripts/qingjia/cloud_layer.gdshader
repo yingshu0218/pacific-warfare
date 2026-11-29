@@ -33,6 +33,20 @@ vec2 random2(vec2 cell) {
 	return fract(sin(vec2(dot(cell,vec2(127.1,311.7)),dot(cell,vec2(269.5,183.3)))) * 43758.5453);
 }
 
+// Sample a broad weather field independently of puff shape. Favor a few
+// irregular groups of neighboring cells, with genuinely cloud-free gaps.
+bool has_cloud(vec2 cell, vec2 cell_random) {
+	vec2 region = (cell + vec2(9.3, 5.7)) / vec2(4.1, 3.7);
+	vec2 corner = floor(region);
+	vec2 t = fract(region);
+	t *= t * (3.0 - 2.0*t);
+	float west = mix(random2(corner).y, random2(corner + vec2(0.0,1.0)).y,t.y);
+	float east = mix(random2(corner + vec2(1.0,0.0)).y, random2(corner + vec2(1.0,1.0)).y,t.y);
+	float weather = mix(west,east,t.x);
+	float chance = mix(0.19,0.78,smoothstep(0.33,0.66,weather));
+	return random2(cell + vec2(179.0,63.0)).x < chance && cell_random.x >= 0.10;
+}
+
 float distance_to_puff(vec3 p, vec3 center, vec3 radius_m) {
 	return 1.0 - length((p-center)/radius_m);
 }
@@ -50,7 +64,7 @@ float cloud_shape(vec3 p, vec2 position, vec2 cell, vec2 random, mat2 spin, out 
 	float by = cloud_bottom + (cloud_top-cloud_bottom) * (0.15 + 0.15*random.y);
 	vec3 c = vec3(q.x, (p.y-by) * 1550.0/(cloud_top-cloud_bottom), q.y);
 	shade_ref = c;
-	if (abs(q.x)>2020.0 || abs(q.y)>1540.0 || random.x<.10) { return -1.0; }
+	if (abs(q.x)>2020.0 || abs(q.y)>1540.0) { return -1.0; }
 	float a = distance_to_puff(c, vec3(-200.0,-50.0,40.0), vec3(mix(890.0,1370.0,random.y)*wide,400.0*high,720.0*wide));
 	float b = distance_to_puff(c, vec3(-680.0,130.0+220.0*random.x,-160.0+150.0*random.y), vec3(860.0*wide,mix(390.0,615.0,random.x)*high,715.0*wide));
 	float d = distance_to_puff(c, vec3(130.0+210.0*random.y,250.0+160.0*random.y,170.0), vec3(900.0*wide,mix(475.0,650.0,random.y)*high,820.0*wide));
@@ -93,6 +107,7 @@ void fragment() {
 	vec2 shift = wind_mps * scene_time;
 	vec2 prev_cell = vec2(1e8);
 	vec2 cell_random = vec2(0.0);
+	bool cell_has_cloud = false;
 	mat2 cell_spin = mat2(vec2(1.0,0.0),vec2(0.0,1.0));
 	for (int i = 0; i < 48; i++) {
 		if (i >= sample_count || cursor >= exit_m || opacity > 0.985) { break; }
@@ -103,10 +118,15 @@ void fragment() {
 		if (any(notEqual(cell,prev_cell))) {
 			prev_cell = cell;
 			cell_random = random2(cell);
+			cell_has_cloud = has_cloud(cell, cell_random);
 			float angle = (cell_random.x-.5)*1.45;
 			float c = cos(angle);
 			float s = sin(angle);
 			cell_spin = mat2(vec2(c,s),vec2(-s,c));
+		}
+		if (!cell_has_cloud) {
+			cursor += stride;
+			continue;
 		}
 		vec3 shape_ref;
 		float shell = cloud_shape(p,place,cell,cell_random,cell_spin,shape_ref);
