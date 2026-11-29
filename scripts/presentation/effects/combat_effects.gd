@@ -128,13 +128,19 @@ func _fired(event: BattleEvent) -> void:
 		# Round velocity also includes the ship velocity, so don't use it here.
 		var axis: Vector3 = (event.data.get("muzzle_direction",Vector3.ZERO) as Vector3).normalized()
 		var width: float = clampf(caliber*53.,4.,25.)
-		var flash: Dictionary = _emit("muzzle_flash",point,axis*width*2.0,width,.16)
+		var flash: Dictionary = _emit("muzzle_flash",point,axis*width*1.55,width,.13 if main_shell else .10)
 		_set_axis(flash,axis)
-		var smoke: Dictionary = _emit("muzzle_smoke",point,axis*width*1.1+Vector3.UP*1.3,width,7.5 if main_shell else 4.4)
+		var scatter: float = (fposmod(emission_seed,1.)-.5)*.40
+		var sideways: Vector3 = axis.cross(Vector3.UP)
+		var smoke: Dictionary = _emit("muzzle_smoke",point,axis*width*1.17+sideways*width*scatter+Vector3.UP*1.55,width,7.5 if main_shell else 4.4,
+			{"proportions":Vector3(1.+scatter*.6,1.-scatter*.45,1.), "profile":event.sequence%3})
+		if not smoke.is_empty(): smoke["muzzle_scale"] = 1. if main_shell else .55
 		_set_axis(smoke,axis)
 		if main_shell:
 			# A second, slower lobe keeps the origin of each barrel's plume readable.
-			_emit("muzzle_smoke",point,axis*width*.36+Vector3.UP*2.5,width*.72,6.0)
+			var wake: Dictionary = _emit("muzzle_smoke",point,axis*width*.36-sideways*width*(.13+scatter)+Vector3.UP*2.9,width*.72,6.0,
+				{"proportions":Vector3(.84,1.15,1.),"profile":(event.sequence+1)%3})
+			_set_axis(wake,(axis+Vector3.UP*.25-sideways*scatter).normalized())
 	else:
 		_emit("flash",point,Vector3.ZERO,clampf(caliber*10,.12,4.),.09)
 	# Main-shell marks and tracers follow the fired round's actual ballistic path.
@@ -320,6 +326,7 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 			slots.append(slot)
 	active_by_group[group] += 1
 	slot.merge({"active":true,"kind":kind,"group":group,"position":point,"velocity":velocity,"size":maxf(size,.01),"age":maxf(0,elapsed_s-emission_time_s),"born_s":emission_time_s,"life":maxf(life,.01),"gravity":0.,"projectile_id":"","priority":_priority(kind),"jet":0,"seed":fposmod(emission_seed+component_index*.371,1.),"reason":"","emitter_id":"","part_id":"","owner_id":"","anchor_m":Vector3.ZERO},true)
+	slot["muzzle_scale"] = 1.
 	slot["air_tracer"] = false
 	slot["fixed_tracer"] = false
 	slot["terminal_age"] = -1.
@@ -350,7 +357,7 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 			color = Color(1,.85,.28,1)
 		"muzzle_smoke":
 			mode = 6
-			color = Color(.55,.48,.39,.92)
+			color = Color(.43,.405,.372,.88)
 		"burst":
 			mode = 7
 			var gray: float = float(style.get("darkness",.14))
@@ -358,9 +365,12 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 		"impact_smoke", "impact_dust":
 			mode = 8
 			color = Color(.22,.23,.25,.97) if kind=="impact_smoke" else Color(.59,.47,.33,.88)
-		"muzzle_flash", "blast_flash":
+		"blast_flash":
 			mode = 9
 			color = Color(1,.45,.075,1)
+		"muzzle_flash":
+			mode = 11
+			color = Color(1,.42,.075,1)
 		"blast_sparks":
 			mode = 10
 			color = Color(1,.57,.19,1)
@@ -369,7 +379,7 @@ func _emit(kind: String, point: Vector3, velocity: Vector3, size: float, life: f
 		"dust":
 			color = Color(.53,.42,.29,.68)
 	var material: ShaderMaterial = slot.material
-	material.render_priority = 2 if mode==9 else 1 if mode==10 else 0
+	material.render_priority = 2 if mode in [9,11] else 1 if mode==10 else 0
 	material.set_shader_parameter("effect_mode",mode)
 	material.set_shader_parameter("air_tracer",false)
 	material.set_shader_parameter("fixed_tracer",false)
@@ -444,12 +454,17 @@ func _draw_slot(slot: Dictionary) -> void:
 		fade = smoothstep(0.,.065,age)*pow(1.-smoothstep(.09,1.,phase),1.35)*(1.-phase*.30)
 		if muzzle:
 			var material: ShaderMaterial = slot.material
-			material.set_shader_parameter("trail_stretch",lerpf(1.7,1.,smoothstep(0.,1.6,age)))
+			var soften: float = smoothstep(.10,2.6,age)
+			var weight: float = float(slot.muzzle_scale)
+			material.set_shader_parameter("trail_stretch",lerpf(1.52,1.10,soften))
+			fade *= lerpf(.74,1.,weight)
 	elif slot.kind in DIRECTIONAL_FLASH:
 		mesh.scale = Vector3.ONE*size*(.75+phase*.63)
 		fade = 1.-smoothstep(.18,1.,phase)
 		if slot.kind == "muzzle_flash":
-			(slot.material as ShaderMaterial).set_shader_parameter("trail_stretch",1.55)
+			mesh.scale = Vector3.ONE*size*(.86+phase*.49)
+			fade = 1.-smoothstep(.20,1.,phase)
+			(slot.material as ShaderMaterial).set_shader_parameter("trail_stretch",1.34)
 	elif slot.kind=="blast_sparks":
 		mesh.scale = Vector3.ONE*size*(.32+phase*.75)
 		fade = 1.-smoothstep(.15,1.,phase)

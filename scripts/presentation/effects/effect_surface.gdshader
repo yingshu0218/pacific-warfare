@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never;
 
 // Original analytic masks. One material per reusable mesh slot; no TIME/random state.
-uniform int effect_mode = 0; // Legacy modes 0–5; muzzle 6, flak 7, impact smoke 8, flare 9, sparks 10
+uniform int effect_mode = 0; // Legacy modes 0–5; muzzle 6, flak 7, impact smoke 8, impact flare 9, sparks 10, barrel flare 11
 uniform bool tracer_residue = false; // Last traveled streak without a live head.
 uniform bool fixed_tracer = false; // High-contrast fixed aircraft gun representation.
 uniform bool air_tracer = false; // Brighter aircraft-only branch of the crossed tracer ribbons.
@@ -30,9 +30,12 @@ float cloud(vec2 p) {
 float lobed_radius(vec2 p, float profile) {
 	// Rounded, overlapping eddies with different silhouettes for each profile.
 	if (profile == 6.0) {
-		float jet = length((p-vec2(0.18,-0.13))*vec2(1.15,1.0));
-		float shoulder = length((p+vec2(0.36,0.02))*vec2(1.42,1.65));
-		return min(jet,shoulder);
+		float shape = float(burst_profile);
+		float lean = (seed-.5)*.44;
+		float jet = length((p-vec2(.12+lean,-.11+shape*.10))*vec2(1.24,1.06));
+		float shoulder = length((p+vec2(.34,-lean))*vec2(1.65,1.78));
+		float edge_lobe = length((p-vec2(-.04+lean,.37-shape*.24))*vec2(1.72+shape*.18,1.8));
+		return min(min(jet,shoulder),edge_lobe+.04);
 	}
 	if (profile == 7.0) {
 		if (burst_profile == 1) {
@@ -142,7 +145,11 @@ void fragment() {
 		float lit = smoothstep(-0.6,0.55,p.y-p.x*0.37+(grain-.5)*1.4);
 		color *= mix(.42,1.46,lit);
 		if (effect_mode == 6) {
-			color = mix(color,color*vec3(0.92,1.03,1.13),smoothstep(0.06,0.5,phase));
+			float curl = cloud(form_p*3.6+vec2(seed*21.0,seed*11.0)-vec2(.28,phase*1.28));
+			float pocket = smoothstep(.26,.60,curl);
+			mask *= mix(.67,1.0,pocket);
+			color *= mix(.73,1.19,pocket);
+			color = mix(color,color*vec3(.91,1.00,1.12),smoothstep(.06,.52,phase));
 		}
 	} else if (effect_mode == 9) {
 		float flame = length(p*vec2(.85,1.4));
@@ -151,6 +158,19 @@ void fragment() {
 		color = mix(tint.rgb,vec3(1.0,0.96,0.74),core);
 		EMISSION = color*core*.65;
 		mask = max(core,halo*.74);
+	} else if (effect_mode == 11) {
+		// Short white core at the muzzle, tapered amber lobes down the flash axis.
+		float x = p.x;
+		float f = max(0.0,x);
+		float ripple = sin(x*12.0+seed*6.2832)*0.045;
+		float flame = length(vec2((x-.12)*1.30,(p.y-ripple)*(2.5+f*1.9)));
+		float core_field = length(vec2((x+.18)*1.55,p.y*4.5));
+		float core = 1.0-smoothstep(.075,.56,core_field);
+		float halo = 1.0-smoothstep(.15,.93,flame);
+		float flank = 1.0-smoothstep(.08,.80,length((p-vec2(.27,.13+seed*.09))*vec2(2.75,4.2)));
+		mask = max(core,max(halo*.77,flank*.39));
+		color = mix(tint.rgb,vec3(1.0,.975,.89),smoothstep(.12,.8,core));
+		EMISSION = vec3(.68,.45,.19)*core*(1.0-phase*.55);
 	} else {
 		// Five short streaks share one billboard and fan outward from contact.
 		float angle = atan(p.y,p.x)+seed*6.2832;

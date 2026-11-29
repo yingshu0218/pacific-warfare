@@ -65,8 +65,20 @@ func _gun_and_wind() -> void:
 		fx.free()
 		return
 	expect(puffs[0].position==fired.position_m and puffs[0].owner_id=="" and puffs[0].size>puffs[2].size*2.5 and puffs[0].life>puffs[2].life,"Main and secondary smoke share their own real barrel origin and differ in size and lifetime")
+	var aged_session_fx: BombingEffects = _effects()
+	var late_numbered_fire: BattleEvent = fired.copy()
+	late_numbered_fire.sequence = 50001
+	aged_session_fx.consume([late_numbered_fire],1)
+	var plume_in_aged_session: Dictionary = _active(aged_session_fx,"muzzle_smoke")[0]
+	var proportions: Vector3 = plume_in_aged_session.burst_proportions
+	expect(proportions.x>=.86 and proportions.x<=1.14 and absf((plume_in_aged_session.velocity as Vector3).dot(direction.cross(Vector3.UP))) < float(puffs[0].size)*.22,"High event sequence values cannot grow visual jitter beyond the intended range")
+	aged_session_fx.free()
 	var material: ShaderMaterial = flashes[0].material
 	expect((material.get_shader_parameter("trail_axis") as Vector3).is_equal_approx(direction),"Flash uses barrel launch axis")
+	expect(int(material.get_shader_parameter("effect_mode"))==11 and float(flashes[0].life)>float(flashes[1].life) and float(flashes[0].life)<.16,"Muzzle flash uses the dedicated short white-core shader, with the secondary flash shorter than the main flash")
+	var leading_puff: ShaderMaterial = puffs[0].material
+	var shoulder_puff: ShaderMaterial = puffs[1].material
+	expect(leading_puff.get_shader_parameter("burst_profile") != shoulder_puff.get_shader_parameter("burst_profile") and puffs[0].burst_proportions != puffs[1].burst_proportions,"Main plume's leading and trailing lobes have distinct contours without adding effect slots")
 	fx.advance(.24)
 	var cloud: Dictionary = puffs[0]
 	var mesh: MeshInstance3D = cloud.mesh
