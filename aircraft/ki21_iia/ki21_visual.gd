@@ -28,10 +28,10 @@ var _marking: StandardMaterial3D
 
 func _ready() -> void:
 	_skin = _paint(Color.WHITE,true)
-	_glass = _paint(Color("3b5159"))
+	_glass = _paint(Color("465d63"))
 	_glass.roughness = .24
 	_glass.metallic = .25
-	_frame = _paint(Color("707160"))
+	_frame = _paint(Color("888775"))
 	_joint = _paint(Color("3e4837"))
 	_metal = _paint(Color("4e5149"))
 	_metal.metallic = .34
@@ -114,10 +114,10 @@ func _glazing() -> void:
 		Vector4(-5.04,.770,.473,.388),Vector4(-4.55,.802,.487,.362),Vector4(-4.10,.810,.465,.291),
 		Vector4(-3.76,.830,.404,.143),Vector4(-3.46,.871,.24,.091)]
 	var dorsal: Array[Vector4] = [
-		Vector4(-1.40,.982,.27,.04),Vector4(-1.06,.97,.365,.19),Vector4(-.61,.955,.405,.229),
-		Vector4(-.07,.921,.407,.244),Vector4(.49,.899,.403,.24),Vector4(1.04,.874,.391,.216),
-		Vector4(1.58,.826,.359,.19),Vector4(2.02,.778,.312,.147),Vector4(2.34,.752,.237,.105),
-		Vector4(2.56,.727,.124,.039)]
+		Vector4(-1.40,.982,.24,.025),Vector4(-1.04,.965,.341,.146),Vector4(-.58,.955,.386,.185),
+		Vector4(-.07,.921,.397,.199),Vector4(.49,.899,.389,.194),Vector4(1.04,.874,.371,.178),
+		Vector4(1.57,.826,.341,.163),Vector4(2.02,.778,.293,.123),Vector4(2.34,.752,.215,.078),
+		Vector4(2.56,.727,.110,.027)]
 	_glasshouse("Round glazed nose",nose,1.0)
 	_glasshouse("Stepped cockpit",flight,.74)
 	_glasshouse("Low continuous dorsal greenhouse",dorsal,.74)

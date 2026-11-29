@@ -40,8 +40,8 @@ const TAIL: Array = [
 	[4.79,8.22,.80,.373,.085],[4.88,8.34,.40,.376,.077],[4.89,8.47,.15,.377,.063]]
 # Canopy crown heights and widths. Side sills are sampled from the fuselage.
 const CANOPY: Array = [
-	[-7.00,1.16,0.44,0.0,0.0],[-6.46,1.80,0.69,0.0,0.0],[-6.12,1.98,0.79,0.0,0.0],
-	[-5.56,2.02,0.83,0.0,0.0],[-4.76,1.98,0.82,0.0,0.0],[-4.20,1.85,0.74,0.0,0.0],
+	[-7.00,1.16,0.44,0.0,0.0],[-6.46,1.74,0.69,0.0,0.0],[-6.12,1.90,0.79,0.0,0.0],
+	[-5.56,1.94,0.83,0.0,0.0],[-4.76,1.91,0.82,0.0,0.0],[-4.20,1.80,0.74,0.0,0.0],
 	[-3.70,1.57,0.59,0.0,0.0],[-3.30,1.26,0.23,0.0,0.0]]
 const NACELLE: Array = [
 	[-1.80,0.0,0.78,0.79,0.79],[-1.57,0.0,0.89,0.88,0.89],[-0.80,0.0,0.93,0.91,0.93],
@@ -210,6 +210,7 @@ func _build_glazing() -> void:
 		for j: int in range(CANOPY.size() - 1):
 			G.rod(skin,"CanopyMainLongitudinal",_canopy_point(CANOPY[j][0],i),_canopy_point(CANOPY[j + 1][0],i),0.020,materials.frame)
 	var tail: Node3D = fixed(damage_modules.tail,"TailGlazing")
+	G.arch(tail,"TailGlazingCollar",TAIL_GLASS,8.72,0.055,materials.frame)
 	G.part(tail,"OriginalTailCone",G.loft(TAIL_GLASS,8.68,9.54,Color.WHITE,Color("e0e8e8")),materials.glass)
 	for z: float in [8.73,9.04,9.33]: G.arch(tail,"TailConeFrame",TAIL_GLASS,z,0.03,materials.frame)
 	for a: float in [0.0,PI*0.33,PI*0.67,PI,PI*1.33,PI*1.67]:
@@ -218,7 +219,8 @@ func _build_glazing() -> void:
 	dorsal_cover = G.group(damage_modules.center,"DorsalSlidingHood")
 	var hood: Array = [[-3.25,1.18,0.035,0.025,0.0],[-2.90,1.18,0.40,0.38,0.0],[-2.35,1.18,0.48,0.58,0.0],[-1.70,1.18,0.32,0.40,0.0],[-1.45,1.18,0.025,0.025,0.0]]
 	G.part(dorsal_cover,"Hood",G.loft(hood,-3.25,-1.45,Color.WHITE,Color.WHITE,Vector4.ZERO,false),materials.glass)
-	G.arch(dorsal_cover,"HoodFrame",hood,-2.35,0.03,materials.frame)
+	for z: float in [-2.73,-2.35,-1.88]:
+		G.arch(dorsal_cover,"HoodFrame",hood,z,0.022,materials.frame)
 	G.sphere(skin,"DorsalRim",Vector3(0.46,0.06,0.82),Vector3(0,1.24,-2.34),materials.frame)
 	G.sphere(skin,"DorsalOpeningShadow",Vector3(0.39,0.062,0.72),Vector3(0,1.25,-2.34),materials.dark)
 	for side: float in [-1.0,1.0]:

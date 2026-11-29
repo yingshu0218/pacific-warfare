@@ -50,8 +50,6 @@ func _ready() -> void:
 	_set_batch_paint(Color("b6bbbe"),Color("a7adb0"))
 	var fuselage: Node3D = GEO.group(self,"PressurizedFuselage")
 	_blended_shell(fuselage,"AluminumShell",BODY)
-	paint.glass.albedo_color=Color("344d57")
-	paint.glass.roughness=.26
 	_nose_windows(fuselage)
 	_detail_fuselage(fuselage)
 	var wing: Node3D = GEO.group(self,"HighAspectMainplane")
@@ -164,13 +162,16 @@ func _nose_windows(host: Node3D) -> void:
 func _detail_fuselage(host: Node3D) -> void:
 	for z: float in [-10.40,-6.55,-2.76,2.16,6.45,9.69,12.20]:
 		GEO.arch(host,"SkinJoin",BODY,z,.019,paint.panel)
-	# Neutral low fairing forms identify the standard exterior in profile.
+	# Shallow silhouette features only, seated on the continuous shell.
 	for z: float in [-8.15,4.73]:
 		var row: Array = GEO.sample(BODY,z)
-		_ellipsoid(host,"UpperExteriorFairing",Vector3(.67,.31,.79),Vector3(0,row[1]+row[3]-.08,z),paint.metal)
+		var width: float = .72 if z < 0.0 else .62
+		_ellipsoid(host,"UpperExteriorCollar",Vector3(width+.07,.13,.85),Vector3(0,row[1]+row[3]-.10,z),paint.panel)
+		_ellipsoid(host,"UpperExteriorFairing",Vector3(width,.31,.78),Vector3(0,row[1]+row[3]-.065,z),paint.metal)
 	for z: float in [-7.78,4.36]:
 		var row: Array = GEO.sample(BODY,z)
-		_ellipsoid(host,"LowerExteriorFairing",Vector3(.60,.28,.65),Vector3(0,row[1]-row[4]+.12,z),paint.metal)
+		_ellipsoid(host,"LowerExteriorCollar",Vector3(.67,.12,.72),Vector3(0,row[1]-row[4]+.09,z),paint.panel)
+		_ellipsoid(host,"LowerExteriorFairing",Vector3(.59,.26,.64),Vector3(0,row[1]-row[4]+.07,z),paint.metal)
 	for side: float in [-1.,1.]:
 		_ellipsoid(host,"ObservationBlister",Vector3(.18,.29,.33),Vector3(side*1.64,.07,4.54),paint.glass)
 		GEO.rod(host,"BellyClosureLine",Vector3(side*.55,-1.58,-5.40),Vector3(side*.55,-1.58,2.26),.016,paint.seam)

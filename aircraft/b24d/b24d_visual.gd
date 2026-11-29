@@ -17,7 +17,7 @@ func _ready() -> void:
 	olive = _paint(Color("4e5542"))
 	pale = _paint(Color("777c74"))
 	dark = _paint(Color("222a2d"))
-	glass = _paint(Color("465d63"))
+	glass = _paint(Color("4a636c"))
 	glass.roughness = 0.23
 	frame = _paint(Color("606653"))
 	blue = _paint(Color("2c4059"))
@@ -65,17 +65,18 @@ func build_body() -> void:
 			window("Cockpit side pane",cabin,j,j+1,a,a+3)
 	for a: int in [2,6]:
 		window("Cockpit windscreen",cabin,0,1,a,a+4)
-	var bump := SphereMesh.new()
-	bump.radius=0.41
-	bump.height=0.82
-	bump.radial_segments=24
-	bump.rings=10
-	var blister := _mesh("Low rooftop glazing",bump,glass)
-	blister.position=Vector3(0,1.40,-4.62)
-	blister.scale=Vector3(1,0.56,1.13)
-	var back := square(stations.slice(14),0.48)
-	for a: int in [0,6,12,18]:
-		window("Tail enclosure pane",back,1,3,a,a+5)
+	# Low capped dorsal housing and a separately readable transparent tail enclosure.
+	var crown: Array[Vector4] = [
+		Vector4(-5.12,1.40,.08,.015),Vector4(-5.01,1.40,.36,.18),
+		Vector4(-4.77,1.41,.46,.25),Vector4(-4.50,1.41,.45,.23),
+		Vector4(-4.23,1.40,.34,.14),Vector4(-4.12,1.39,.06,.015)]
+	var crown_rings := square(crown,.88)
+	_loft("Low dorsal housing",crown_rings,frame)
+	for lane: int in [0,4,8]:
+		window("Dorsal dome pane",crown_rings,1,4,lane,lane+4)
+	var back := square(stations.slice(13),0.48)
+	for a: int in [0,3,6,9,12,15,18,21]:
+		window("Tail enclosure pane",back,1,4,a,a+3)
 	for side: float in [-1,1]:
 		box("Waist observation recess",Vector3(side*0.953,0.16,4.05),Vector3(0.025,0.43,0.70),dark).rotation.y=side*-0.07
 		box("Waist metal sill",Vector3(side*0.955,-0.055,4.05),Vector3(0.026,0.029,0.72),frame).rotation.y=side*-0.07
