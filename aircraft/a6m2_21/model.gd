@@ -1,7 +1,7 @@
 extends "res://aircraft/scripts/aircraft_builder.gd"
 ## Independent, non-simulated exterior of an early Model 21, in model-space metres.
 
-const PAINT := Color("bebda8")
+const PAINT := Color("b9b8ab")
 const GEAR := preload("res://aircraft/visual_study/gear_pose.gd")
 var gear_pivots: Array[Node3D] = []
 
@@ -14,8 +14,8 @@ func _configure() -> void:
 		"height_m": 3.51,
 		"top_color": PAINT,
 		"bottom_color": PAINT,
-		"frame_color": Color("aaa990"),
-		"seam_color": Color("858472"),
+		"frame_color": Color("a7a699"),
+		"seam_color": Color("858578"),
 		"vertex_paint_wings": true,
 		"piecewise_wing_profile": true,
 	}
@@ -68,12 +68,12 @@ func _build_model() -> void:
 
 	_add_extruded_side_shape(self, "Fin", PackedVector2Array([
 		Vector2(3.04, 1.80), Vector2(3.42, 2.13), Vector2(3.62, 2.51),
-		Vector2(3.79, 3.16), Vector2(3.89, 3.43), Vector2(4.02, 3.51),
-		Vector2(4.13, 3.46), Vector2(4.20, 3.28), Vector2(4.37, 2.47),
+		Vector2(3.76, 3.14), Vector2(3.85, 3.38), Vector2(3.95, 3.47),
+		Vector2(4.06, 3.51), Vector2(4.17, 3.44), Vector2(4.24, 3.27), Vector2(4.37, 2.47),
 		Vector2(4.50, 1.86)
 	]), .139, materials["top"])
 	_add_hinged_fin_rudder("Fabric rudder", PackedVector2Array([
-		Vector2(4.02, 3.473), Vector2(4.12, 3.453), Vector2(4.21, 3.26),
+		Vector2(4.06, 3.465), Vector2(4.15, 3.427), Vector2(4.23, 3.27),
 		Vector2(4.36, 2.49), Vector2(4.49, 1.89), Vector2(4.34, 1.91),
 		Vector2(4.19, 2.49), Vector2(4.08, 3.16)
 	]), 4.17, 2.45, materials["control"], .143)
@@ -87,12 +87,12 @@ func _build_model() -> void:
 		landing_gear.get_node("Main gear right"),
 		GEAR.move_about_attachment(landing_gear.get_node("Tail wheel assembly"), Vector3(0., .359, -.16)),
 	]
-	_add_beam(self, "Radio mast", Vector3(0, 2.40, -.09), Vector3(0, 2.91, -.013), .030, materials["frame"], .019, 10)
-	_add_beam(self, "Aerial wire", Vector3(0, 2.91, -.013), Vector3(0, 3.46, 4.055), .0045, materials["dark_steel"], .0045, 6)
+	_add_beam(self, "Radio mast", Vector3(0, 2.08, .115), Vector3(0, 2.79, .205), .030, materials["frame"], .019, 10)
+	_add_beam(self, "Aerial wire", Vector3(0, 2.79, .205), Vector3(0, 3.47, 4.055), .0045, materials["dark_steel"], .0045, 6)
 
 func _add_nose() -> void:
 	var cowl := _material(Color("272c2e"), .06, .48)
-	_add_cowling(-4.13, -3.40, 1.82, .574, .564, cowl, "Early black cowling")
+	_add_cowling(-4.13, -3.24, 1.82, .582, .572, cowl, "Early black cowling")
 	_add_annulus(self, "Recessed intake lip", .487, .361, 1.82, -4.134, cowl)
 	_add_cylinder(self, "Shadow behind intake", .477, .020, Vector3(0, 1.82, -3.98), materials["black"], "z", 48)
 	var blades := _material(Color("96958e"), .33, .44)
@@ -106,22 +106,25 @@ func _add_nose() -> void:
 	_add_cylinder(self, "Lower intake shadow", .095, .018, Vector3(0, 1.294, -4.085), materials["black"], "z", 24)
 
 func _add_early_canopy() -> void:
+	# Closed single-seat canopy: a steep windscreen, sliding hood, and short rear quarter glazing.
+	# The opaque spine begins just behind the wing root, well ahead of the fin.
 	var glazing: Array[Vector4] = [
-		Vector4(2.05, .265, .051, -2.31), Vector4(2.07, .33, .280, -2.13),
-		Vector4(2.075, .407, .475, -1.84), Vector4(2.077, .442, .499, -1.51),
-		Vector4(2.08, .435, .491, -1.02), Vector4(2.091, .415, .433, -.58),
-		Vector4(2.105, .376, .345, -.20), Vector4(2.104, .295, .215, .29),
-		Vector4(2.100, .203, .082, .57), Vector4(2.077, .075, .013, .725)
+		Vector4(2.045, .276, .045, -2.33), Vector4(2.068, .332, .255, -2.13),
+		Vector4(2.077, .393, .460, -1.89), Vector4(2.076, .428, .495, -1.68),
+		Vector4(2.077, .431, .496, -1.31), Vector4(2.085, .420, .473, -1.05),
+		Vector4(2.082, .364, .338, -.68), Vector4(2.079, .278, .191, -.27),
+		Vector4(2.071, .166, .057, -.055), Vector4(2.055, .074, .013, .04)
 	]
-	_add_canopy(glazing, "Framed Model 21 glazing", materials["frame"], 8)
-	_add_cockpit_interior(Vector3(0, 2.038, -1.19), .34, .43, _material(Color("535d45"), .0, .75))
+	_add_canopy(glazing, "Framed Model 21 glazing", materials["frame"], 6)
+	_add_cockpit_interior(Vector3(0, 2.038, -1.39), .31, .40, _material(Color("535d45"), .0, .75))
 	for side: float in [-1.0, 1.0]:
 		var rail: PackedVector3Array
-		for i in range(32):
-			var f := i / 31.0
-			var station := _sample_station(glazing, lerpf(-2.19, .61, f))
+		for i in range(29):
+			var f := i / 28.0
+			var station := _sample_station(glazing, lerpf(-2.21, -.13, f))
 			rail.append(Vector3(side * station.y * .886, station.x + station.z * .464 + .007, station.w))
-		_add_tube_line(self, "Longitudinal canopy frame", rail, .013, materials["frame"])
+		_add_tube_line(self, "Longitudinal canopy frame", rail, .011, materials["frame"])
+
 
 func _add_panel_line(side: float, span: float, start: float, finish: float, label: String, radius: float = .003) -> void:
 	var points: PackedVector3Array
