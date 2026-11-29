@@ -1,5 +1,6 @@
 extends SceneTree
 const PREVIEW := preload("res://scenes/qingjia/qj04_island.tscn")
+const OLD_MAIN_AREA_M2 := 4619389.57465
 var checks := 0
 var failures := 0
 func _initialize() -> void: call_deferred("_run")
@@ -8,6 +9,19 @@ func _run() -> void:
 	root.add_child(map)
 	var chart: Dictionary = map.terrain
 	var source: Dictionary = chart.source
+	var double_signed_area_m2 := 0.0 # Verified against the pre-expansion shoreline.
+	var coastline: Array = chart.islands[0].outline
+	for i: int in coastline.size():
+		var a: Vector3 = coastline[i]
+		var b: Vector3 = coastline[(i+1)%coastline.size()]
+		double_signed_area_m2 += a.x*b.z-b.x*a.z
+	expect(absf(absf(double_signed_area_m2)*.5/OLD_MAIN_AREA_M2-2.)<.001,"The main island has twice its previous horizontal land area")
+	for island: Dictionary in chart.islands.slice(1):
+		var a := PackedVector2Array()
+		var b := PackedVector2Array()
+		for p: Vector3 in coastline: a.append(Vector2(p.x,p.z))
+		for p: Vector3 in island.outline: b.append(Vector2(p.x,p.z))
+		expect(Geometry2D.intersect_polygons(a,b).is_empty(),"Satellite island stays separate: "+island.id)
 	var seen := {}
 	var remaining: Array = source.roads.duplicate()
 	var first: Dictionary = remaining.pop_front()
@@ -24,7 +38,7 @@ func _run() -> void:
 			changed = true
 			for p: Array in road.points_m:
 				seen[SimData.vec3(p)] = true
-	expect(chart.islands.size()==4 and source.roads.size()==24 and remaining.is_empty(),"All 24 paths connect within the main island network")
+	expect(chart.islands.size()==4 and source.roads.size()==25 and remaining.is_empty(),"All 25 paths connect within the main island network")
 	var facades := {}
 	for obj: Dictionary in source.objects:
 		if not obj.has("frontage_m"): continue
@@ -69,7 +83,7 @@ func _run() -> void:
 	expect(paving.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and paving.mesh.get_surface_count()==1,"Paving is one non-shadowing visual mesh")
 	for id: String in ["shrine_honden","shrine_haiden","shrine_office","shrine_store",
 			"upland_weather","upland_keeper","upland_water_house","upland_rest",
-			"east_reclamation","east_cargo_annex","hospital_main","fire_station","supply_store"]:
+			"south_cargo_quay","south_cargo_annex","hospital_main","fire_station","supply_store"]:
 		expect(chart.solids.any(func(v:Dictionary)->bool: return v.id==id),"Compiled chart contains "+id)
 	expect(map.island_view.statistics.canvas_tents == 8,"Eight individually shaped canvas tents")
 	expect(map.island_view.statistics.small_support == 3,"Three support cottages")
@@ -83,8 +97,8 @@ func _run() -> void:
 		expect(TerrainQueries.height_data(chart,at) <= at.y+.15, "Campus footing sits at terrain grade: "+row.id)
 		if style == "wood_hall":
 			expect(float(row.visual_size_m[0]) >= 21.0,"Traditional larger building is distinguishable")
-	var port := TerrainQueries.hit_data(chart,Vector3(1199,30,198),Vector3(1199,-5,198),true)
-	expect(str(port.get("target_id",""))=="east_reclamation" and float(port.position_m.y)>5.,"Concrete extension is a contiguous solid surface")
+	var port := TerrainQueries.hit_data(chart,Vector3(-120,30,1128),Vector3(-120,-5,1128),true)
+	expect(str(port.get("target_id",""))=="south_cargo_quay" and float(port.position_m.y)>5.,"Concrete extension is a contiguous solid surface")
 	var props: Node3D = map.island_view.get_node("StaticCoastalScenery")
 	expect(props.get_child_count()==2 and props.find_children("*","CollisionObject3D",true,false).is_empty(),"Two non-interactive shore exhibits")
 	for i: int in range(source.viewpoints.size()):

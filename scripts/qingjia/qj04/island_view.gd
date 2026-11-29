@@ -5,6 +5,11 @@ const FIXED := preload("res://scenes/qingjia/qj04_props/permanent_concrete.tscn"
 var batch_heading := Basis.IDENTITY
 var batch_origin := Vector3.ZERO
 var angled := false
+var port_decks: Array[Dictionary] = []
+
+func build(data: Dictionary) -> void:
+	port_decks.assign(data.source.objects.filter(func(row: Dictionary) -> bool: return row.kind == "quay" and str(row.id).begins_with("south_")))
+	super.build(data)
 
 func _object(obj: Dictionary) -> void:
 	batch_origin = SimData.vec3(obj.position_m)
@@ -58,12 +63,12 @@ func _road(road: Dictionary) -> void:
 	for p: Array in points:
 		var point := SimData.vec3(p)
 		var radius := float(road.width_m)*.49
-		point.y = TerrainQueries.height_data(terrain,point)+.25
+		point.y = _visual_grade(point)+.25
 		for x: int in 12:
 			var a := point+Vector3(cos(TAU*x/12.0)*radius,0,sin(TAU*x/12.0)*radius)
 			var b := point+Vector3(cos(TAU*(x+1)/12.0)*radius,0,sin(TAU*(x+1)/12.0)*radius)
-			a.y = TerrainQueries.height_data(terrain,a)+.245
-			b.y = TerrainQueries.height_data(terrain,b)+.245
+			a.y = _visual_grade(a)+.245
+			b.y = _visual_grade(b)+.245
 			_tri(point,a,b,base)
 
 func _strip(a: Vector3,b: Vector3,s: Vector3,width: float,height: float,color: Color) -> void:
@@ -74,8 +79,12 @@ func _strip(a: Vector3,b: Vector3,s: Vector3,width: float,height: float,color: C
 
 func _visual_grade(p: Vector3) -> float:
 	var y := TerrainQueries.height_data(terrain,p)
-	if p.x > 1055 and p.x < 1214 and p.z > 63 and p.z < 236:
-		y = maxf(y,6.12)
+	if p.z > 1016. and p.z < 1155.:
+		for deck: Dictionary in port_decks:
+			var center := SimData.vec3(deck.position_m)
+			var half := SimData.vec3(deck.size_m)*.5
+			if absf(p.x-center.x)<=half.x and absf(p.z-center.z)<=half.z:
+				y = maxf(y,center.y+half.y*2.)
 	return y
 
 func _build_civil_and_shrine_details() -> void:
@@ -241,18 +250,24 @@ func _torii(p: Vector3,wood: Color,roof: Color) -> void:
 	_box(p+Vector3(0,4.86,0),Vector3(.66,.86,.17),wood.lightened(.23))
 
 func _build_harbor_details() -> void:
-	# QJ04 replaces the old short apron dressing; geometry comes from its chart.
 	_surface_start()
 	_build_shore_berth()
-	# Lower service marina lies outside both deck footprints, connected by a stair.
-	for i: int in range(10):
-		var x := 1309.65+float(i)*1.5
-		_box(Vector3(x,5.41-float(i)*.54,239),Vector3(1.49,.75,4.3),Color("877e70"))
-	_small_boat(Vector3(1371,.20,220),13.0,4.0,Color("ad9270"))
-	_small_boat(Vector3(1372,.20,256),11.,3.5,Color("788482"))
-	_small_boat(Vector3(1401,.20,323),32.,7.3,Color("66757a"))
-	_cargo_coaster(Vector3(1327,0,175))
-	_surface_finish("QJ04_EastPort_Berths",true)
+	# Low timber landing and two fishing boats; the commercial basin moved south.
+	for x: int in range(1094,1130,2):
+		_box(Vector3(x,1.24,175),Vector3(.10,.07,7.),Color("6e5947"))
+		if x%6==0:
+			for side: float in [-1.,1.]:
+				_box(Vector3(x,.72,175+side*3.25),Vector3(.41,2.4,.43),Color("665549"))
+	_small_boat(Vector3(1135,.18,185),10.,3.2,Color("ad9270"))
+	_small_boat(Vector3(1147,.18,213),12.,3.6,Color("788482"))
+	_surface_finish("QJ04_EastLanding",true)
+
+	_surface_start()
+	for deck: Dictionary in port_decks:
+		if deck.id == "south_port_link":
+			continue
+		_dress_main_quay(deck,deck.id == "south_cargo_quay")
+	_surface_finish("QJ04_SouthPort",true)
 
 ## Cross sections share their edge vertices; no stacked top surfaces at bends.
 func shore_berth_sections() -> Array[Dictionary]:
@@ -319,11 +334,10 @@ func _build_shore_berth() -> void:
 		var a: Vector3 = sections[k].sea
 		var b: Vector3 = sections[k].land
 		_quad(a,b,Vector3(b.x,-.85,b.z),Vector3(a.x,-.85,a.z),facing)
-	statistics["east_shore_berth_m"] = span
+	statistics["east_landing_length_m"] = span
 
-func _cargo_coaster(p: Vector3) -> void:
+func _cargo_coaster(p: Vector3,hull: Color) -> void:
 	# A non-interactive coastal freighter silhouette provides scale at the freight berth.
-	var hull := Color("435560")
 	var rail := Color("aeaaa0")
 	var deck := Color("817364")
 	var outline: Array[Vector2] = [
@@ -348,35 +362,58 @@ func _cargo_coaster(p: Vector3) -> void:
 		_box(p+Vector3(x,7.6,20.35),Vector3(.8,.66,.14),Color("434e55"))
 
 func _port_hardscape() -> void:
-	var seam := Color("76786d")
-	var edge := Color("515a55")
-	var paint := Color("c5b994")
-	# Concrete panels and traffic strip cover the deeper cargo deck, not the basin.
-	for x: int in range(1122,1308,20):
-		_box(Vector3(x,6.222,204),Vector3(.15,.025,176),seam)
-	for z: int in range(116,300,18):
-		_box(Vector3(1216,6.232,z),Vector3(185,.025,.15),seam)
-	for z: int in range(119,301,16):
-		_box(Vector3(1302,6.244,z),Vector3(.29,.035,10),paint)
-		_box(Vector3(1308.4,6.48,z),Vector3(.58,.72,.68),edge)
-		_box(Vector3(1310.4,3.82,z),Vector3(.9,3.12,1.35),edge.darkened(.36))
-	# Freight is grouped farther inland, leaving a clear strip alongside the water.
-	for zone: Vector2 in [Vector2(1167,125),Vector2(1176,240),Vector2(1235,182)]:
-		for i: int in 14:
-			var x: float = zone.x+float(i%5)*5.8
-			var z: float = zone.y+float((i/5)%2)*5.0
-			_crate(Vector3(x,7.0+float(i/10)*1.7,z),4.9,Color("947a55").lightened(.046*(i%5)))
-	for z: float in [141.,218.,283.]:
-		var bronze := Color("988060")
-		for dx: float in [-4.9,4.9]:
-			_box(Vector3(1283+dx,11.8,z),Vector3(1.05,11.4,1.2),bronze)
-			_box(Vector3(1283+dx,6.45,z),Vector3(3.1,.63,5.9),edge)
-		_box(Vector3(1297,17.45,z),Vector3(39.5,.89,.71),bronze.lightened(.12))
-		_box(Vector3(1312,14.9,z),Vector3(.19,4.7,.22),edge)
-	# South service pier: simple joints, darker cap and an unbroken mooring edge.
-	for x: int in range(1240,1361,15):
-		_box(Vector3(x,5.612,326),Vector3(.17,.036,23.3),seam)
-		_box(Vector3(x,6.02,337.2),Vector3(.77,1.02,1.12),edge)
+	# Road and service markings are part of the destination quays, not the former east port.
+	for deck: Dictionary in port_decks:
+		if deck.id == "south_port_link":
+			continue
+		var p := SimData.vec3(deck.position_m)
+		var s := SimData.vec3(deck.size_m)
+		var y := p.y+s.y+.035
+		var seam := Color("767c72")
+		for x: int in range(16,int(s.x),18):
+			_box(Vector3(p.x-s.x*.5+x,y,p.z),Vector3(.13,.025,s.z-2.),seam)
+		for z: int in range(12,int(s.z),16):
+			_box(Vector3(p.x,y,p.z-s.z*.5+z),Vector3(s.x-2.,.026,.13),seam)
+		var edge := p.z+s.z*.5
+		for x: int in range(12,int(s.x)-5,15):
+			_box(Vector3(p.x-s.x*.5+x,y+.017,edge-8.),Vector3(8.8,.036,.39),Color("c8bb98"))
+
+func _dress_main_quay(deck: Dictionary, freight: bool) -> void:
+	var p := SimData.vec3(deck.position_m)
+	var s := SimData.vec3(deck.size_m)
+	var y := p.y+s.y
+	var z_edge := p.z+s.z*.5
+	var iron := Color("515950")
+	_box(Vector3(p.x,y-.23,z_edge+.15),Vector3(s.x,.45,.40),Color("727c76"))
+	for off: int in range(10,int(s.x)-8,15):
+		var x := p.x-s.x*.5+off
+		_box(Vector3(x,y+.39,z_edge-1.65),Vector3(.69,.82,.70),iron)
+		_box(Vector3(x,y-2.1,z_edge+.52),Vector3(1.18,3.1,.98),iron.darkened(.25))
+	if not freight:
+		# No gameplay or weapon mounting. Distinguish the two terminals by silhouette.
+		_moored_coaster(Vector3(p.x+19,0,z_edge+15.),Color("68756e"))
+		for x: float in [-72.,-39.,12.,66.]:
+			_box(Vector3(p.x+x,y+.64,z_edge-27.),Vector3(12.,1.28,4.4),Color("7d816f"))
+		return
+	_moored_coaster(Vector3(p.x-9,0,z_edge+13.),Color("435560"))
+	for cx: float in [-71.,-15.,59.]:
+		for i: int in range(12):
+			_crate(Vector3(p.x+cx+i%4*6.2,y+.85+(1.7 if i>=8 else 0.),p.z+4.+(int(i/4)%2)*4.8),5.2,Color("9f8260").lightened(.051*(i%4)))
+	for x: float in [-76.,0.,74.]:
+		var root := Vector3(p.x+x,y,z_edge-21.)
+		var ochre := Color("978365")
+		for dx: float in [-4.2,4.2]:
+			_box(root+Vector3(dx,5.1,0),Vector3(1.06,10.2,1.28),ochre)
+			_box(root+Vector3(dx,.31,0),Vector3(2.85,.62,5.6),iron)
+		_box(root+Vector3(0,10.37,9.),Vector3(.89,1.01,36.),ochre.lightened(.16))
+		_box(root+Vector3(0,8.45,25.),Vector3(.20,3.4,.20),iron)
+
+func _moored_coaster(p: Vector3, hull: Color) -> void:
+	batch_origin = p
+	batch_heading = Basis(Vector3.UP,PI*.5)
+	angled = true
+	_cargo_coaster(p,hull)
+	angled = false
 
 func _landing_details() -> void:
 	for i: int in 21:

@@ -61,7 +61,7 @@ func _hud() -> void:
 	list.add_theme_constant_override("separation",8)
 	panel.add_child(list)
 	var label := Label.new()
-	label.text = "青岬岛镇   /   QJ04"
+	label.text = "青钾岛   /   QJ04"
 	label.add_theme_font_size_override("font_size",23)
 	list.add_child(label)
 	picker = OptionButton.new()
@@ -82,8 +82,9 @@ func show_view(index: int) -> void:
 	var focus := SimData.vec3(row.focus_m)
 	camera.position = eye
 	camera.look_at(focus)
+	cloud_layer.visible = not row.get("clear_chart",false)
 	camera.fov = 53.0 if row.id in ["overview","above_clouds"] else 55.0
-	camera.near = maxf(.4,minf(18,eye.distance_to(focus)*.004))
+	camera.near = maxf(.4,minf(160.,eye.distance_to(focus)*.04)) if row.get("clear_chart",false) else maxf(.4,minf(18.,eye.distance_to(focus)*.004))
 	speed_mps = clampf(eye.distance_to(focus)*.23,29,1000)
 	atmosphere.update_observer(camera.position)
 	selection = index
