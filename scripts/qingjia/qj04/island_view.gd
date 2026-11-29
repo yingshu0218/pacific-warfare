@@ -69,6 +69,10 @@ func _object(obj: Dictionary) -> void:
 			_camp_house(row,style=="camp_two")
 		"port_warehouse":
 			_port_warehouse(row)
+		"fish_factory", "ice_plant", "factory_store":
+			_factory_hall(row,style)
+		"net_workshop", "joinery_shop", "pottery_shop":
+			_street_workshop(row,style)
 		"wood_hall":
 			_timber_hall(row)
 		_:
@@ -76,6 +80,89 @@ func _object(obj: Dictionary) -> void:
 				row.id = "shrine"
 			super._object(row)
 	angled = false
+
+func _factory_hall(row: Dictionary,style: String) -> void:
+	var p := SimData.vec3(row.position_m)
+	var s := SimData.vec3(row.size_m)
+	var base := Color(str(row.color))
+	var hx := s.x*.5
+	var hz := s.z*.5
+	var plinth := float(row.foundation_bottom_m)
+	_box(Vector3(p.x,(plinth+p.y)*.5,p.z),Vector3(s.x,p.y-plinth,s.z),Color("8c8773"))
+	_box(p+Vector3.UP*s.y*.5,s,base)
+	_box(p+Vector3.UP*.4,Vector3(s.x+.1,.8,s.z+.1),base.darkened(.23))
+	var sheet := Color("646d66") if style=="fish_factory" else Color("746e60")
+	var roof_pieces := 4 if style=="fish_factory" else (2 if style=="ice_plant" else 1)
+	for i: int in roof_pieces:
+		var x0 := -hx+float(i)*s.x/roof_pieces
+		var x1 := -hx+float(i+1)*s.x/roof_pieces
+		var peak := x0+(x1-x0)*.79
+		var h := s.y + (2.6 if style=="fish_factory" else 1.7)
+		var a := p+Vector3(x0,s.y,-hz-.33)
+		var b := p+Vector3(peak,h,-hz-.33)
+		var c := p+Vector3(x1,s.y,-hz-.33)
+		var d := Vector3(0,0,s.z+.66)
+		_quad(a,b,b+d,a+d,sheet)
+		_quad(b,c,c+d,b+d,sheet.darkened(.18))
+		_tri(a,c,b,base)
+		_tri(a+d,b+d,c+d,base.darkened(.09))
+		if style=="fish_factory":
+			var dir:= (c-b).normalized()
+			var band := b+dir*.4
+			_quad(band,band+dir*.96,band+dir*.96+d,band+d,Color("98a79b"))
+	var count := 5 if style=="fish_factory" else 3
+	for i: int in count:
+		var x := -hx+(float(i)+.5)*s.x/count
+		_box(p+Vector3(x,2.25,hz+.06),Vector3(4.3,4.2,.17),Color("51564d"))
+		_box(p+Vector3(x,4.56,hz+.07),Vector3(4.64,.34,.19),base.lightened(.09))
+		for j: int in 3:
+			_box(p+Vector3(x+float(j-1)*1.1,s.y*.66,hz+.065),Vector3(.91,1.13,.13),Color("748681"))
+	_box(p+Vector3(0,4.56,hz+1.18),Vector3(s.x*.89,.21,2.5),sheet)
+	if style=="fish_factory":
+		for point: Vector3 in [p+Vector3(-20,0,-11),p+Vector3(14,0,-11)]:
+			_rod(point+Vector3.UP*(s.y-.8),point+Vector3.UP*(s.y+5.7),.49,Color("7d6859"))
+			_rod(point+Vector3.UP*(s.y+5.4),point+Vector3.UP*(s.y+5.65),.58,Color("5e5c54"))
+	elif style=="ice_plant":
+		_box(p+Vector3(-8,s.y+1.2,-3.9),Vector3(3.7,2.4,5.9),sheet.darkened(.2))
+		_box(p+Vector3(10,s.y+1.35,6),Vector3(6.,.43,4.3),Color("999785"))
+	for i: int in 4:
+		_crate(p+Vector3(-hx+4.+float(i)*2.9,.9,hz+2.25),2.38,Color("98805e").darkened(.045*float(i%2)))
+
+func _street_workshop(row: Dictionary,style: String) -> void:
+	var p := SimData.vec3(row.position_m)
+	var s := SimData.vec3(row.size_m)
+	var base := Color(str(row.color))
+	var plinth := float(row.foundation_bottom_m)
+	var hx := s.x*.5
+	var hz := s.z*.5
+	_box(Vector3(p.x,(plinth+p.y)*.5,p.z),Vector3(s.x,p.y-plinth,s.z),Color("8c8773"))
+	_box(p+Vector3.UP*s.y*.5,s,base)
+	var roof := Color("686255") if style!="pottery_shop" else Color("8d6e5a")
+	var a := p+Vector3(-hx-.36,s.y,-hz-.42)
+	var b := p+Vector3(hx+.36,s.y,-hz-.42)
+	var c := p+Vector3(0,s.y+1.36,-hz-.42)
+	var d := Vector3(0,0,s.z+.84)
+	_quad(a,c,c+d,a+d,roof)
+	_quad(c,b,b+d,c+d,roof.darkened(.12))
+	_tri(a,b,c,base)
+	_tri(a+d,c+d,b+d,base.darkened(.12))
+	_box(p+Vector3(0,1.35,hz+.067),Vector3(s.x*.56,2.55,.16),Color("51534b"))
+	_box(p+Vector3(0,2.93,hz+.61),Vector3(s.x*.80,.18,1.48),roof)
+	for x: float in [-hx*.86,hx*.86]:
+		_box(p+Vector3(x,1.45,hz+.18),Vector3(.16,2.89,.16),Color("766959"))
+	if style=="net_workshop":
+		for k: int in 5:
+			_rod(p+Vector3(-2.+k*.61,.51,hz+.16),p+Vector3(-2.+k*.61,2.28,hz+.18),.04,Color("b19b73"))
+		for j: int in 4:
+			_rod(p+Vector3(-2.2,.63+j*.43,hz+.17),p+Vector3(.65,.63+j*.43,hz+.17),.038,Color("b29c74"))
+	elif style=="joinery_shop":
+		_box(p+Vector3(.83,.79,hz+.30),Vector3(2.6,.16,.42),Color("9e8061"))
+		for k: int in 3:
+			_box(p+Vector3(.83,.91+k*.09,hz+.33),Vector3(2.3,.09,.21),base.lightened(.12*k))
+	else:
+		_box(p+Vector3(.75,.67,hz+.30),Vector3(2.9,.14,.50),Color("8c7457"))
+		for k: int in 4:
+			_box(p+Vector3(-.15+.59*k,.91,hz+.34),Vector3(.40,.38,.34),Color("a07659").lightened(.08*(k%2)))
 
 func _tri(a: Vector3,b: Vector3,c: Vector3,color: Color) -> void:
 	if angled:
@@ -137,6 +224,7 @@ func _visual_grade(p: Vector3) -> float:
 func _build_civil_and_shrine_details() -> void:
 	_surface_start()
 	_civic_details()
+	_industry_frontage()
 	_frontages()
 	_shrine_precinct()
 	_port_hardscape()
@@ -156,6 +244,24 @@ func _build_civil_and_shrine_details() -> void:
 	statistics["frontage_houses"] = terrain.source.objects.filter(func(o:Dictionary)->bool: return o.has("frontage_m")).size()
 	statistics["infill_houses"] = terrain.source.objects.filter(func(o:Dictionary)->bool: return o.get("infill",false)).size()
 	_build_concrete_yards()
+	
+func _industry_frontage() -> void:
+	for row: Dictionary in terrain.source.objects:
+		if not row.has("access_m"):
+			continue
+		var at := SimData.vec3(row.position_m)
+		var touch := SimData.vec3(row.access_m)
+		var toward := Vector3(touch.x-at.x,0,touch.z-at.z).normalized()
+		var visual: Array = row.visual_size_m
+		var front := at+toward*(float(visual[2])*.50+.4)
+		var is_factory := str(row.kind)=="warehouse"
+		var width := (float(visual[0])*.42 if is_factory else 1.35)
+		var segments := maxi(1,ceili(front.distance_to(touch)/3.8))
+		for i: int in segments:
+			var a := front.lerp(touch,float(i)/segments)
+			var b := front.lerp(touch,float(i+1)/segments)
+			_strip(a,b,toward.cross(Vector3.UP),width,.17,Color("989385") if is_factory else Color("b8a586"))
+
 
 func _build_airfield_details() -> void:
 	_surface_start()

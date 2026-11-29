@@ -136,7 +136,6 @@ func _cottage(at: Vector2,yaw: float,style: int) -> void:
 
 func _hamlet(row: Dictionary) -> void:
 	var at := _v(row.origin_xz)
-	_path(row.trail,3.6,"9a8d71")
 	for v: Array in row.cottages:
 		_cottage(at+Vector2(v[0],v[1]),float(v[2]),int(v[3]))
 	if row.orchard:
@@ -156,7 +155,6 @@ func _hamlet(row: Dictionary) -> void:
 			_box(group,p+Vector3.UP*.55,Vector3(3.,1.1,2.1),"9a8160")
 
 func _camp() -> void:
-	_path(layout.camp.access,4.3,"8f8669")
 	for v: Array in layout.camp.stores:
 		var at := _v(v)
 		var n := Node3D.new()
@@ -172,8 +170,6 @@ func _camp() -> void:
 	_box(group,center+Vector3(.86,6.66,0),Vector3(1.72,1.13,.075),"9b826b")
 
 func _ridge() -> void:
-	_path(layout.uplands.trail,2.6,"948365")
-	_path(layout.uplands.shelter_trail,2.5,"8c7b63")
 	var foot := _land(_v(layout.uplands.lookout_xz))
 	for x: float in [-2.4,2.4]:
 		for z: float in [-2.4,2.4]:

@@ -45,7 +45,7 @@ func _run() -> void:
 			changed = true
 			for p: Array in road.points_m:
 				seen[SimData.vec3(p)] = true
-	expect(chart.islands.size()==4 and source.roads.size()==26 and remaining.is_empty(),"All 26 paths connect within the main island network")
+	expect(chart.islands.size()==4 and source.roads.size()==32 and remaining.is_empty(),"All 32 paths connect within the main island network")
 	var facades := {}
 	for obj: Dictionary in source.objects:
 		if not obj.has("frontage_m"): continue
