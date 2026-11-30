@@ -6,6 +6,8 @@ const MAIN_ART := preload("res://assets/naval/weapons/armory/jp_takao_203mm_rebu
 const HALF_LENGTH: float = 101.88
 const HALF_BEAM: float = 10.365
 const DRAFT: float = 6.32
+const AFT_HOUSE_ROOF: float = 9.44
+const CENTER_HOUSE_ROOF: float = 10.24
 const CONTOUR: Array[Vector4] = [
 	Vector4(-HALF_LENGTH,0.02,9.45,0.02),Vector4(-100,1.23,9.26,0.36),
 	Vector4(-97,2.46,8.99,1.26),Vector4(-92,3.94,8.50,2.70),
@@ -128,9 +130,18 @@ func _silhouettes() -> void:
 			var p := Vector3(side*7.38,9.46,z)
 			_pipe("Outboard silhouette platform",p-Vector3.UP*1.28,2.8,1.79,1.58,1.06,_steel)
 			_octagon("Small exterior cover",p,3.5,1.55,4.4,0.62,_upper)
-		_octagon("Aviation deck rail seat",Vector3(side*4.78,7.11,30.6),2.45,1.53,8.85,0.65,_steel)
-		_spar("Aviation deck handling beam",Vector3(side*3.25,7.93,24.6),Vector3(side*6.26,7.93,33.0),0.41,_dark)
-	_octagon("Raised aft aviation deck",Vector3(0,7.78,30.4),12.9,1.84,15.1,1.9,_steel)
+	_takao_aircraft_area()
+
+func _takao_aircraft_area() -> void:
+	# Static exhibit trim on the existing roof; no inferred handling mechanism.
+	var top: float = AFT_HOUSE_ROOF + .13
+	var pos := Vector3(0,AFT_HOUSE_ROOF+.055,33.15)
+	_octagon("TakaoAviationFloor",pos,11.95,.15,8.22,.83,_deck,.98)
+	for side: float in [-1.0,1.0]:
+		_box("TakaoInsetStrip", Vector3(side*2.85,top+.034,33.08),Vector3(.13,.082,6.66),_upper)
+		_box("TakaoOuterTrim", Vector3(side*5.25,top+.031,33.15),Vector3(.10,.072,6.42),_steel)
+		for z: float in [30.05,36.05]:
+			_octagon("TiedownRelief", Vector3(side*4.25,top+.06,z),.46,.12,.50,.12,_dark)
 	_spar("After mast handling boom",Vector3(0,16.0,40.7),Vector3(-4.99,13.4,22.7),0.35,_dark)
 
 
@@ -148,10 +159,7 @@ func _deck_details() -> void:
 				var v: Vector3 = start.lerp(finish,float(i)/count)
 				_spar("Deck stanchion",v,v+Vector3.UP,0.10,_steel)
 		for z: float in [-1.6,7.2]:
-			var p := Vector3(side*6.14,10.08,z)
-			_octagon("Boat cradle",p,2.08,0.51,6.78,0.47,_dark)
-			_octagon("Ship launch",p+Vector3.UP*0.64,2.15,0.91,7.28,0.74,_upper)
-			_octagon("Launch shadow",p+Vector3.UP*1.14,1.38,0.18,5.56,0.51,_dark)
+			_takao_boat(side, z, 1.0 if z < 0 else .91)
 		_spar("Foredeck chain silhouette",Vector3(side*0.81,_deck_height(-87)+0.08,-87),Vector3(side*1.03,_deck_height(-97)+0.08,-97),0.16,_dark)
 		for z: float in [-87.0,-81.0,87.0,93.0]:
 			var p := Vector3(side*2.25,_deck_height(z)+0.30,z)
@@ -159,6 +167,41 @@ func _deck_details() -> void:
 	_octagon("Foredeck windlass cover",Vector3(0,_deck_height(-87)+0.40,-87),3.25,0.84,2.65,0.46,_steel)
 	_spar("Stern staff",Vector3(0,4.95,98.7),Vector3(0,8.85,98.7),0.12,_steel)
 	_spar("Bow staff",Vector3(0,9.23,-94.1),Vector3(0,12.4,-94.1),0.095,_steel)
+
+
+func _takao_boat(side: float, z: float, proportion: float) -> void:
+	var x: float = side*6.03
+	var support_top: float = CENTER_HOUSE_ROOF+.19
+	for offset: float in [-1.43,1.43]:
+		_box("TakaoBoatCradle",Vector3(x,CENTER_HOUSE_ROOF+.09,z+offset),Vector3(1.42,.20,.48),_dark)
+	var design: PackedVector2Array = PackedVector2Array([
+		Vector2(0,-1), Vector2(.68,-.70), Vector2(.99,-.21), Vector2(.93,.48),
+		Vector2(.57,.86), Vector2(0,.91), Vector2(-.57,.86), Vector2(-.93,.48),
+		Vector2(-.99,-.21), Vector2(-.68,-.70)])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for j: int in range(design.size()):
+		var a: Vector2 = design[j]*Vector2(.98,3.46*proportion)
+		var b: Vector2 = design[(j+1)%design.size()]*Vector2(.98,3.46*proportion)
+		var low_a := Vector3(a.x*.54,0,a.y*.85)
+		var low_b := Vector3(b.x*.54,0,b.y*.85)
+		var up_a := Vector3(a.x,.76,a.y)
+		var up_b := Vector3(b.x,.76,b.y)
+		var inside_a := Vector3(a.x*.85,.71,a.y*.86)
+		var inside_b := Vector3(b.x*.85,.71,b.y*.86)
+		var outward := Vector3(a.x+b.x,0,a.y+b.y)
+		_quad(st,low_a,low_b,up_b,up_a,outward)
+		_quad(st,up_a,up_b,inside_b,inside_a,Vector3.UP)
+		var floor_a := Vector3(a.x*.64,.40,a.y*.76)
+		var floor_b := Vector3(b.x*.64,.40,b.y*.76)
+		_quad(st,inside_a,inside_b,floor_b,floor_a,-outward)
+		_tri(st,Vector3(0,.40,0),floor_a,floor_b,Vector3.UP)
+		_tri(st,Vector3.ZERO,low_a,low_b,Vector3.DOWN)
+	_commit("TakaoBoatShell",st,_upper)
+	(_group.get_child(-1) as Node3D).position = Vector3(x,support_top,z)
+	for offset: float in [-1.16,.05,1.08]:
+		_box("BoatBench",Vector3(x,support_top+.56,z+offset*proportion),Vector3(1.18,.13,.18),_deck)
 
 
 func _underwater() -> void:
