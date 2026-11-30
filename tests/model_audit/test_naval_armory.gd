@@ -178,6 +178,11 @@ func _verify_jp_coverage(shelf: Node3D) -> void:
 			expect(not candidate.is_empty() and shelf.is_rebuilt(candidate), "Coverage target is independently built")
 			if entry.review == "standalone_available" and not candidate.is_empty():
 				expect(jp[entry.reference].tips == candidate.tips, "Confirmed shape has same display tip count")
+		if entry.get("reuse_scope","") == "appearance_family_only":
+			expect(entry.review == "standalone_available" and str(entry.get("source","")).begins_with("https://"),
+				"Art family reuse carries its source")
+			expect(not entry.has("station") and not entry.has("mounted"),
+				"Art family reuse cannot assert host placement")
 		if entry.review != "standalone_available":
 			expect(not entry.note.is_empty(), "Uncertain mapping is distinguished from available art")
 	expect(archive.is_empty(), "Every archived Japanese reference is accounted for")

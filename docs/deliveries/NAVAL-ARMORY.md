@@ -69,3 +69,8 @@
 - [Fujimi 加贺中途岛外观](https://www.fujimimokei.com/item/items/4968728433622/sp/)和[翔鹤开战外观](https://www.fujimimokei.com/item/items/4968728433691/sp/)都把同系列罩型列为带隔烟罩 A1 改2。加贺旧带罩记录因此关联现有航母圆罩游戏资产，避免重复造模；两舰的展品和安装关系不更改。
 - 独立补作阿贺野级九八式 8 厘米双联的外观。型号依据 [Fujimi 阿贺野](https://www.fujimimokei.com/item/items/4968728433264/sp/) 和 [Hasegawa 模型厂公布的套件记录](https://www.hasegawa-model.co.jp/hsite/wp-content/uploads/2014/08/nr1409.pdf)。以同一套件的[包装成品外观插图](https://hs-tamtam.co.jp/images/public/products/4967834400894.jpg)保留较低的前肩与紧凑抬高的后罩。非测绘、无内部或功能，不把秋月的 10 厘米外形缩小来冒充。
 - 22 条日军旧展件有 16 条找到可复核独立外观、6 条仍是待核候选。晚期利根资料只作类型交叉对照；不借晚期定稿项目中 1942 年的展位。舰船和战斗数据未改。
+
+## 剩余六项逐项复核
+- 秋月和长门的两条旧轻炮现在关联同一个九六式露天双联独立外观，粒度为外观家族。[秋月试航原照](https://commons.wikimedia.org/wiki/File:Akizuki.jpg)只支持早期露天轻件大形，结合[竣工期模型](https://www.fujimimokei.com/item/items/4968728451336/sp/)及[早期型号资料](https://dokumen.pub/imperial-japanese-navy-destroyers-1919-1945-2-asashio-to-tachibana-classes.html)判断家族；[长门1944年10月的厂家资料](https://www.fujimimokei.com/item/items/4968728433660/sp/)明列九六式双联。实舰照片与厂家模型均不等于本项目的装配验收。这两条未造重复网格，旧记录未改为可用。
+- 利根两件依然待核。舷侧用早期成品模型记录及晚期厂家型号信息交叉比较，但未查询到能同时验证1942年与具体盖型的照片。桥侧未从1942年的原照区分小型双联的具体子型。
+- 翔鹤小口径罩不能直接归到现有开放防盾，厂家只支持带盾/不带盾大类；旧驱逐舰设备的通用外壳仍是装饰，不能按等价件结案。四条均不进入装舰范围。22 条中 18 条有对应独立外观，4 条仍待核；瑞凤专用附件另列。

@@ -1,5 +1,5 @@
 {
-  "scope": "现有日军旧展件逐项对照；不是服役配置清单，不改变装备索引与舰船资产。",
+  "scope": "日军旧展件与游戏独立外观的对照，按外观家族记录；不确认实舰装配和舰上位置，不改变舰船或实际展品索引。",
   "archive_review": [
     {
       "reference": "jp_type3_127mm_c_twin",
@@ -84,26 +84,33 @@
       "reference": "jp_tone_waist_twin_gallery",
       "review": "candidate_only",
       "asset": "jp_type89_127mm_twin_open",
-      "note": "Fujimi 晚期利根明确另一种（非全罩）的八九式大类；游戏为1942代表外观，暂不凭晚期资料给具体旧展位确认罩型。",
-      "source": "https://www.fujimimokei.com/item/items/4968728433752/sp/"
+      "note": "1942年5月至6月的成品模型记录与晚期厂家材料都支持12.7厘米双联大类，但早期照片不能清楚区分现有盖型；保留比较项，不定稿。",
+      "source": "https://www.fujimimokei.com/item/items/4968728433752/sp/",
+      "supporting_source": "https://buton.sakura.ne.jp/tone01.html"
     },
     {
       "reference": "jp_tone_bridge_twin_gallery",
       "review": "candidate_only",
       "asset": "jp_type96_25mm_twin_rebuilt",
-      "note": "旧展位没有型号，待核展览年份及罩形。"
+      "note": "利根1942照片辨不清桥侧轻件子型；早晚期资料不可混用。未把双联数目当作25毫米的识别证据。",
+      "source": "https://commons.wikimedia.org/wiki/File:Tone_1942.jpg"
     },
     {
       "reference": "jp_akizuki_waist_twin_gallery",
-      "review": "candidate_only",
+      "review": "standalone_available",
       "asset": "jp_type96_25mm_twin_rebuilt",
-      "note": "旧展位没有型号，待核试航时期的外观。"
+      "note": "1942年秋月试航侧照显示舯部露天轻件外形；结合竣工期模型与早期型资料，仅关联九六式露天双联家族，不据此确认准确展位和罩形。",
+      "reuse_scope": "appearance_family_only",
+      "source": "https://commons.wikimedia.org/wiki/File:Akizuki.jpg",
+      "supporting_source": "https://www.fujimimokei.com/item/items/4968728451336/sp/"
     },
     {
       "reference": "jp_nagato_waist_twin_gallery",
-      "review": "candidate_only",
+      "review": "standalone_available",
       "asset": "jp_type96_25mm_twin_rebuilt",
-      "note": "旧展位没有型号，不能仅凭两根炮管认定。"
+      "note": "长门1944年10月至最终时期的模型厂资料明列九六式25毫米双联。关联现有游戏独立外观家族，不判定该旧展位的位置或护罩。",
+      "reuse_scope": "appearance_family_only",
+      "source": "https://www.fujimimokei.com/item/items/4968728433660/sp/"
     },
     {
       "reference": "jp_shokaku_type89_open",
@@ -126,7 +133,7 @@
       "reference": "jp_shokaku_type96_smoke",
       "review": "candidate_only",
       "asset": "jp_type96_25mm_triple_hooded",
-      "note": "现有顶罩只能作造型对照；小罩草稿未通过史料对照，不算完成。",
+      "note": "翔鹤厂家资料能区分带盾与无盾家族，但不能区分开放防盾和此旧件的近圆形隔烟罩；保留圆罩为比较项。",
       "source": "https://www.fujimimokei.com/item/items/4968728600512/"
     }
   ],
