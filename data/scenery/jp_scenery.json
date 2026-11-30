@@ -1,0 +1,87 @@
+{
+  "models": [
+    {
+      "id": "timber_lodging",
+      "label": "木构合宿屋",
+      "category": "地面建筑",
+      "scene": "res://assets/architecture/jp_ground/timber_lodging.tscn",
+      "note": "低矮瓦顶和外廊，以住宿建筑外观来区分工作间。"
+    },
+    {
+      "id": "lattice_workshop",
+      "label": "格栅工作间",
+      "category": "地面建筑",
+      "scene": "res://assets/architecture/jp_ground/lattice_workshop.tscn",
+      "note": "沿街格栅、挑檐和木门，适合小镇商住街区。"
+    },
+    {
+      "id": "raised_storehouse",
+      "label": "架空仓房",
+      "category": "地面建筑",
+      "scene": "res://assets/architecture/jp_ground/raised_storehouse.tscn",
+      "note": "石墩与抬高木台，适合物资仓储的外观。"
+    },
+    {
+      "id": "jp_port_quay_straight",
+      "label": "石砌直岸码头",
+      "category": "码头构件",
+      "scene": "res://assets/scenery/jp_port/jp_port_quay_straight.tscn",
+      "note": "石砌岸壁与铺地分层，可作码头直段。"
+    },
+    {
+      "id": "jp_port_quay_corner",
+      "label": "石砌转角码头",
+      "category": "码头构件",
+      "scene": "res://assets/scenery/jp_port/jp_port_quay_corner.tscn",
+      "note": "和直段同材质，提供岸壁转折的外观。"
+    },
+    {
+      "id": "jp_port_wood_pier",
+      "label": "木质栈桥",
+      "category": "码头构件",
+      "scene": "res://assets/scenery/jp_port/jp_port_wood_pier.tscn",
+      "note": "木板桥面和深色桩柱，是小码头独立构件。"
+    },
+    {
+      "id": "jp_port_cargo_props",
+      "label": "木箱与帆布货堆",
+      "category": "码头构件",
+      "scene": "res://assets/scenery/jp_port/jp_port_cargo_props.tscn",
+      "note": "低矮货堆、木箱和覆盖物，用于港口静态布景。"
+    },
+    {
+      "id": "jp_port_breakwater",
+      "label": "石砌防波堤",
+      "category": "码头构件",
+      "scene": "res://assets/scenery/jp_port/jp_port_breakwater.tscn",
+      "note": "辨识点是低矮步道和两侧错落护岸石，作为独立码头外观。"
+    },
+    {
+      "id": "jp_port_beacon",
+      "label": "港口小灯塔",
+      "category": "码头构件",
+      "scene": "res://assets/scenery/jp_port/jp_port_beacon.tscn",
+      "note": "浅色塔身、窄灯室和铜绿顶；灯室仅为外观，没有导航运作。"
+    }
+  ],
+  "archive": [
+    {
+      "label": "旧青岬建筑：营区及民生建筑",
+      "category": "地面建筑",
+      "path": "res://scripts/qingjia/qj04/zones_view.gd",
+      "note": "原地图程序生成的建筑保留原样，未从旧场景裁出网格。"
+    },
+    {
+      "label": "旧青岬码头：岸壁及港区",
+      "category": "码头构件",
+      "path": "res://scripts/qingjia/qj04/island_view.gd",
+      "note": "仍属于旧地图，供下一轮摆放时对照。"
+    },
+    {
+      "label": "旧港湾码头几何",
+      "category": "码头构件",
+      "path": "res://scripts/map02/quay_geometry.gd",
+      "note": "旧程序生成岸壁与新独立构件分开保存。"
+    }
+  ]
+}
