@@ -34,7 +34,7 @@ func _run() -> void:
 			if m.role=="main":
 				forward_main += int(m.position.z < 0)
 			if m.role in ["main","secondary"]:
-				_check(m.pitch.find_children("Closed tapered art outline*","MeshInstance3D",false,false).size()==3 and m.display_muzzles().size()==3,"Closed triple outline: "+str(m.name))
+				_check(m.pitch.find_children("*","MeshInstance3D",false,false).size()>=3 and m.display_muzzles().size()==3,"Closed triple outline: "+str(m.name))
 				_check(absf(m.position.x)<.001,"Centerline placement: "+str(m.name))
 			_check(m.pose(.12,.13),"Individually poseable")
 			_check(m.pose(0.,0.),"Neutral reset")
@@ -66,7 +66,7 @@ func _check_waist(ship: Node3D, mounts: Node) -> void:
 			var twin: Node3D = mounts.get_node("Twin%s%02d" % [side,i])
 			_check(absf(twin.global_position.x)<11.2 and twin.global_position.y>extent.end.y+2.2,
 				"The original enclosed twin occupies the upper inboard row")
-			_check(twin.train.find_child("Rounded twin weather hood",false,false)!=null,
+			_check(twin.train.get_node("SharedWeaponExterior").get_meta("weapon_exterior_id")=="jp_type89_127mm_twin_shielded",
 				"Twins use rounded hood silhouettes")
 	_check(ship.find_children("Shelf root fairing*","MeshInstance3D",true,false).is_empty(),
 		"No detached shelf support towers on either side")

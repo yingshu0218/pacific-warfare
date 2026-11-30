@@ -105,3 +105,23 @@ func _forecastle_finish() -> void:
 		_quad(fore,Vector3(-wa,a.z+.032,a.x),Vector3(wa,a.z+.032,a.x),
 			Vector3(wb,b.z+.032,b.x),Vector3(-wb,b.z+.032,b.x),Vector3.UP)
 	_commit("Inset steel forecastle finish",fore,_paint("636c71"))
+
+
+func _aft_steel_finish(name_: String, start_z: float, edge_gap: float, lift: float, paint: Material) -> void:
+	# The overlay follows the common class shell. Each refit chooses its own
+	# apron boundary, material, and small offset from the weather deck.
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := _stations()
+	for i: int in range(rows.size()-1):
+		var a: Vector4 = rows[i]
+		var b: Vector4 = rows[i+1]
+		if b.x <= start_z:
+			continue
+		if a.x < start_z:
+			a = a.lerp(b, inverse_lerp(a.x, b.x, start_z))
+		var wa: float = maxf(.01, a.y-edge_gap)
+		var wb: float = maxf(.01, b.y-edge_gap)
+		_quad(surface,Vector3(-wa,a.z+lift,a.x),Vector3(wa,a.z+lift,a.x),
+			Vector3(wb,b.z+lift,b.x),Vector3(-wb,b.z+lift,b.x),Vector3.UP)
+	_commit(name_,surface,paint)

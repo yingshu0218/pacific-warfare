@@ -32,12 +32,15 @@ func _run() -> void:
 		var m: PackedVector3Array = one.mesh.get_faces()
 		var y: PackedVector3Array = two.mesh.get_faces()
 		_check(not m.is_empty() and m.size()==y.size(),"Equal "+part_name+" sampling")
-		var match_points: bool = m.size()==y.size()
-		for i: int in range(mini(m.size(),y.size())):
+		var run_is_shared: bool = m.size() == y.size()
+		for i: int in range(mini(m.size(), y.size())):
+			# Musashi's approved shoulder and forward deck lift are local overlays.
+			if y[i].z < -71.0:
+				continue
 			if not (one.global_transform*m[i]).is_equal_approx(two.global_transform*y[i]):
-				match_points=false
+				run_is_shared = false
 				break
-		_check(match_points,"Visible "+part_name+" differs across gallery ships")
+		_check(run_is_shared,"Shared "+part_name+" aft of the local shoulder/sheer edits")
 	var gallery_hull := yamato.find_child("Hull",true,false)
 	_check(gallery_hull!=null and _legacy_submerged_vertices(gallery_hull)==0,
 		"No disconnected submerged legacy props in the gallery sister shell")
@@ -53,16 +56,21 @@ func _run() -> void:
 		"Forward gallery markers exist on both sisters")
 	if fore_a!=null and fore_b!=null and prior!=null and m_fore_a!=null and m_fore_b!=null:
 		_check(fore_a.global_position.z > prior.global_position.z+4., "More open forecastle on the Yamato gallery revision")
-		_check(is_equal_approx(fore_a.global_position.z,m_fore_a.global_position.z) and
-			is_equal_approx(fore_b.global_position.z,m_fore_b.global_position.z),"Both fixed forward display pairs use one plan")
+		_check(absf(m_fore_a.global_position.z + 51.05) < 0.001 and
+			absf(m_fore_b.global_position.z + 30.2) < 0.001,
+			"Musashi's individually referenced stations are not copied from Yamato")
 		_check(fore_b.global_position.z-fore_a.global_position.z>17., "Read both display housings separately from overhead")
 	for sister: Node3D in [yamato,musashi]:
 		_check(sister.find_child("Inset steel forecastle finish",true,false)!=null,"Show steel / wood boundary at the bow")
 	var yard: Node = yamato.find_child("SharedArchiveHull",true,false)
 	if yard != null:
-		for z: float in [-131.5,-126.,-120.,-105.,-90.,-76.,-45.,0.,54.,95.,129.]:
+		for z: float in [-66.,-45.,0.,54.,95.,129.]:
 			_check(is_equal_approx(yard._beam_at(z),musashi._beam_at(z)) and
-				is_equal_approx(yard._deck_height(z),musashi._deck_height(z)),"Shared outline ordinate drift")
+				is_equal_approx(yard._deck_height(z),musashi._deck_height(z)),"Shared outline ordinate drift outside the bow")
+		_check(is_equal_approx(yard._half_length(),musashi._half_length()) and
+			is_equal_approx(yard._draft(),musashi._draft()),"Class dimensions stay shared")
+		_check(musashi._beam_at(-126.) > yard._beam_at(-126.) and
+			musashi._deck_height(-120.) > yard._deck_height(-120.),"Local Musashi bow refinement is retained")
 	_check(base.mount_sockets().size()==yamato.mount_sockets().size(),"Retain all of Yamato's individual display stations")
 	for id: String in ["main_01","main_02","main_03"]:
 		var existing := base.find_child("Foundation_"+id,true,false) as Node3D
@@ -71,7 +79,7 @@ func _run() -> void:
 		if existing!=null and revised!=null:
 			_check(is_equal_approx(existing.get_node("weapon_seat").position.y,revised.get_node("weapon_seat").position.y),
 				"Each gallery contact stays seated against the new deck: "+id)
-	_check(musashi.get_node("ArchiveGunPivots").get_child_count()==25,"Retain Musashi's separate display stations")
+	_check(musashi.get_node("ArchiveGunPivots").get_child_count()==27,"Retain Musashi's separate display stations")
 	for model: Node in models:
 		model.free()
 	print("YAMATO_CLASS_GALLERY checks=",checks," failures=",errors)

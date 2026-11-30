@@ -12,19 +12,4 @@ func _section(row: Vector4, side: float) -> PackedVector3Array:
 func _hull() -> void:
 	super._hull()
 	# The aft aviation working surface is steel, not a continuation of the wood deck.
-	const AFT_FINISH_START: float = 79.0
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rows: Array[Vector4] = _stations()
-	for i: int in range(rows.size() - 1):
-		var a: Vector4 = rows[i]
-		var b: Vector4 = rows[i + 1]
-		if b.x <= AFT_FINISH_START:
-			continue
-		if a.x < AFT_FINISH_START:
-			a = a.lerp(b, inverse_lerp(a.x, b.x, AFT_FINISH_START))
-		var wa: float = maxf(0.01, a.y - 0.04)
-		var wb: float = maxf(0.01, b.y - 0.04)
-		_quad(surface, Vector3(-wa, a.z + 0.03, a.x), Vector3(wa, a.z + 0.03, a.x),
-			Vector3(wb, b.z + 0.03, b.x), Vector3(-wb, b.z + 0.03, b.x), Vector3.UP)
-	_commit("Steel aviation deck finish", surface, _paint("646b6e"))
+	_aft_steel_finish("Steel aviation deck finish",79.0,.04,.03,_paint("646b6e"))

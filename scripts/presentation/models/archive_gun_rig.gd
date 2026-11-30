@@ -21,8 +21,8 @@ var neutral_train_to_pitch: Vector3
 var preview_tips: Array[Marker3D] = []
 
 static func attach(ship: Node3D, id: String, requested_role: String, train_at: Vector3,
-		elevation_at: Vector3, forward: Vector3, train_parts: Array, elevation_parts: Array) -> Node3D:
-	if elevation_parts.is_empty():
+		elevation_at: Vector3, forward: Vector3, train_parts: Array, elevation_parts: Array, build_empty: bool = false) -> Node3D:
+	if elevation_parts.is_empty() and not build_empty:
 		return null
 	var frame := ship.get_node_or_null("ArchiveGunPivots") as Node3D
 	if frame == null:

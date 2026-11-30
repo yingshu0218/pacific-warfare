@@ -5,6 +5,7 @@ const MAIN_CENTERS: Array[float] = [-51.05, -30.2, 64.0]
 const INNER_STATIONS: Array[Vector2] = [Vector2(12.2,15.9),Vector2(21.1,18.0),Vector2(30.4,15.9)]
 const OUTER_STATIONS: Array[float] = [5.3,15.4,20.5,27.2]
 const OUTER_DECK_Y := 13.18
+const MOUNTS := preload("res://assets/naval/weapons/shared_exterior/mount_catalog.gd")
 const POSE := preload("res://scripts/presentation/models/archive_gun_rig.gd")
 
 var rim: StandardMaterial3D
@@ -25,7 +26,7 @@ func _ready() -> void:
 	canvas = _paint("7a7464")
 	_group = _layer("Musashi continuous sheer")
 	_hull()
-	_aft_deck_finish()
+	_aft_steel_finish("Aft aircraft handling steel deck",AFT_STEEL_Z,.05,.035,_paint("5e676c"))
 	_group = _layer("Forecastle planking and fittings")
 	_weather_rails(.84,4.0)
 	_draw_planks()
@@ -50,23 +51,6 @@ func _stations() -> Array[Vector4]:
 		var rise: float = smoothstep(-129.,-120.,row.x) * (1.0-smoothstep(-114.,-71.,row.x))
 		stations.append(Vector4(row.x,row.y*(1.0+.16*shoulder),row.z+.24*rise,row.w))
 	return stations
-
-func _aft_deck_finish() -> void:
-	var deck_art := SurfaceTool.new()
-	deck_art.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rows: Array[Vector4] = _stations()
-	for i: int in range(rows.size()-1):
-		var a: Vector4 = rows[i]
-		var b: Vector4 = rows[i+1]
-		if b.x <= AFT_STEEL_Z:
-			continue
-		if a.x < AFT_STEEL_Z:
-			a = a.lerp(b,inverse_lerp(a.x,b.x,AFT_STEEL_Z))
-		var wa: float = maxf(.01,a.y-.05)
-		var wb: float = maxf(.01,b.y-.05)
-		_quad(deck_art,Vector3(-wa,a.z+.035,a.x),Vector3(wa,a.z+.035,a.x),
-			Vector3(wb,b.z+.035,b.x),Vector3(-wb,b.z+.035,b.x),Vector3.UP)
-	_commit("Aft aircraft handling steel deck",deck_art,_paint("5e676c"))
 
 func _draw_planks() -> void:
 	var mesh := SurfaceTool.new()
@@ -403,97 +387,22 @@ func _provisional_rim(p: Vector3, side: float) -> void:
 func _exhibit(id: String, role: String, p: Vector3, shape: Vector3, rise: float, front: Vector3,bars: int,open: bool) -> void:
 	var collar := _pipe("Static display collar",p+Vector3.UP*rise*.50,rise,shape.x*.43,shape.x*.42,1.,_dark)
 	collar.set_meta("exhibit_owner",id)
-	var c := GCase.new()
-	c.center=p+Vector3.UP*(rise+shape.y*.5)
-	c.width=shape.x
-	c.height=shape.y
-	c.length=shape.z
-	c.front=front
-	var lateral := Vector3(front.z,0,-front.x)
-	var start: int = _group.get_child_count()
-	if not open:
-		if role=="dedicated_aa":
-			_rounded_aa_outline(c,bars==2)
-		else:
-			_dated_enclosure(c)
-		for side: float in [-1.,1.]:
-			var at: Vector3 = c.center+lateral*side*c.width*.45-front*c.length*.20+Vector3.UP*c.height*.14
-			if role != "dedicated_aa":
-				_gallery("Side instrument hood",at,shape.x*.16,shape.y*.37,shape.z*.20,_steel)
-				_spar("Recessed housing roof handhold",at+Vector3.UP*c.height*.37-front*c.length*.11,
-					at+Vector3.UP*c.height*.37+front*c.length*.11,shape.x*.009,rim)
-	else:
-		_gallery("Open display pedestal",c.center-Vector3.UP*shape.y*.27,shape.x*.86,shape.y*.45,shape.z*.92,_steel)
-		_box("Open silhouette crosspiece",c.center-front*.18,Vector3(shape.z*.52,shape.y*.62,shape.x*.54),_upper)
-		for side: float in [-1.,1.]:
-			var at: Vector3 = c.center+lateral*side*shape.x*.42-front*.4
-			_gallery("Open outline seat relief",at-Vector3.UP*.13,.28,.21,.37,_steel)
-	var faces: Array = _group.get_children().slice(start)
-	var lines: Array[Node3D] = []
-	var caps: Array[Node3D] = []
-	var pivot := c.center+front*shape.z*.29
-	var exposure: float = 1.17 if role == "main" else (.85 if role=="secondary" else (.96 if bars==2 else .69))
-	for i: int in range(bars):
-		var a: Vector3 = pivot+lateral*shape.x*.235*(i-(bars-1)*.5)
-		var b: Vector3 = a+front*shape.z*exposure
-		var d: Vector3 = b-a
-		var item := _pipe("Closed tapered art outline",a.lerp(b,.50),d.length(),shape.x*.048,shape.x*.032,1.,_steel)
-		item.quaternion=Quaternion(Vector3.UP,d.normalized())
-		lines.append(item)
-		var cap := _pipe("Recessed outline end",b+front*.01,.027,shape.x*.027,shape.x*.027,1.,_dark)
-		cap.quaternion = item.quaternion
-		caps.append(cap)
-	var rig: Node3D = POSE.attach(self,id,role,p+Vector3.UP*rise,pivot,front,faces,lines)
-	for i: int in range(lines.size()):
-		caps[i].reparent(lines[i],true)
-	# Only the gallery pose ranges are defined here, not combat or historic limits.
+	var scene: PackedScene
+	match role:
+		"main": scene = MOUNTS.MAIN
+		"secondary": scene = MOUNTS.SECONDARY
+		_: scene = MOUNTS.TWIN_SHIELDED if bars == 2 else (MOUNTS.LIGHT_OPEN if open else MOUNTS.LIGHT_HOODED)
+	var center: Vector3 = p + Vector3.UP * rise
+	var rig: Node3D = POSE.attach(self,id,role,center,center,front,[],[],true)
+	var art: Node3D = MOUNTS.bind(scene,"SharedWeaponExterior",rig.train,rig.pitch)
+	rig.neutral_train_to_pitch = rig.pitch.position
+	var spec: Array = art.PROFILES[art.variant]
+	for i: int in range(int(spec[0])):
+		var endpoint := Marker3D.new()
+		endpoint.position = Vector3((i-(int(spec[0])-1)*0.5)*float(spec[1]),0,-float(spec[4]))
+		rig.pitch.add_child(endpoint)
+		rig.preview_tips.append(endpoint)
+	# Gallery display ranges only, not operational limits.
 	var exhibit_yaw: float = float({"Main01":38.,"Main02":33.,"Main03":40.,
 		"SecondaryForward":43.,"SecondaryAft":43.}.get(id,36.))
 	rig.set_game_profile(rig.game_reach,exhibit_yaw,0.,rad_to_deg(rig.pitch_max_rad))
-
-func _rounded_aa_outline(c: GCase, twin: bool) -> void:
-	var shell := SurfaceTool.new()
-	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var lateral := Vector3(c.front.z,0,-c.front.x)
-	var rows: Array[Vector2] = [Vector2(-.48,1.0),Vector2(.05,.97),Vector2(.36,.76),Vector2(.50,.61)]
-	for i: int in range(rows.size()-1):
-		for j: int in range(16):
-			var a: float = TAU*float(j)/16.0
-			var b: float = TAU*float(j+1)/16.0
-			var mid: float = (a+b)*.5
-			_quad(shell,_aa_outline_point(c,lateral,rows[i],a),_aa_outline_point(c,lateral,rows[i],b),
-				_aa_outline_point(c,lateral,rows[i+1],b),_aa_outline_point(c,lateral,rows[i+1],a),
-				lateral*cos(mid)+c.front*sin(mid))
-			if i == rows.size()-2:
-				_tri(shell,c.center+Vector3.UP*c.height*.5,_aa_outline_point(c,lateral,rows[i+1],a),
-					_aa_outline_point(c,lateral,rows[i+1],b),Vector3.UP)
-	_commit("Rounded twin weather hood" if twin else "Low enclosed light hood",shell,_steel)
-	for i: int in range(2 if twin else 3):
-		var x: float = (float(i)-(.5 if twin else 1.))*c.width*.235
-		var at: Vector3 = c.center+lateral*x+c.front*(c.length*.46)
-		var slit := _box("Recess of display hood",at,Vector3(.065,c.height*.41,c.width*.127),glass)
-		if absf(c.front.z)>absf(c.front.x):
-			slit.rotation.y=PI*.5
-
-func _aa_outline_point(c: GCase, lateral: Vector3, row: Vector2, angle: float) -> Vector3:
-	return c.center+Vector3.UP*c.height*row.x+row.y*(lateral*c.width*.5*cos(angle)+c.front*c.length*.52*sin(angle))
-
-func _dated_enclosure(c: GCase) -> void:
-	var body := SurfaceTool.new()
-	body.begin(Mesh.PRIMITIVE_TRIANGLES)
-	body.set_smooth_group(-1)
-	var s := Vector3(c.front.z,0,-c.front.x)
-	var low := PackedVector2Array([Vector2(-.40,-.51),Vector2(.40,-.51),Vector2(.5,-.40),Vector2(.5,.33),
-		Vector2(.39,.51),Vector2(-.39,.51),Vector2(-.5,.33),Vector2(-.5,-.40)])
-	var high := PackedVector2Array([Vector2(-.37,-.46),Vector2(.37,-.46),Vector2(.45,-.36),Vector2(.45,.11),
-		Vector2(.33,.25),Vector2(-.33,.25),Vector2(-.45,.11),Vector2(-.45,-.36)])
-	for i: int in range(low.size()):
-		var j: int = (i+1)%low.size()
-		var a: Vector3 = c.center+s*low[i].x*c.width+c.front*low[i].y*c.length-Vector3.UP*c.height*.50
-		var b: Vector3 = c.center+s*low[j].x*c.width+c.front*low[j].y*c.length-Vector3.UP*c.height*.50
-		var d: Vector3 = c.center+s*high[i].x*c.width+c.front*high[i].y*c.length+Vector3.UP*c.height*.50
-		var e: Vector3 = c.center+s*high[j].x*c.width+c.front*high[j].y*c.length+Vector3.UP*c.height*.50
-		_quad(body,a,b,e,d,(a+b)*.5-c.center)
-		_tri(body,c.center+Vector3.UP*c.height*.5,d,e,Vector3.UP)
-		_tri(body,c.center-Vector3.UP*c.height*.5,a,b,Vector3.DOWN)
-	_commit("Faceted closed exhibit enclosure",body,_steel)
