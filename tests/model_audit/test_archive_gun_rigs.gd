@@ -154,3 +154,42 @@ func _check_late_display(model: Node3D) -> void:
 			"Same independent mesh reused as inert gallery artwork: " + id)
 		_check(not (model.equipment.get_node(id) as Node3D).is_visible_in_tree(),
 			"Underlying art is not drawn twice: " + id)
+	var late := model.get_node("LateDisplayArt") as Node3D
+	var platform := late.get_node("LowAftPlatform") as Node3D
+	var prop := platform.get_node("SmallPedestal") as Node3D
+	var pad := platform.get_node("PlatformShoe") as MeshInstance3D
+	var detail := _display_bounds(prop)
+	var pad_aabb: AABB = pad.global_transform * pad.mesh.get_aabb()
+	_check(prop.get_meta("display_only",false) and not prop.has_method("fire"),
+		"Small silhouette is inert exhibit art")
+	_check(absf(detail.position.y-pad_aabb.end.y) < .02
+		and detail.position.x > pad_aabb.position.x and detail.end.x < pad_aabb.end.x
+		and detail.position.z > pad_aabb.position.z and detail.end.z < pad_aabb.end.z,
+		"Small exhibit base contacts platform, within deck footprint")
+	var locker := platform.get_node("LowDeckLocker") as MeshInstance3D
+	var locker_bounds: AABB = locker.global_transform * locker.mesh.get_aabb()
+	_check(not detail.intersects(locker_bounds), "Pedestal clears the behind-platform locker")
+	var stern_bounds: Array[AABB] = []
+	for id: String in ["depth_rack_port","depth_rack_starboard"]:
+		var old := model.equipment.get_node(id) as Node3D
+		var rack := late.get_node("DeckDisplay_" + id) as Node3D
+		var footprint := _display_bounds(rack)
+		stern_bounds.append(footprint)
+		_check(not old.visible and rack.visible and rack.get_meta("display_only",false)
+			and rack.scene_file_path.ends_with("/jp_display_stern_rack.tscn"),
+			"Only new independent decorative rack is drawn: " + id)
+		_check(absf(footprint.position.y-old.global_position.y) < .02,
+			"Rack feet contact the old game deck level: " + id)
+	_check(not stern_bounds[0].intersects(stern_bounds[1]), "Separate aft details do not overlap")
+
+func _display_bounds(root_part: Node3D) -> AABB:
+	var box := AABB()
+	var started := false
+	for node: Node in root_part.find_children("*", "MeshInstance3D", true, false):
+		var m := node as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var shape: AABB = m.global_transform * m.mesh.get_aabb()
+		box = box.merge(shape) if started else shape
+		started = true
+	return box
