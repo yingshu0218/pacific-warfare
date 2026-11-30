@@ -45,10 +45,31 @@ func _run() -> void:
 						"Each secondary barrel is horizontal in the neutral display pose")
 		_check(by_role == {"main":3,"secondary":2,"dedicated_aa":22},"Wrong exhibit grouping")
 		_check(forward_main==2,"Forward and aft main enclosure split")
+		_check_waist(ship,mounts)
 		_check_display_clearance(ship,mounts)
 	print("JP_MUSASHI_ARCHIVE checks=",checks," failures=",errors)
 	ship.free()
 	quit(1 if errors else 0)
+
+func _check_waist(ship: Node3D, mounts: Node) -> void:
+	for side: String in ["P","S"]:
+		var side_name: String = "port" if side=="P" else "starboard"
+		var gallery := ship.find_child("Continuous low outboard gallery "+side_name,true,false) as MeshInstance3D
+		_check(gallery != null,"One continuous outer gallery: "+side_name)
+		if gallery==null: continue
+		var extent: AABB = gallery.global_transform*gallery.mesh.get_aabb()
+		_check(extent.size.z>26.0 and extent.size.y<3.2,"Long, low gallery seats onto the waist")
+		for i: int in range(1,5):
+			var light: Node3D = mounts.get_node("Provisional%s%02d" % [side,i])
+			_check(absf(light.global_position.y-extent.end.y)<.2,"Provisional light sits directly on gallery")
+		for i: int in range(1,4):
+			var twin: Node3D = mounts.get_node("Twin%s%02d" % [side,i])
+			_check(absf(twin.global_position.x)<11.2 and twin.global_position.y>extent.end.y+2.2,
+				"The original enclosed twin occupies the upper inboard row")
+			_check(twin.train.find_child("Rounded twin weather hood",false,false)!=null,
+				"Twins use rounded hood silhouettes")
+	_check(ship.find_children("Shelf root fairing*","MeshInstance3D",true,false).is_empty(),
+		"No detached shelf support towers on either side")
 
 func _check_forecastle(ship: Node3D) -> void:
 	var rows: Array[Vector4] = ship._stations()

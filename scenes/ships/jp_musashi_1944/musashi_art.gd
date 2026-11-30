@@ -2,11 +2,15 @@ extends "res://scenes/ships/yamato_class_archive/shared_outline.gd"
 ## Interpretive, nonfunctional October 1944 gallery exterior. No simulation dependencies.
 const AFT_STEEL_Z := 72.5
 const MAIN_CENTERS: Array[float] = [-51.05, -30.2, 64.0]
+const INNER_STATIONS: Array[Vector2] = [Vector2(12.2,15.9),Vector2(21.1,18.0),Vector2(30.4,15.9)]
+const OUTER_STATIONS: Array[float] = [5.3,15.4,20.5,27.2]
+const OUTER_DECK_Y := 13.18
 const POSE := preload("res://scripts/presentation/models/archive_gun_rig.gd")
 
 var rim: StandardMaterial3D
 var glass: StandardMaterial3D
 var seam: StandardMaterial3D
+var canvas: StandardMaterial3D
 
 func _ready() -> void:
 	_hull_side = _paint("5d656b")
@@ -18,6 +22,7 @@ func _ready() -> void:
 	rim = _paint("818788")
 	glass = _paint("26343c")
 	seam = _paint("363c41")
+	canvas = _paint("7a7464")
 	_group = _layer("Musashi continuous sheer")
 	_hull()
 	_aft_deck_finish()
@@ -163,7 +168,7 @@ func _bow_chain(side: float) -> void:
 func _build_bridge() -> void:
 	_group = _layer("Tall armored bridge and observation galleries")
 	_group.position.z = 31.0
-	_octagon("Tall compact tower foot",Vector3(0,15.45,-22.7),16.6,7.55,17.7,3.65,_steel,.82)
+	_octagon("Tall compact tower foot",Vector3(0,15.45,-22.7),15.48,7.55,17.7,3.65,_steel,.82)
 	_octagon("Sloped enclosed command tower",Vector3(0,28.0,-25.8),12.1,22.0,15.8,3.0,_steel,.70)
 	_gallery("Rounded armored forward bridge",Vector3(0,23.45,-27.5),11.45,7.6,12.2,_steel)
 	_gallery("Sheltered navigation band",Vector3(0,30.43,-27.78),15.55,3.04,13.5,_steel)
@@ -195,7 +200,7 @@ func _build_bridge() -> void:
 		for level: float in [22.8,27.6,32.25]:
 			var x: float = side*(11.32 if level<25. else 8.08)
 			_deck_rail(Vector3(x,level,-27.),Vector3(x,level,-21.6),3)
-		_spar("Bridge diagonal stabilizer",Vector3(side*9.68,15.93,-17.),Vector3(side*4.6,32.7,-21.),.58,_steel)
+		_spar("Bridge diagonal stabilizer",Vector3(side*7.68,15.93,-17.),Vector3(side*4.6,32.7,-21.),.58,_steel)
 		_spar("Signal board yard",Vector3(0,37.46,-24.08),Vector3(side*10.4,37.46,-23.18),.13,_dark)
 		var radar_at := Vector3(side*6.42,34.03,-28.17)
 		_spar("Raised Type 22 antenna bridge bracket",radar_at-Vector3(side*1.45,.46,0),radar_at,.14,_steel)
@@ -203,14 +208,14 @@ func _build_bridge() -> void:
 			_disc("Type 22 exterior flare",radar_at+Vector3(0,dy,-.33),.49,.98,Vector3.FORWARD,_steel)
 			_disc("Type 22 shaded face",radar_at+Vector3(0,dy,-.85),.30,.052,Vector3.FORWARD,glass)
 		for z: float in [-32.,-18.]:
-			var p := Vector3(side*8.6,15.56,z)
+			var p := Vector3(side*7.76,15.56,z)
 			_box("Sheltered deck door",p,Vector3(.16,1.45,1.0),glass)
 
 func _build_waist() -> void:
 	_group = _layer("Central weatherdeck casing")
-	_octagon("Compact central superstructure plinth",Vector3(0,11.96,19.5),27.4,4.76,39.2,4.8,_steel,.95)
+	_octagon("Compact central superstructure plinth",Vector3(0,11.64,19.1),17.4,3.82,39.4,2.8,_steel,.95)
 	_group = _layer("Open shoulder terraces and funnel")
-	_octagon("Funnel base fairing",Vector3(0,16.15,21.40),17.3,5.1,18.3,3.4,_steel,.91)
+	_octagon("Funnel base fairing",Vector3(0,16.15,21.4),13.2,5.1,18.3,2.7,_steel,.91)
 	# The visible rear rake separates this silhouette from Nagato's upright stack.
 	var base := Vector3(0,17.1,17.0)
 	var top := Vector3(0,37.35,23.2)
@@ -222,19 +227,22 @@ func _build_waist() -> void:
 	var shade := _pipe("Dark oval funnel inset",top+axis*.79,.05,3.92,3.92,1.26,glass)
 	shade.quaternion=funnel.quaternion
 	for side: float in [-1.,1.]:
-		for i: int in range(4):
-			var z: float = -5.0+10.2*i
-			_octagon("Splayed weatherdeck shoulder",Vector3(side*11.95,13.12,z),9.10,3.58,10.16,2.36,_steel,.87)
-			_spar("Girder supporting shoulder edge",Vector3(side*12.7,10.43,z-2.8),Vector3(side*15.8,13.9,z-2.8),.43,_steel)
-			# Deck edge rails stay below the elevated mounts' swept profiles.
-			_deck_rail(Vector3(side*17.4,_deck_height(z)-.01,z-4.1),
-				Vector3(side*17.4,_deck_height(z)-.01,z-3.45),1)
+		_joined_outer_deck(side)
+		for i: int in range(INNER_STATIONS.size()):
+			var row: Vector2 = INNER_STATIONS[i]
+			var deck_x: float = 10.0 if i == 1 else 10.75
+			# The seats read as the rounded edge of a casing, not a platform on a mast.
+			var casing_y: float = OUTER_DECK_Y-.17
+			var root := Vector3(side*7.85,(casing_y+row.y)*.5,row.x)
+			_octagon("Integrated inner casing return",root,6.34,row.y-casing_y,6.12,2.02,_steel,.76)
+			_gallery("Rounded inboard high-angle seat",Vector3(side*deck_x,row.y-.20,row.x),
+				5.34,.40,5.33,_hull_side)
 		for z: float in [9.1,19.4,29.9]:
 			var a := Vector3(side*4.1,18.8,z+2.)
 			var b := Vector3(side*4.4,32.8,z+4.5)
 			_spar("External ship service riser",a,b,.21,_dark)
-		_gallery("Round upper lookout shelter",Vector3(side*8.35,20.50,18.),4.81,2.82,4.81,_steel)
-		_disc("Closed searchlight face",Vector3(side*9.27,22.65,18.),.69,.82,Vector3(side,0,0),rim)
+		_gallery("Round upper lookout shelter",Vector3(side*5.57,20.92,17.7),3.85,2.18,4.04,_steel)
+		_disc("Closed searchlight face",Vector3(side*6.58,22.59,17.7),.69,.82,Vector3(side,0,0),rim)
 		_duty_boat(Vector3(side*9.37,15.32,36.9),side,.91)
 
 func _build_aft() -> void:
@@ -329,43 +337,69 @@ func _build_exhibits() -> void:
 	for side: float in [-1.,1.]:
 		var tag := "P" if side<0. else "S"
 		var outward := Vector3(side,0,0)
-		# Three existing high-angle silhouettes, separate from the new October platforms.
-		for i: int in range(3):
-			var p := Vector3(side*16.6,15.10,1.8+float(i)*13.5)
-			_support_display_platform(p,side,3.52,3.55)
+		for i: int in range(INNER_STATIONS.size()):
+			var row: Vector2 = INNER_STATIONS[i]
+			var p := Vector3(side*(10.0 if i == 1 else 10.75),row.y,row.x)
 			_exhibit("Twin%s%02d" % [tag,i+1],"dedicated_aa",p,
-				Vector3(2.86,1.72,2.68),.38,outward,2,false)
-		# Light pieces on the provisional high-angle platforms beside the funnel.
-		for i: int in range(4):
-			var p := Vector3(side*11.95,17.65,5.6+float(i)*6.65)
-			_support_display_platform(p,side,3.04,3.2)
+				Vector3(4.32,2.03,3.26),.17,outward,2,false)
+		for i: int in range(OUTER_STATIONS.size()):
+			var p := Vector3(side*14.13,OUTER_DECK_Y,OUTER_STATIONS[i])
 			_provisional_rim(p,side)
 			_exhibit("Provisional%s%02d" % [tag,i+1],"dedicated_aa",p,
-				Vector3(1.54,.76,1.65),.26,outward,3,true)
+				Vector3(1.48,.68,1.54),.12,outward,3,true)
 		for i: int in range(4):
 			var z: float = [-23.0,-13.2,39.3,53.5][i]
-			var x: float = minf(_beam_at(z)-1.8,16.85)
-			var p := Vector3(side*x,_deck_height(z)+.39,z)
-			_support_display_platform(p,side,2.56,2.66)
+			var x: float = minf(_beam_at(z)-1.8,14.8 if i == 3 else 16.85)
+			var p := Vector3(side*x,_deck_height(z)+.12,z)
+			var deck_pad := p-Vector3.UP*.105
+			_gallery("Low deck light emplacement ring",deck_pad,2.69,.25,2.76,_steel)
 			_exhibit("DeckLight%s%02d" % [tag,i+1],"dedicated_aa",p,
-				Vector3(1.48,.81,1.61),.26,outward,3,i!=0)
+				Vector3(1.48,.81,1.61),.18,outward,3,i not in [0,2])
 
-func _provisional_rim(position_: Vector3, side: float) -> void:
+func _joined_outer_deck(side: float) -> void:
+	# A continuous lower gallery with four lobes on the outboard edge.
+	# Extends inward into the existing base to eliminate the false open gap behind it.
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lo: float = OUTER_STATIONS.front()-3.0
+	var hi: float = OUTER_STATIONS.back()+3.0
+	for i: int in range(56):
+		var za: float = lerpf(lo,hi,float(i)/56.)
+		var zb: float = lerpf(lo,hi,float(i+1)/56.)
+		var a := Vector3(side*_gallery_edge(za),OUTER_DECK_Y,za)
+		var b := Vector3(side*_gallery_edge(zb),OUTER_DECK_Y,zb)
+		var c := Vector3(side*6.25,OUTER_DECK_Y,za)
+		var d := Vector3(side*6.25,OUTER_DECK_Y,zb)
+		_quad(shell,a,b,d,c,Vector3.UP)
+		_quad(shell,a,b,Vector3(b.x-side*.36,_deck_height(b.z)-.13,b.z),
+			Vector3(a.x-side*.36,_deck_height(a.z)-.13,a.z),Vector3(side,0,0))
+		if i == 0:
+			_quad(shell,a,c,Vector3(c.x,_deck_height(za)-.13,za),
+				Vector3(a.x-side*.36,_deck_height(za)-.13,za),Vector3.FORWARD)
+		elif i == 55:
+			_quad(shell,b,d,Vector3(d.x,_deck_height(zb)-.13,zb),
+				Vector3(b.x-side*.36,_deck_height(zb)-.13,zb),Vector3.BACK)
+	_commit("Continuous low outboard gallery port" if side<0 else "Continuous low outboard gallery starboard",shell,_steel)
+	# Modest recessed vertical detail on the visible skirt, not stand-alone columns.
+	for z: float in [9.0,23.8]:
+		var x: float = side*(_gallery_edge(z)-.08)
+		var deck_y: float = _deck_height(z)
+		_box("Gallery side access panel",Vector3(x,(OUTER_DECK_Y+deck_y)*.5,z),
+			Vector3(.20,1.16,.76),_hull_side)
+
+func _gallery_edge(z: float) -> float:
+	var result: float = 13.30
+	for center: float in OUTER_STATIONS:
+		var d: float = absf(z-center)/3.05
+		if d < 1.:
+			result = maxf(result,13.30+2.69*sqrt(1.-d*d))
+	return result
+
+func _provisional_rim(p: Vector3, side: float) -> void:
 	for i: int in range(4):
-		var r: Vector3 = position_+Vector3(-side*(1.36+float(i%2)*.13),.14,-.86+float(i)*.56)
-		var block := _box("Provisional sandbag parapet relief",r,Vector3(.48,.28,.62),seam)
-		block.rotation.y=side*float(i-1)*.12
-
-func _support_display_platform(p: Vector3,side: float,w: float,l: float) -> void:
-	var foot: float = _deck_height(p.z)
-	_octagon("Fixed deck-side display shelf",p-Vector3.UP*.23,w,.46,l,.46,_steel)
-	if p.y-foot>1.:
-		_octagon("Shelf root fairing",Vector3(p.x-side*w*.19,(foot+p.y-.28)*.50,p.z),
-			w*.68,p.y-.28-foot,l*.84,.34,_hull_side,.85)
-		for offset: float in [-.89,.89]:
-			_spar("Deck-supported shelf brace",Vector3(p.x-side*w*.27,foot+.10,p.z+offset),
-				p+Vector3(side*w*.27,-.28,offset),.27,_steel)
-
+		var r: Vector3 = p+Vector3(side*1.38,.145,-.82+float(i)*.55)
+		var block := _box("Provisional sandbag parapet relief",r,Vector3(.36,.29,.52),canvas)
+		block.rotation.y=side*float(i-1)*.093
 func _exhibit(id: String, role: String, p: Vector3, shape: Vector3, rise: float, front: Vector3,bars: int,open: bool) -> void:
 	var collar := _pipe("Static display collar",p+Vector3.UP*rise*.50,rise,shape.x*.43,shape.x*.42,1.,_dark)
 	collar.set_meta("exhibit_owner",id)
@@ -378,11 +412,14 @@ func _exhibit(id: String, role: String, p: Vector3, shape: Vector3, rise: float,
 	var lateral := Vector3(front.z,0,-front.x)
 	var start: int = _group.get_child_count()
 	if not open:
-		_dated_enclosure(c)
+		if role=="dedicated_aa":
+			_rounded_aa_outline(c,bars==2)
+		else:
+			_dated_enclosure(c)
 		for side: float in [-1.,1.]:
 			var at: Vector3 = c.center+lateral*side*c.width*.45-front*c.length*.20+Vector3.UP*c.height*.14
-			_gallery("Side instrument hood",at,shape.x*.16,shape.y*.37,shape.z*.20,_steel)
 			if role != "dedicated_aa":
+				_gallery("Side instrument hood",at,shape.x*.16,shape.y*.37,shape.z*.20,_steel)
 				_spar("Recessed housing roof handhold",at+Vector3.UP*c.height*.37-front*c.length*.11,
 					at+Vector3.UP*c.height*.37+front*c.length*.11,shape.x*.009,rim)
 	else:
@@ -413,6 +450,33 @@ func _exhibit(id: String, role: String, p: Vector3, shape: Vector3, rise: float,
 	var exhibit_yaw: float = float({"Main01":38.,"Main02":33.,"Main03":40.,
 		"SecondaryForward":43.,"SecondaryAft":43.}.get(id,36.))
 	rig.set_game_profile(rig.game_reach,exhibit_yaw,0.,rad_to_deg(rig.pitch_max_rad))
+
+func _rounded_aa_outline(c: GCase, twin: bool) -> void:
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lateral := Vector3(c.front.z,0,-c.front.x)
+	var rows: Array[Vector2] = [Vector2(-.48,1.0),Vector2(.05,.97),Vector2(.36,.76),Vector2(.50,.61)]
+	for i: int in range(rows.size()-1):
+		for j: int in range(16):
+			var a: float = TAU*float(j)/16.0
+			var b: float = TAU*float(j+1)/16.0
+			var mid: float = (a+b)*.5
+			_quad(shell,_aa_outline_point(c,lateral,rows[i],a),_aa_outline_point(c,lateral,rows[i],b),
+				_aa_outline_point(c,lateral,rows[i+1],b),_aa_outline_point(c,lateral,rows[i+1],a),
+				lateral*cos(mid)+c.front*sin(mid))
+			if i == rows.size()-2:
+				_tri(shell,c.center+Vector3.UP*c.height*.5,_aa_outline_point(c,lateral,rows[i+1],a),
+					_aa_outline_point(c,lateral,rows[i+1],b),Vector3.UP)
+	_commit("Rounded twin weather hood" if twin else "Low enclosed light hood",shell,_steel)
+	for i: int in range(2 if twin else 3):
+		var x: float = (float(i)-(.5 if twin else 1.))*c.width*.235
+		var at: Vector3 = c.center+lateral*x+c.front*(c.length*.46)
+		var slit := _box("Recess of display hood",at,Vector3(.065,c.height*.41,c.width*.127),glass)
+		if absf(c.front.z)>absf(c.front.x):
+			slit.rotation.y=PI*.5
+
+func _aa_outline_point(c: GCase, lateral: Vector3, row: Vector2, angle: float) -> Vector3:
+	return c.center+Vector3.UP*c.height*row.x+row.y*(lateral*c.width*.5*cos(angle)+c.front*c.length*.52*sin(angle))
 
 func _dated_enclosure(c: GCase) -> void:
 	var body := SurfaceTool.new()

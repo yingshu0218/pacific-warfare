@@ -39,7 +39,7 @@ func _run() -> void:
 	var mounts: Node = ship.get_node("ArchiveGunPivots")
 	var fixed: Array[BoxProbe] = []
 	for layer_name: String in ["Tall armored bridge and observation galleries", "Aft observation tower and handling deck",
-			"Open shoulder terraces and funnel","Forecastle planking and fittings","Independent closed display silhouettes"]:
+			"Open shoulder terraces and funnel","Central weatherdeck casing","Forecastle planking and fittings","Independent closed display silhouettes"]:
 		var layer: Node = ship.get_node(layer_name)
 		for node: Node in layer.find_children("*","MeshInstance3D",true,false):
 			var mesh := node as MeshInstance3D
