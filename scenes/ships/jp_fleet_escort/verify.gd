@@ -28,7 +28,8 @@ func _run() -> void:
 			checks += 8
 			problems.append_array(_check_akizuki_deck(ship, pivots))
 		else:
-			checks += 1
+			checks += 10
+			problems.append_array(_check_tone_aft(ship))
 			if not ship.find_children("AkizukiSealedDeckCover","Node3D",true,false).is_empty():
 				problems.append("Tone must not inherit the Akizuki deck art")
 		for rig: Node3D in rigs:
@@ -100,3 +101,63 @@ func _visual_bounds(prop: Node3D) -> AABB:
 		box = box.merge(at) if started else at
 		started = true
 	return box
+
+
+func _check_tone_aft(ship: Node3D) -> Array[String]:
+	var issues: Array[String] = []
+	var deck := ship.find_child("ToneAftGalleryDeck",true,false) as MeshInstance3D
+	var tower := ship.find_child("Aft socket tower",true,false) as MeshInstance3D
+	var collar := ship.find_child("DerrickCollar",true,false) as MeshInstance3D
+	if deck == null or tower == null or collar == null:
+		issues.append("Tone stern deck, roof or collar missing")
+		return issues
+	var deck_box: AABB = deck.global_transform * deck.mesh.get_aabb()
+	var contacts: int = 0
+	var outline_ok := true
+	var rows: Array[Vector4] = ship._stations()
+	for local: Vector3 in deck.mesh.get_faces():
+		var point: Vector3 = ship.to_local(deck.global_transform * local)
+		if is_equal_approx(point.y, deck_box.end.y):
+			continue
+		if absf(point.y-ship._deck_height(point.z)) < .04:
+			contacts += 1
+		else:
+			outline_ok = false
+		for i: int in range(rows.size()-1):
+			if point.z <= rows[i+1].x:
+				var ratio: float = inverse_lerp(rows[i].x,rows[i+1].x,point.z)
+				outline_ok = outline_ok and absf(point.x) + .40 < lerpf(rows[i].y,rows[i+1].y,ratio)
+				break
+	if contacts < 16 or not outline_ok:
+		issues.append("Tone deck skirt must follow weather deck and stay within its outline")
+	var tower_bounds: AABB = tower.global_transform * tower.mesh.get_aabb()
+	if tower_bounds.position.y > ship._deck_height(tower_bounds.end.z) or tower_bounds.intersects(deck_box):
+		issues.append("Tone aft tower must sit on the deck and clear the platform")
+	var foot: AABB = collar.global_transform * collar.mesh.get_aabb()
+	if absf(foot.position.y-deck_box.end.y) > .02:
+		issues.append("Tone derrick collar must touch the raised deck")
+	for tag: String in ["HandlingBeamSeat","AftBoatCradle"]:
+		var pads: Array[Node] = ship.find_children(tag + "*","MeshInstance3D",true,false)
+		if pads.size() != 4:
+			issues.append("Tone visual seats missing: " + tag)
+		for node: Node in pads:
+			var pad := node as MeshInstance3D
+			var bounds: AABB = pad.global_transform * pad.mesh.get_aabb()
+			var base: float = deck_box.end.y if tag == "HandlingBeamSeat" else ship._deck_height(pad.position.z)
+			if absf(bounds.position.y-base) > .04:
+				issues.append("Tone prop seat is floating: " + str(pad.name))
+	var boats: Array[Node] = ship.find_children("AftBoatShell*","MeshInstance3D",true,false)
+	if boats.size() != 2:
+		issues.append("Tone aft boat shells missing")
+	for node: Node in boats:
+		var boat := node as MeshInstance3D
+		var bounds: AABB = boat.global_transform * boat.mesh.get_aabb()
+		var count: int = 0
+		for cradle_node: Node in ship.find_children("AftBoatCradle*","MeshInstance3D",true,false):
+			var cradle := cradle_node as MeshInstance3D
+			var cradle_box: AABB = cradle.global_transform * cradle.mesh.get_aabb()
+			if is_equal_approx(boat.position.x,cradle.position.x) and absf(bounds.position.y-cradle_box.end.y) < .025:
+				count += 1
+		if count != 2:
+			issues.append("Tone boat shell must meet its paired cradles")
+	return issues

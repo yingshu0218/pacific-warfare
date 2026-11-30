@@ -28,3 +28,9 @@ godot --headless --path . --script scenes/ships/jp_fleet_escort/verify.gd
 
 Godot 4.7.2 复拍同机位前后对照，完成斜视、俯视与低角度检视。检查固定座、罩壳鞋和周边设备外包络，保持上一轮展示动作及复位测试。
 复拍：`godot --path . --script res://tools/capture_akizuki_deck.gd -- /现有输出目录`。
+
+## 利根号 · 1942 展厅后甲板贴合
+
+斜视和低角度下，旧版航空作业面四周可见空隙，后桅基座和后部两条小艇同样没有落到天气甲板。保留原整舰轮廓与前部装备，按已有游戏甲板曲面收住航空区边缘、补齐侧壁；后桅基座接到底，后部小艇放到低托座。吊杆、轨条与侧边支点连到可见台面。所有这些都是静态外观，不新增航空操作、不推定实舰附件位置，也不改已暂缓的早期武备。
+
+[1942 年利根号航空照片 80-G-88024](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Japanese_cruiser_Tone_during_the_Battle_of_the_Eastern_Solomons,_24_August_1942_(80-G-88024).jpg)用于确认后部保留为开阔作业区的大形，不用于反推底座高度、轨面或螺接结构。Godot 同机位前后对照检查斜视、俯视、低角；复测 `scenes/ships/jp_fleet_escort/verify.gd`，224 项无失败。复拍：`godot --path . --script res://tools/capture_tone_aft.gd -- /现有输出目录`。

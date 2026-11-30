@@ -111,7 +111,8 @@ func _build_tone() -> void:
 	_gallery("Funnel collar",Vector3(0,13.12,21.25),10.3,.55,14.5,light)
 	_funnel(21.2,13.39,4.15,8.8,1.82)
 	_spar("Funnel housing stair rail",Vector3(4.37,10.87,16.1),Vector3(4.04,13.35,20.85),.086,light)
-	_octagon("Aft socket tower",Vector3(0,9.45,44.6),7.2,4,10.,1.48,gray)
+	var tower_low: float = minf(_deck_height(39.6),_deck_height(49.6))-.025
+	_octagon("Aft socket tower",Vector3(0,(tower_low+11.45)*.5,44.6),7.2,11.45-tower_low,10.,1.48,gray)
 	_octagon("Aft observation platform",Vector3(0,11.75,44.6),8.32,.52,9.6,1.32,_upper)
 	_signal_mast(3.1,19.4,32.7,3.9,2.2)
 	_signal_mast(45.1,10.2,24.8,3.85,2.1)
@@ -122,17 +123,73 @@ func _build_tone() -> void:
 			_display_mount("WingGallery%d_%d" % [1 if sig>0 else 2,i+1],"secondary",Vector3(sig*7.15,9.7,z),Vector3(3.6,1.56,3.54),.8,Vector3(sig,0,0),2)
 		_display_mount("BridgeDisplay%d" % (1 if sig>0 else 2),"dedicated_aa",Vector3(sig*4.75,13.2,8.8),Vector3(1.75,.94,1.58),.35,Vector3(sig,0,0),2)
 	_group = _layer("Low Aft Aviation Deck")
-	_octagon("Aft aviation surface",Vector3(0,6.08,68.5),12.5,.88,39.8,2.5,gray)
+	const DECK_TOP: float = 6.52
+	_tone_aft_surface(DECK_TOP)
 	for sig: float in [-1.,1.]:
-		_box("Deck handling tracks",Vector3(sig*2.1,6.6,69.3),Vector3(.18,.19,34.3),light)
-		_box("Inset handling strips",Vector3(sig*4.85,6.66,68.6),Vector3(.22,.23,24.),light)
-		var inner := Vector3(sig*2.18,7.17,54.5)
-		_spar("Aircraft handling display beam",inner,inner+Vector3(sig*6.59,0,5.4),1.03,gray)
+		_box("Deck handling tracks",Vector3(sig*2.1,DECK_TOP+.065,67.8),Vector3(.18,.15,33.0),light)
+		_box("Inset handling strips",Vector3(sig*4.35,DECK_TOP+.065,67.65),Vector3(.22,.15,21.0),light)
+		var inner := Vector3(sig*2.18,DECK_TOP+.57,54.5)
+		var outer := inner+Vector3(sig*4.95,0,5.4)
+		_spar("Aircraft handling display beam",inner,outer,.56,gray)
+		for share: float in [.13,.59]:
+			var seat: Vector3 = inner.lerp(outer,share)
+			_box("HandlingBeamSeat",Vector3(seat.x,DECK_TOP+.16,seat.z),Vector3(.79,.34,.84),_steel)
 		_boat(Vector3(sig*5.22,9.93,16.2),2.23,6.81)
-		_boat(Vector3(sig*5.48,7.84,42.1),2.05,5.96)
-	_spar("Simple slender stern derrick",Vector3(-3.2,6.74,78.2),Vector3(-3.2,15.5,78.2),.66,_steel)
-	_spar("Stern derrick boom",Vector3(-3.2,14.8,78.2),Vector3(1.65,16.16,73.3),.59,gray)
-	_spar("Derrick suspension",Vector3(1.65,16.16,73.3),Vector3(1.65,8.1,73.3),.069,gray)
+		_tone_aft_boat(sig)
+	var derrick := Vector3(-3.2,DECK_TOP,78.2)
+	_pipe("DerrickCollar",derrick+Vector3.UP*.17,.36,.69,.57,1.,gray)
+	_spar("Simple slender stern derrick",derrick+Vector3.UP*.33,Vector3(-3.2,15.5,78.2),.45,_steel)
+	var boom_tip := Vector3(1.65,16.16,73.3)
+	_spar("Stern derrick boom",Vector3(-3.2,14.8,78.2),boom_tip,.45,gray)
+	_spar("Derrick suspension",boom_tip,Vector3(1.65,8.25,73.3),.054,gray)
+	_octagon("StowedLineEnd",Vector3(1.65,8.20,73.3),.25,.25,.30,.06,cap)
+
+func _tone_aft_boat(side: float) -> void:
+	var x: float = side*5.48
+	var z: float = 42.1
+	var top: float = maxf(_deck_height(z-1.55),_deck_height(z+1.55)) + .23
+	for dz: float in [-1.45,1.45]:
+		var lower: float = _deck_height(z+dz)-.02
+		_box("AftBoatCradle",Vector3(x,(top+lower)*.5,z+dz),Vector3(1.46,top-lower,.43),gray)
+	var start: int = _group.get_child_count()
+	_boat(Vector3(x,top+.475,z),2.05,5.96)
+	_group.get_child(start).name = "AftBoatShell"
+
+func _tone_aft_surface(top: float) -> void:
+	# Continuous visible edge of the exhibit: follow the game deck's existing
+	# curve, never leave a gap under the raised slab.
+	var stations: Array[Vector4] = _stations()
+	var rows: Array[Vector3] = []
+	var z_values: Array[float] = [49.68,52.,61.366,68.5,76.456,83.,86.516,88.4]
+	for j: int in range(z_values.size()):
+		var z: float = z_values[j]
+		var span: float = 0.0
+		for i: int in range(stations.size()-1):
+			if z <= stations[i+1].x:
+				var f: float = inverse_lerp(stations[i].x,stations[i+1].x,z)
+				span = lerpf(stations[i].y,stations[i+1].y,f)
+				break
+		span = minf(6.25,span-.62)
+		if j == 0 or j == z_values.size()-1:
+			span *= .72
+		rows.append(Vector3(span,_deck_height(z)-.027,z))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for i: int in range(rows.size()-1):
+		var a: Vector3 = rows[i]
+		var b: Vector3 = rows[i+1]
+		_quad(st,Vector3(-a.x,top,a.z),Vector3(a.x,top,a.z),Vector3(b.x,top,b.z),Vector3(-b.x,top,b.z),Vector3.UP)
+		_quad(st,Vector3(-a.x,a.y,a.z),a,b,Vector3(-b.x,b.y,b.z),Vector3.DOWN)
+		for side: float in [-1.0,1.0]:
+			_quad(st,Vector3(side*a.x,a.y,a.z),Vector3(side*b.x,b.y,b.z),
+				Vector3(side*b.x,top,b.z),Vector3(side*a.x,top,a.z), Vector3(side,0,0))
+	for i: int in [0,rows.size()-1]:
+		var end: Vector3 = rows[i]
+		_quad(st,Vector3(-end.x,end.y,end.z),end,Vector3(end.x,top,end.z),Vector3(-end.x,top,end.z),
+			Vector3.FORWARD if i == 0 else Vector3.BACK)
+	_commit("ToneAftGalleryDeck",st,gray)
+
 
 func _build_akizuki() -> void:
 	for i: int in range(4):
