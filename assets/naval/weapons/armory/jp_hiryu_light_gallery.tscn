@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/articulation.gd" id="1_confu"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x1gx5"]
+albedo_color = Color(0.42745098, 0.4745098, 0.47843137, 1)
+roughness = 0.76
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_w7dds"]
+top_radius = 0.048
+bottom_radius = 0.072
+height = 1.3488
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_v3u7g"]
+top_radius = 0.048
+bottom_radius = 0.072
+height = 1.3488
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mj2k1"]
+top_radius = 0.048
+bottom_radius = 0.072
+height = 1.3488
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4td0h"]
+top_radius = 0.4416
+bottom_radius = 0.4512
+height = 0.27
+radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f8v2x"]
+albedo_color = Color(0.5568628, 0.5882353, 0.5686275, 1)
+roughness = 0.76
+
+[sub_resource type="BoxMesh" id="BoxMesh_2pvjg"]
+size = Vector3(0.3792, 0.3408, 0.59999996)
+
+[node name="jp_hiryu_light_gallery" type="Node3D" unique_id=1626352591]
+script = ExtResource("1_confu")
+metadata/weapon_exterior_id = "jp_hiryu_light_gallery"
+metadata/visual_status = "archive_art"
+
+[node name="Traverse" type="Node3D" parent="." unique_id=2062403148]
+
+[node name="Elevation01" type="Node3D" parent="Traverse" unique_id=913055036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42499995, 0)
+
+[node name="Closed decorative twin outline" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=185714933]
+transform = Transform3D(1.9106855e-15, 4.371139e-08, -1, 1, -4.371139e-08, 0, -4.371139e-08, -1, -4.371139e-08, 0.41760254, 0, -0.6431999)
+material_override = SubResource("StandardMaterial3D_x1gx5")
+mesh = SubResource("CylinderMesh_w7dds")
+
+[node name="Closed decorative twin outline2" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=2028369096]
+transform = Transform3D(1.9106855e-15, 4.371139e-08, -1, 1, -4.371139e-08, 0, -4.371139e-08, -1, -4.371139e-08, 0, 0, -0.6431999)
+material_override = SubResource("StandardMaterial3D_x1gx5")
+mesh = SubResource("CylinderMesh_v3u7g")
+
+[node name="Closed decorative twin outline3" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1599170041]
+transform = Transform3D(1.9106855e-15, 4.371139e-08, -1, 1, -4.371139e-08, 0, -4.371139e-08, -1, -4.371139e-08, -0.41760254, 0, -0.6431999)
+material_override = SubResource("StandardMaterial3D_x1gx5")
+mesh = SubResource("CylinderMesh_mj2k1")
+
+[node name="VisualTip" type="Marker3D" parent="Traverse/Elevation01" unique_id=2128740437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.41760254, 0, -1.3175983)
+
+[node name="VisualTip2" type="Marker3D" parent="Traverse/Elevation01" unique_id=457212258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.3175983)
+
+[node name="VisualTip3" type="Marker3D" parent="Traverse/Elevation01" unique_id=1614924663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.41760254, 0, -1.3175983)
+
+[node name="Open tub deck insert" type="MeshInstance3D" parent="Traverse" unique_id=414921384]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.13499999, 0)
+material_override = SubResource("StandardMaterial3D_x1gx5")
+mesh = SubResource("CylinderMesh_4td0h")
+
+[node name="Visible open mounting bracket" type="MeshInstance3D" parent="Traverse" unique_id=699179239]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0.43459964, 0)
+material_override = SubResource("StandardMaterial3D_f8v2x")
+mesh = SubResource("BoxMesh_2pvjg")

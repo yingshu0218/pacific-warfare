@@ -1,9 +1,11 @@
 extends Node3D
 ## Standalone browse-and-pose scene, not part of a ship or a battle.
 const CATALOG := "res://data/naval/armory_catalog.json"
+const EXHIBITS := "res://data/naval/armory_exhibits.json"
 const FONT := preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
 const GROUPS := {"main":"主炮","secondary":"副炮","dual":"两用炮","aa":"防空炮","deck_equipment":"甲板武装外观"}
 var catalog: Array[Dictionary] = []
+var exhibit_sets: Dictionary = {}
 var results: Array[int] = []
 var current: Node3D
 var current_index: int = -1
@@ -20,6 +22,11 @@ func _ready() -> void:
 	if source is Array:
 		for row: Dictionary in source:
 			catalog.append(row)
+	var exhibits: Variant = JSON.parse_string(FileAccess.get_file_as_string(EXHIBITS))
+	if exhibits is Array:
+		for exhibit: Dictionary in exhibits:
+			for alias: String in exhibit.aliases:
+				exhibit_sets[alias.to_lower()] = exhibit.mounted
 	model_frame = Node3D.new()
 	model_frame.name = "StandalonePreview"
 	add_child(model_frame)
@@ -79,7 +86,7 @@ func _build_ui() -> void:
 	title.add_theme_font_size_override("font_size",25)
 	column.add_child(title)
 	search = LineEdit.new()
-	search.placeholder_text = "搜索型号、类别或舰名"
+	search.placeholder_text = "搜索型号、类别，或已核对舰名"
 	search.text_changed.connect(_filter)
 	column.add_child(search)
 	list = ItemList.new()
@@ -109,14 +116,28 @@ func _filter(value: String) -> void:
 	list.clear()
 	results.clear()
 	var query: String = value.strip_edges().to_lower()
+	var mounted: Variant = exhibit_sets.get(query)
 	for i: int in range(catalog.size()):
 		var row: Dictionary = catalog[i]
-		if not query.is_empty() and not ("%s %s %s" % [row.id,row.label,GROUPS[row.category]]).to_lower().contains(query):
+		if mounted is Array:
+			if row.id not in mounted:
+				continue
+		elif not query.is_empty() and not ("%s %s %s" % [row.id,row.label,GROUPS[row.category]]).to_lower().contains(query):
 			continue
 		results.append(i)
 		list.add_item(str(row.label))
 		if i == current_index:
 			list.select(list.item_count-1)
+	if not results.has(current_index):
+		if results.is_empty():
+			if is_instance_valid(current):
+				current.free()
+			current = null
+			current_index = -1
+			status.text = "没有可显示的资产"
+		else:
+			select_asset(results[0])
+			list.select(0)
 
 func select_asset(index: int) -> bool:
 	if index < 0 or index >= catalog.size():

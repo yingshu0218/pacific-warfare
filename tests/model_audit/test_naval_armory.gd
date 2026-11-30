@@ -1,5 +1,7 @@
 extends "res://tests/fixtures/combat_test.gd"
 
+const EXHIBITS := "res://data/naval/armory_exhibits.json"
+const SHIPS := "res://data/visual_catalogs/all_exteriors.json"
 const GALLERY := preload("res://showcase/naval_armory/armory.tscn")
 
 func run_test() -> void:
@@ -15,16 +17,23 @@ func run_test() -> void:
 		keys[id] = true
 		paths[row.scene] = true
 		novel += int(row.mode != "native")
-		expect(shelf.select_asset(i), "Browse and instantiate standalone: " + id)
+		var opened: bool = shelf.select_asset(i)
+		expect(opened, "Browse and instantiate standalone: " + id)
+		if not opened:
+			continue
 		var current: Node3D = shelf.current
 		expect(current.get_meta("weapon_exterior_id","") == id, "Stable art identifier")
 		var meshes: Array[Node] = current.find_children("*","MeshInstance3D",true,false)
 		expect(not meshes.is_empty() and current.find_children("*","CollisionObject3D",true,false).is_empty(),
 			"Only presentation meshes, no battle objects: " + id)
 		var rect: AABB = shelf._bounds(current)
-		expect(rect.size.length() > .5 and rect.position.y > -.05, "Correct deck registration: " + id)
+		expect(rect.size.is_finite() and rect.position.is_finite() and rect.size.length() > .5
+			and absf(rect.position.y) <= .05, "Correct deck registration: " + id)
 		var count: int = current.visible_tips.size()
 		expect(count == int(row.tips), "Expected number of display barrels: " + id)
+		for tip: Marker3D in current.visible_tips:
+			var at: Vector3 = current.to_local(tip.global_position)
+			expect(at.is_finite() and at.z < -.10, "Art points face forward: " + id)
 		var duplicate: Node3D = load(row.scene).instantiate()
 		root.add_child(duplicate)
 		var train: Node3D = duplicate.get_node_or_null("Traverse") as Node3D
@@ -51,5 +60,56 @@ func run_test() -> void:
 	shelf._filter("甲板武装")
 	expect(shelf.list.item_count >= 3, "Search by equipment category")
 	expect(keys.size() >= 43 and novel >= 31, "First fleet-wide wave has distinct standalone variants")
+	_verify_exhibit_index(shelf)
 	shelf.free()
 	finish("Reusable naval armory")
+
+func _verify_exhibit_index(shelf: Node3D) -> void:
+	var rows: Array = JSON.parse_string(FileAccess.get_file_as_string(SHIPS))
+	var catalog: Dictionary = {}
+	for row: Dictionary in rows:
+		catalog[row.id] = row
+	var assets: Dictionary = {}
+	for row: Dictionary in shelf.catalog:
+		assets[row.id] = row
+	var exhibits: Array = JSON.parse_string(FileAccess.get_file_as_string(EXHIBITS))
+	for exhibit: Dictionary in exhibits:
+		var scene: PackedScene = load(catalog[exhibit.id].scene)
+		var model: Node3D = scene.instantiate()
+		root.add_child(model)
+		var observed: Dictionary = {}
+		for part: Node in model.find_children("*","Node3D",true,false):
+			if str(part.scene_file_path).contains("/shared_exterior/"):
+				observed[part.scene_file_path.get_file().get_basename()] = true
+		for id: String in exhibit.mounted:
+			var art: Dictionary = assets[id]
+			expect(art.status != "study", "No study is counted as installed: " + id)
+			if art.mode == "native":
+				expect(observed.has(id), "Real exhibit uses the independent scene: " + id)
+			elif art.mode == "socket":
+				var visual: Node3D = model.visual
+				expect(visual.scene_file_path == art.source and visual.mount_visuals.has(art.station),
+					"Exhibit source has the verified station: " + id)
+			else:
+				var path := NodePath("ArchiveGunPivots/" + str(art.station))
+				expect(model.scene_file_path == art.source and model.has_node(path),
+					"Exhibit source has the verified station: " + id)
+		if not observed.is_empty():
+			expect(observed.size() == exhibit.mounted.size(), "All actually placed shared scenes indexed")
+		for alias: String in exhibit.aliases:
+			shelf.search.text = alias
+			shelf.search.text_changed.emit(alias)
+			var found: Array[String] = []
+			for i: int in shelf.results:
+				found.append(shelf.catalog[i].id)
+			expect(found.size() == exhibit.mounted.size(), "Ship alias lists the right count: " + alias)
+			for id: String in exhibit.mounted:
+				expect(id in found, "Ship alias lists the mounted variant: " + alias + " " + id)
+			expect(not "jp_type96_25mm_twin_open" in found, "Do not surface a study as an installed mount")
+		model.free()
+
+	shelf.search.text_changed.emit("武藏研究版")
+	expect(shelf.results.size() == 1 and shelf.catalog[shelf.results[0]].status == "study",
+		"Study is still available through general asset search")
+	shelf.search.text_changed.emit("no_compatible_asset_xyz")
+	expect(shelf.current == null and shelf.results.is_empty(), "Empty result clears stale model")

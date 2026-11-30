@@ -22,3 +22,15 @@
 `godot --headless --script tools/bake_naval_armory.gd` 重烘焙提取类资产（可在 `--` 后指定 ID）。不改源舰。一艘旧舰重做后不自动改变已交付资产。
 
 `godot --headless --script tests/model_audit/test_naval_armory.gd` 覆盖全部 43 个实例：实际能打开，ID 唯一、可放，炮口数正确，动作对同资产的第二个实例隔离，提取资源不依赖舰体；检索与试玩入口通过。
+
+## 第二轮：先补单件，再决定换装
+
+新增 23 项，当前 66 项：新造型 5 项，从旧展示模型拆出 18 项。全库共 26 项可摆放外观、39 项既有简模、1 项研究候选。「既有简模」通过独立导入与预览检查，不等同于史料外形已验收。换装、战斗数据和舰体文件均未改变。
+
+- 赤城：同一套十年式双联外观分露天与隔烟罩两件；舷炮采用带帆布套的独立插入件。对照 [Fujimi 赤城产品资料](https://www.fujimimokei.com/item/items/4968728461335/sp/) 与其成品模型的[露天](https://schizophonic9.com/re4/next_akagi029.jpg)、[隔烟罩](https://schizophonic9.com/re4/next_akagi041.jpg)、[帆布套](https://schizophonic9.com/re4/next_akagi037.jpg)近照。只采可见大形，隔烟罩不是换皮，平台与舰壁不进资产。单件不绑定赤城展示舰。
+- 美军早期航母：约克城 CV-5 的 5 英寸/38 露天基座对照[船厂 19-N-17439 原照](https://www.navsource.net/archives/02/020542.jpg)；列克星敦 CV-2 的 5 英寸/25 早期露天基座对照[海军档案 80-G-16805](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g10000/g16805c.htm)。注意 [珊瑚海时期 CV-2 已拆掉原双联 8 英寸炮塔](https://www.history.navy.mil/our-collections/photography/wars-and-events/world-war-ii/battle-of-coral-sea/battle-of-the-coral-sea--events-of-8-may-1942/uss-lexington-underway--8-may-1942/80-G-16569.html)，不把较早外观列为当前展示版本缺件。
+- 从加贺、飞龙、翔鹤等舰拆出简模，供单件校形。尤其是盖罩版本、舷侧双联与桥侧轻炮仍要对照近照校形；只有简化外形的件不冒用已定型的历史炮架身份。
+- 当前检索索引验证了大和、武藏、加贺、飞龙、翔鹤五艘的现有游戏展厅。索引来自场景内真实实例，或明确对应的展示位与源场景；不把同名试验件或资料确认但尚未装进展厅的资产混入结果。舰名检索结果不是战争时期实舰配置表。
+- 对 39 艘既有展示舰复跑展示回归，11 艘静态展厅仍须按舰别资料单独核对。本轮新做的赤城、约克城、列克星敦部件因此可在全库按型号或资产名找到，但不计为当前展厅已摆放。后续重点为其余航母早期轻炮机枪底座、各舰个别护罩、深弹架等甲板附件与剩余简模校形。纯武器外观与宿主装配验收分开。
+
+回归：`test_naval_armory.gd` 覆盖 66 场景加载与独立摆放、基准面、可见外观端点、独立姿态以及五舰中英文别名和研究件排除。`test_archive_gun_rigs.gd` 验证既有 39 艘展厅未受影响。

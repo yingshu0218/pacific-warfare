@@ -1,0 +1,118 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/articulation.gd" id="1_of26i"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nxjai"]
+albedo_color = Color(0.4509804, 0.49019608, 0.52156866, 1)
+roughness = 0.76
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_h65td"]
+top_radius = 0.093600005
+bottom_radius = 0.13440001
+height = 1.7263222
+radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_80sm4"]
+albedo_color = Color(0.31764707, 0.37254903, 0.38431373, 1)
+roughness = 0.76
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_55wtv"]
+top_radius = 0.17040001
+bottom_radius = 0.17040001
+height = 0.3906
+radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3j320"]
+albedo_color = Color(0.1882353, 0.21960784, 0.24705882, 1)
+roughness = 0.76
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6y0yx"]
+top_radius = 0.096
+bottom_radius = 0.096
+height = 0.11
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_w073u"]
+top_radius = 0.093600005
+bottom_radius = 0.13440001
+height = 1.7263222
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_j11k2"]
+top_radius = 0.17040001
+bottom_radius = 0.17040001
+height = 0.3906
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_548ai"]
+top_radius = 0.096
+bottom_radius = 0.096
+height = 0.11
+radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aihp5"]
+albedo_color = Color(0.54901963, 0.58431375, 0.60784316, 1)
+roughness = 0.76
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_pxw7t"]
+_surfaces = [{
+"aabb": AABB(-12.9800005, 11.459999, -19.7, 1.8600006, 0.95000076, 2.4000015),
+"format": 34359742471,
+"index_count": 96,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAADAAIABQABAAAAAQAGAAcAAQAHAAIABAACAAcABQAGAAEABgAIAAkABgAJAAcABAAHAAkABQAIAAYACAAKAAsACAALAAkABAAJAAsABQAKAAgACgAMAA0ACgANAAsABAALAA0ABQAMAAoADAAOAA8ADAAPAA0ABAANAA8ABQAOAAwADgAQABEADgARAA8ABAAPABEABQAQAA4AEAAAAAMAEAADABEABAARAAMABQAAABAA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("hesxwShcN0HdJJrBhesxwShcN0Ej243BMZk0wVyPRkFA9o7BMZk0wVyPRkHACZnBzcxAwVyPRkEAAJTBzcxAwShcN0EAAJTBm3c4wShcN0FmZorBlPc5wVyPRkHFIIzBL25JwShcN0FmZorBf+BHwVyPRkHFIIzBFa5PwShcN0FKDI7BaQBNwVyPRkGOHo/BFa5PwShcN0G285nBaQBNwVyPRkFy4ZjBL25JwShcN0GamZ3Bf+BHwVyPRkE735vBm3c4wShcN0GamZ3BlPc5wVyPRkE735vBrNm3R3R9XKr4u3ldnVHdqOq5k7evUljRTcuuzyNTrdv/f///AAD/v/9/AAAAAP+/bZNeWztFG5BRnFa1CD7zuoxaLF6PtzKSKnDruNRg86ViN5xZ1nu61UZOr7SdaaCnpSKiPQRU3seTN1DFRE74qbEkVhShXM6kVTVO4p0xwJxL3sUj3Y15nhLH4fAjJhmU")
+}]
+
+[node name="jp_nagato_waist_twin_gallery" type="Node3D" unique_id=141228920]
+script = ExtResource("1_of26i")
+metadata/weapon_exterior_id = "jp_nagato_waist_twin_gallery"
+metadata/visual_status = "archive_art"
+
+[node name="Traverse" type="Node3D" parent="." unique_id=169650412]
+
+[node name="Elevation01" type="Node3D" parent="Traverse" unique_id=1216172880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47499943, -0.4463997)
+
+[node name="Tapered closed exhibit profile" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1507028459]
+transform = Transform3D(-5.7730674e-09, 4.332848e-08, -1, 0.9912401, 0.13207239, 0, 0.13207239, -0.9912401, -4.371139e-08, 0.38400078, 0.11400032, -0.8555994)
+material_override = SubResource("StandardMaterial3D_nxjai")
+mesh = SubResource("CylinderMesh_h65td")
+
+[node name="Rounded exhibit mantlet" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1157570348]
+transform = Transform3D(-5.7730674e-09, 4.332848e-08, -1, 0.9912401, 0.13207239, 0, 0.13207239, -0.9912401, -4.371139e-08, 0.38400078, 0, -0.42780018)
+material_override = SubResource("StandardMaterial3D_80sm4")
+mesh = SubResource("CylinderMesh_55wtv")
+
+[node name="Closed dark end face" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1579628268]
+transform = Transform3D(-5.7730674e-09, 4.332848e-08, -1, 0.9912401, 0.13207239, 0, 0.13207239, -0.9912401, -4.371139e-08, 0.38400078, 0.22799969, -1.7511997)
+material_override = SubResource("StandardMaterial3D_3j320")
+mesh = SubResource("CylinderMesh_6y0yx")
+
+[node name="Tapered closed exhibit profile2" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1099631764]
+transform = Transform3D(-5.7730674e-09, 4.332848e-08, -1, 0.9912401, 0.13207239, 0, 0.13207239, -0.9912401, -4.371139e-08, -0.38400078, 0.11400032, -0.8555994)
+material_override = SubResource("StandardMaterial3D_nxjai")
+mesh = SubResource("CylinderMesh_w073u")
+
+[node name="Rounded exhibit mantlet2" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=853673392]
+transform = Transform3D(-5.7730674e-09, 4.332848e-08, -1, 0.9912401, 0.13207239, 0, 0.13207239, -0.9912401, -4.371139e-08, -0.38400078, 0, -0.42780018)
+material_override = SubResource("StandardMaterial3D_80sm4")
+mesh = SubResource("CylinderMesh_j11k2")
+
+[node name="Closed dark end face2" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=943750043]
+transform = Transform3D(-5.7730674e-09, 4.332848e-08, -1, 0.9912401, 0.13207239, 0, 0.13207239, -0.9912401, -4.371139e-08, -0.38400078, 0.22799969, -1.7511997)
+material_override = SubResource("StandardMaterial3D_3j320")
+mesh = SubResource("CylinderMesh_548ai")
+
+[node name="VisualTip" type="Marker3D" parent="Traverse/Elevation01" unique_id=144961284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38400078, 0.21603775, -1.8033485)
+
+[node name="VisualTip2" type="Marker3D" parent="Traverse/Elevation01" unique_id=1428922264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38400078, 0.21603775, -1.8033485)
+
+[node name="Dated static casing silhouette" type="MeshInstance3D" parent="Traverse" unique_id=1323672810]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -18.5, -11.46, 12.049999)
+material_override = SubResource("StandardMaterial3D_aihp5")
+mesh = SubResource("ArrayMesh_pxw7t")

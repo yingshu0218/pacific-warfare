@@ -21,6 +21,16 @@ func _ready() -> void:
 		_bofors_twin()
 	elif variant == "jp_type98_100mm_twin_enclosed":
 		_type98_twin()
+	elif variant == "jp_type10_carrier_twin_open":
+		_carrier_type10(false)
+	elif variant == "jp_type10_carrier_twin_hood":
+		_carrier_type10(true)
+	elif variant == "us_carrier_5in38_pedestal":
+		_us_carrier_pedestal(false)
+	elif variant == "us_carrier_5in25_pedestal":
+		_us_carrier_pedestal(true)
+	elif variant == "jp_carrier_203mm_canvas_casemate":
+		_carrier_canvas_insert()
 
 func _group(parent: Node3D, tag: String) -> Node3D:
 	var result := Node3D.new()
@@ -131,3 +141,94 @@ func _triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, center:
 	for point: Vector3 in ([a,c,b] if reverse else [a,b,c]):
 		surface.set_normal(-normal if reverse else normal)
 		surface.add_vertex(point)
+
+func _carrier_type10(shrouded: bool) -> void:
+	# Readable external envelope from the scale model; no ship platform.
+	_round(self,Vector3(0,.07,0),.96,.14,steel)
+	_round(train_axis,Vector3(0,.23,0),1.12,.19,light)
+	if shrouded:
+		_smoke_hood()
+		for side: float in [-1.,1.]:
+			_box(train_axis,Vector3(side*.86,.89,.34),Vector3(.07,.27,.40),steel)
+	else:
+		_round(train_axis,Vector3(0,.55,.18),.59,.48,steel,.73)
+		for side: float in [-1.,1.]:
+			_rod(train_axis,Vector3(side*.68,.30,.37),Vector3(side*.35,1.04,.18),.115,light)
+			_box(train_axis,Vector3(side*.57,.46,.45),Vector3(.29,.29,.62),steel)
+	elevation_axis.position = Vector3(0,1.06,-.21)
+	for x: float in [-.29,.29]:
+		_box(elevation_axis,Vector3(x,0,.25),Vector3(.34,.32,.75),light)
+		_rod(elevation_axis,Vector3(x,0,.01),Vector3(x,0,-.52),.152,steel,.84)
+		_rod(elevation_axis,Vector3(x,0,-.52),Vector3(x,0,-2.43),.117,light,.63)
+		_tip(Vector3(x,0,-2.43))
+
+func _smoke_hood() -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Stepped, open-front shell: the silhouette has a round back and low lip.
+	var previous: Array[Vector3] = []
+	for i: int in range(19):
+		var angle: float = lerpf(.78,TAU-.78,float(i)/18.)
+		var x: float = sin(angle)
+		var z: float = -cos(angle)
+		var ring: Array[Vector3] = [Vector3(x*1.12,.34,z*1.12),Vector3(x*1.09,.89,z*1.09),
+			Vector3(x*.80,1.24,z*.83),Vector3(x*.69,1.21,z*.73),
+			Vector3(x*.98,.76,z*.98),Vector3(x*1.02,.34,z*1.02)]
+		if not previous.is_empty():
+			for j: int in range(ring.size()-1):
+				# Model both sides of the curved ribbon for close inspection.
+				var a: Vector3 = previous[j]
+				var b: Vector3 = ring[j]
+				var c: Vector3 = ring[j+1]
+				var d: Vector3 = previous[j+1]
+				var normal: Vector3 = (c-a).cross(b-a).normalized()
+				for point: Vector3 in [a,b,c,a,c,d]:
+					surface.set_normal(normal)
+					surface.add_vertex(point)
+		previous = ring
+	var mat := light.duplicate() as StandardMaterial3D
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_part(train_axis,surface.commit(),Vector3.ZERO,mat)
+	_box(train_axis,Vector3(0,1.15,.44),Vector3(1.26,.17,.64),light)
+
+func _us_carrier_pedestal(short_tube: bool) -> void:
+	# Distinguish early open carrier pieces from squared, enclosed deck mounts.
+	_round(self,Vector3(0,.065,0),.75,.13,steel)
+	_round(train_axis,Vector3(0,.44,.08),.49,.67,light,.66)
+	_round(train_axis,Vector3(0,.81,.08),.37,.20,steel)
+	for side: float in [-1.,1.]:
+		_box(train_axis,Vector3(side*.51,.82,.10),Vector3(.20,.53,.64),light)
+		_rod(train_axis,Vector3(side*.53,.31,.48),Vector3(side*.54,.71,.39),.07,steel)
+		if not short_tube:
+			_box(train_axis,Vector3(side*.53,1.10,-.15),Vector3(.24,.37,.13),steel)
+			_box(train_axis,Vector3(side*.44,.74,.68),Vector3(.35,.20,.37),dark)
+	elevation_axis.position = Vector3(0,1.04,-.20)
+	_box(elevation_axis,Vector3(0,0,.54),Vector3(.51,.43,1.04),light)
+	_rod(elevation_axis,Vector3(0,0,.15),Vector3(0,0,-.56),.179,steel,.82)
+	if not short_tube:
+		_round(train_axis,Vector3(0,.23,.53),1.06,.21,steel).scale.z = 1.45
+		_box(train_axis,Vector3(.43,.69,.73),Vector3(.18,.70,.66),light)
+		for z: float in [.50,.73,.96]:
+			var panel := _round(train_axis,Vector3(.54,.75,z),.085,.036,dark)
+			panel.rotation.z = PI*.5
+		for z: float in [-.64,-.35]:
+			_rod(train_axis,Vector3(-.72,.35,z),Vector3(-.72,.95,z),.038,light)
+		_rod(train_axis,Vector3(-.72,.95,-.68),Vector3(-.72,.95,-.23),.038,light)
+		_box(elevation_axis,Vector3(0,.14,.76),Vector3(.58,.31,.76),steel)
+	var length: float = -1.89 if short_tube else -2.82
+	_rod(elevation_axis,Vector3(0,0,-.56),Vector3(0,0,length),.126,light,.60)
+	_tip(Vector3(0,0,length))
+
+func _carrier_canvas_insert() -> void:
+	# The hull and external embrasure remain part of the host ship art.
+	_round(self,Vector3(0,.058,0),.69,.116,steel)
+	_round(train_axis,Vector3(0,.55,0),.65,.94,light)
+	_round(train_axis,Vector3(0,1.045,0),.66,.09,steel)
+	for side: float in [-1.,1.]:
+		_box(train_axis,Vector3(side*.46,.57,-.40),Vector3(.13,.49,.12),dark)
+	elevation_axis.position = Vector3(0,.58,-.46)
+	var canvas := _round(elevation_axis,Vector3(0,0,-.28),.35,.58,steel,.47)
+	canvas.rotation.x = -PI*.5
+	canvas.scale.x = .91
+	_rod(elevation_axis,Vector3(0,0,-.52),Vector3(0,0,-2.74),.104,light,.77)
+	_tip(Vector3(0,0,-2.74))
