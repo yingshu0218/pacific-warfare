@@ -58,3 +58,9 @@
 - 轻炮参考 [FineMolds 露天型](https://www.finemolds.co.jp/WA/WA21-23.html)、[开放防盾型](https://www.finemolds.co.jp/WA/WA24-25.html)、[大鹰无遮罩型](https://www.finemolds.co.jp/WA/WA44-45.html)。开放防盾和隔烟圆罩不作等价；[Nauticos 加贺报告](https://nauticos.com/ijn-carrier-wreckage-identification-analysis-report/)只支持后部双联的大类，不用来认定项目展位。
 - [旧展件对照表](../../data/naval/jp_armory_coverage.json)覆盖 22 条日军参考记录：外观库有对应件 11 条、仍须核具体变体或只有装饰替代 10 条、和资料不符而未分配 1 条。数的是记录不是型号，不表示实舰装配验收。翔鹤隔烟罩、飞龙旧轻炮组、瑞凤独有附件等没有凭猜测补成已完成。
 - 未修改现有舰船、战斗数据或展品装配索引。
+
+## 航母罩壳补作及独立质检
+- 新增两件非功能展示外观：八九式露天局部上盖型，与翔鹤资料支持的低圆形隔烟罩型。前者以 [FineMolds WA31](https://www.finemolds.co.jp/WA/WA30-31.html) 的成品外观区分弧形局部顶盖和两侧小舱；后者以 [Fujimi 翔鹤开战型](https://www.fujimimokei.com/item/items/4968728433691/sp/) 的型号区分和 [Tamiya 同舰模型](https://www.tamiya.com/english/products/31213/index.html) 的外部造型为依据。不把局部上盖、开放防盾与整罩用同一个标签，也不说明实舰安装位置。
+- [Fujimi 飞龙资料](https://www.fujimimokei.com/item/items/4968728433073/sp/)明确区分三联与无盾双联。飞龙旧三联仍按三联关联现有新件，不再误作双联替代。[Nauticos 加贺报告](https://nauticos.com/ijn-carrier-wreckage-identification-analysis-report/)支持露天双联大类，未用于验证游戏位置。对照表有独立外观可供核对 15 条、候选 7 条；这是类型层覆盖，不是历史装备清单。
+- 加贺带罩件、翔鹤小口径具体罩形仍缺足够的对照；翔鹤小圆罩草稿未入库。[瑞凤实舰空照](https://commons.wikimedia.org/wiki/File:Japanese_Aircraft_Carrier_Zuiho.jpg)仅能确认大轮廓，独有附件未定稿。
+- 独立复核覆盖历史用词、罩壳接合、前后轮廓与预览姿态、旧件/新件区隔及 22 条参考记录唯一性。不更改舰船、实舰配置或游戏逻辑。

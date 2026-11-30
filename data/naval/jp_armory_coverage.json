@@ -54,14 +54,17 @@
     },
     {
       "reference": "jp_hiryu_twin_gallery",
-      "review": "candidate_only",
+      "review": "standalone_available",
       "asset": "jp_type89_127mm_twin_open",
-      "note": "已找到同系列露天件；具体罩形和展位关系尚未验。"
+      "note": "飞龙专用模型区分露天与隔烟罩；该旧展品仅对应露天大类，不确认具体局部上盖或展位。",
+      "source": "https://www.fujimimokei.com/item/items/4968728433646/sp/"
     },
     {
       "reference": "jp_hiryu_light_gallery",
-      "review": "unresolved",
-      "note": "馆内为三联简模；所见资料多指向双联类别，暂不把旧展品分配到三联新件。"
+      "review": "standalone_available",
+      "note": "Fujimi 飞龙专用模型资料同时记录三联和无盾双联。旧展品是三联，仅在资产类型上链接露天三联；不改舰上位置。",
+      "asset": "jp_type96_25mm_triple_open",
+      "source": "https://www.fujimimokei.com/item/items/4968728433073/sp/"
     },
     {
       "reference": "jp_kaga_twin_gallery",
@@ -71,9 +74,10 @@
     },
     {
       "reference": "jp_kaga_light_gallery",
-      "review": "candidate_only",
+      "review": "standalone_available",
       "asset": "jp_type96_25mm_twin_rebuilt",
-      "note": "声呐与档案照片联合识别报告支持加贺后部双联；游戏展位与实舰点位未核。"
+      "note": "联合识别报告支持加贺后部露天双联的大类；不确认游戏展位。",
+      "source": "https://nauticos.com/ijn-carrier-wreckage-identification-analysis-report/"
     },
     {
       "reference": "jp_tone_waist_twin_gallery",
@@ -106,9 +110,10 @@
     },
     {
       "reference": "jp_shokaku_type89_smoke",
-      "review": "candidate_only",
-      "asset": "jp_type89_127mm_twin_shielded",
-      "note": "翔鹤旧件为圆形隔烟罩；与现有带罩件是否同型不能靠轮廓近似认定。"
+      "review": "standalone_available",
+      "asset": "jp_shokaku_type89_carrier_hood",
+      "note": "Fujimi 专用模型明确区分带隔烟罩的改型；Tamiya 同舰模型图支持低圆罩轮廓。",
+      "source": "https://www.fujimimokei.com/item/items/4968728433691/sp/"
     },
     {
       "reference": "jp_shokaku_type96_open",
@@ -119,7 +124,8 @@
       "reference": "jp_shokaku_type96_smoke",
       "review": "candidate_only",
       "asset": "jp_type96_25mm_triple_hooded",
-      "note": "圆罩只作可比较外形，不确认翔鹤是同一罩形。"
+      "note": "现有顶罩只能作造型对照；小罩草稿未通过史料对照，不算完成。",
+      "source": "https://www.fujimimokei.com/item/items/4968728600512/"
     }
   ],
   "outside_archive_review": [
@@ -130,7 +136,8 @@
     },
     {
       "ship": "zuiho",
-      "note": "瑞凤 1944 年独有甲板附件与罩形还需为游戏外观单列；不能从旧展件对照表推定覆盖。"
+      "note": "1944 年空照只支持甲板标识与较大的侧面轮廓，独有附件和护罩不够清楚；开盾双联或三联只作家族对照。",
+      "source": "https://commons.wikimedia.org/wiki/File:Japanese_Aircraft_Carrier_Zuiho.jpg"
     },
     {
       "ship": "jpnew_musashi",
