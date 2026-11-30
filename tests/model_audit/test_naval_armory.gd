@@ -10,6 +10,7 @@ func run_test() -> void:
 	var keys: Dictionary = {}
 	var paths: Dictionary = {}
 	var novel: int = 0
+	_verify_quality_gate(shelf)
 	for i: int in range(shelf.catalog.size()):
 		var row: Dictionary = shelf.catalog[i]
 		var id: String = row.id
@@ -17,6 +18,7 @@ func run_test() -> void:
 		keys[id] = true
 		paths[row.scene] = true
 		novel += int(row.mode != "native")
+		shelf.reference_view.button_pressed = not shelf.is_rebuilt(row)
 		var opened: bool = shelf.select_asset(i)
 		expect(opened, "Browse and instantiate standalone: " + id)
 		if not opened:
@@ -54,6 +56,7 @@ func run_test() -> void:
 				"Extracted asset is entirely independent of its source hull: " + id)
 		duplicate.free()
 
+	shelf.reference_view.button_pressed = true
 	shelf.search.text = "Mk 24"
 	shelf._filter(shelf.search.text)
 	expect(shelf.list.item_count == 1, "Search by exact model")
@@ -97,15 +100,21 @@ func _verify_exhibit_index(shelf: Node3D) -> void:
 		if not observed.is_empty():
 			expect(observed.size() == exhibit.mounted.size(), "All actually placed shared scenes indexed")
 		for alias: String in exhibit.aliases:
-			shelf.search.text = alias
-			shelf.search.text_changed.emit(alias)
-			var found: Array[String] = []
-			for i: int in shelf.results:
-				found.append(shelf.catalog[i].id)
-			expect(found.size() == exhibit.mounted.size(), "Ship alias lists the right count: " + alias)
-			for id: String in exhibit.mounted:
-				expect(id in found, "Ship alias lists the mounted variant: " + alias + " " + id)
-			expect(not "jp_type96_25mm_twin_open" in found, "Do not surface a study as an installed mount")
+			for reference: bool in [false, true]:
+				shelf.reference_view.button_pressed = reference
+				shelf.search.text = alias
+				shelf.search.text_changed.emit(alias)
+				var found: Array[String] = []
+				for i: int in shelf.results:
+					found.append(shelf.catalog[i].id)
+				var expected: Array[String] = []
+				for id: String in exhibit.mounted:
+					if shelf.is_rebuilt(assets[id]) != reference:
+						expected.append(id)
+				expect(found.size() == expected.size(), "Ship alias respects quality gate: " + alias)
+				for id: String in expected:
+					expect(id in found, "Ship alias lists the scoped variant: " + alias + " " + id)
+				expect(not "jp_type96_25mm_twin_open" in found, "Do not surface a study as installed")
 		model.free()
 
 	shelf.search.text_changed.emit("武藏研究版")
@@ -113,3 +122,27 @@ func _verify_exhibit_index(shelf: Node3D) -> void:
 		"Study is still available through general asset search")
 	shelf.search.text_changed.emit("no_compatible_asset_xyz")
 	expect(shelf.current == null and shelf.results.is_empty(), "Empty result clears stale model")
+
+func _verify_quality_gate(shelf: Node3D) -> void:
+	expect(not shelf.reference_view.button_pressed, "Opens in rebuilt-only mode")
+	var all_seen: Dictionary = {}
+	for reference: bool in [false, true]:
+		shelf.reference_view.button_pressed = reference
+		shelf.search.text = ""
+		shelf.search.text_changed.emit("")
+		for i: int in shelf.results:
+			var row: Dictionary = shelf.catalog[i]
+			var correct: bool = (row.mode == "native" and row.status == "ready") != reference
+			expect(correct and not all_seen.has(i), "Reference and rebuilt listings are disjoint")
+			all_seen[i] = true
+	expect(all_seen.size() == shelf.catalog.size(), "No records lost during partition")
+	shelf.reference_view.button_pressed = false
+	shelf.search.text_changed.emit("Mk 24")
+	expect(shelf.results.is_empty() and shelf.current == null, "Old model cannot be found in rebuilt view")
+	for i: int in range(shelf.catalog.size()):
+		var row: Dictionary = shelf.catalog[i]
+		if row.mode != "native":
+			expect(row.status == "archive_art" and not shelf.select_asset(i),
+				"Old model has reference status and cannot preview through the rebuilt view")
+	shelf.search.text_changed.emit("")
+

@@ -13,6 +13,8 @@ var camera: Camera3D
 var model_frame: Node3D
 var list: ItemList
 var search: LineEdit
+var reference_view: CheckButton
+var count_label: Label
 var status: Label
 var yaw: HSlider
 var pitch: HSlider
@@ -50,13 +52,14 @@ func _ready() -> void:
 	camera.current = true
 	_build_ui()
 	_filter("")
-	var index: int = 0
+	var index: int = -1
 	for arg: String in OS.get_cmdline_user_args():
 		for i: int in range(catalog.size()):
 			if catalog[i].id == arg:
 				index = i
-	if select_asset(index):
-		list.select(index)
+	var selected_row: int = results.find(index)
+	if selected_row >= 0 and select_asset(index):
+		list.select(selected_row)
 		list.ensure_current_is_visible()
 
 func _build_ui() -> void:
@@ -85,6 +88,13 @@ func _build_ui() -> void:
 	title.text = "海军武装 · 独立资产库"
 	title.add_theme_font_size_override("font_size",25)
 	column.add_child(title)
+	reference_view = CheckButton.new()
+	reference_view.text = "切到旧件参考档"
+	reference_view.tooltip_text = "裁切件与研究候选只用于比对，不得换装"
+	reference_view.toggled.connect(func(_enabled: bool) -> void: _filter(search.text))
+	column.add_child(reference_view)
+	count_label = Label.new()
+	column.add_child(count_label)
 	search = LineEdit.new()
 	search.placeholder_text = "搜索型号、类别，或已核对舰名"
 	search.text_changed.connect(_filter)
@@ -112,6 +122,11 @@ func _slider(parent: VBoxContainer, name_: String, least: float, most: float) ->
 	parent.add_child(slider)
 	return slider
 
+func is_rebuilt(row: Dictionary) -> bool:
+	# Geometry copied from a ship is evidence, not a finished standalone asset,
+	# even if its previous metadata called it ready.
+	return row.get("mode") == "native" and row.get("status") == "ready"
+
 func _filter(value: String) -> void:
 	list.clear()
 	results.clear()
@@ -119,6 +134,8 @@ func _filter(value: String) -> void:
 	var mounted: Variant = exhibit_sets.get(query)
 	for i: int in range(catalog.size()):
 		var row: Dictionary = catalog[i]
+		if is_rebuilt(row) == reference_view.button_pressed:
+			continue
 		if mounted is Array:
 			if row.id not in mounted:
 				continue
@@ -128,13 +145,18 @@ func _filter(value: String) -> void:
 		list.add_item(str(row.label))
 		if i == current_index:
 			list.select(list.item_count-1)
+	count_label.text = ("%s · %d 件" % [
+		"参考档｜禁止换装" if reference_view.button_pressed else "重建外观｜未做换装验收",
+		results.size()])
 	if not results.has(current_index):
 		if results.is_empty():
 			if is_instance_valid(current):
 				current.free()
 			current = null
 			current_index = -1
-			status.text = "没有可显示的资产"
+			yaw.editable = false
+			pitch.editable = false
+			status.text = "当前分类没有匹配的资产"
 		else:
 			select_asset(results[0])
 			list.select(0)
@@ -143,6 +165,8 @@ func select_asset(index: int) -> bool:
 	if index < 0 or index >= catalog.size():
 		return false
 	var row: Dictionary = catalog[index]
+	if is_rebuilt(row) == reference_view.button_pressed:
+		return false
 	var packed := load(row.scene) as PackedScene
 	if packed == null:
 		return false
@@ -151,7 +175,7 @@ func select_asset(index: int) -> bool:
 	current = packed.instantiate() as Node3D
 	model_frame.add_child(current)
 	current_index = index
-	var note: String = {"ready":"可摆放外观","archive_art":"现有展示美术提取，继续按史料校形","study":"研究件，不代表装舰"}[row.status]
+	var note: String = "重建外观，未做换装验收" if is_rebuilt(row) else ("研究候选，不得换装" if row.status == "study" else "旧件，只作比对，不得换装")
 	status.text = "%s\n%s · %s" % [str(row.label),str(GROUPS[row.category]),note]
 	var span := _bounds(current)
 	var center: Vector3 = span.get_center()
@@ -187,3 +211,4 @@ func _bounds(model: Node3D) -> AABB:
 		combined = combined.merge(b) if started else b
 		started = true
 	return combined
+
