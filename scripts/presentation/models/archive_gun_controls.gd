@@ -110,6 +110,7 @@ func set_model(new_model: Node3D, ship: bool) -> void:
 	rows.clear()
 	selection_index = -1
 	if not ship:
+		fire_button.hide()
 		hide()
 		return
 	var container := model.get_node_or_null("ArchiveGunPivots")

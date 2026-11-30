@@ -101,7 +101,7 @@ func select_model(index: int) -> bool:
 	visual_triangles = int(float(visual_triangles) / 3.0)
 	water.visible = str(entry["kind"]) == "ship"
 	if gun_controls != null:
-		gun_controls.set_model(model, water.visible)
+		gun_controls.set_model(model, water.visible and not bool(model.get_meta("archive_static_visual", false)))
 	frame_model()
 	return visual_triangles > 0
 
@@ -136,7 +136,10 @@ func frame_model() -> void:
 	caption.text = "%s  |  %s  |  %s" % [entry["label"], ConfigurationLabel.format_year(str(entry.get("date", ""))), VIEW_LABELS[view]]
 	if full_archive:
 		angle_picker.select(view)
-		caption.text += "\nV 视角   PageUp/PageDown 上一款/下一款  ·  G 炮位  ·  F 同步演示"
+		if bool(model.get_meta("archive_static_visual", false)):
+			caption.text += "\nV 视角   PageUp/PageDown 上一款/下一款  ·  静态外观对照"
+		else:
+			caption.text += "\nV 视角   PageUp/PageDown 上一款/下一款  ·  G 炮位  ·  F 同步演示"
 	else:
 		caption.text += "\n1–8 选择模型  /  V 切换视角  ·  静态外观"
 
@@ -153,7 +156,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif full_archive and event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
 		var offset: int = -1 if event.keycode == KEY_PAGEUP else 1
 		select_model(posmod(selected + offset, catalog.size()))
-	elif event.keycode == KEY_G and gun_controls != null and water.visible:
+	elif event.keycode == KEY_G and gun_controls != null and water.visible and not bool(model.get_meta("archive_static_visual", false)):
 		gun_controls.visible = not gun_controls.visible
 	elif event.keycode == KEY_F and gun_controls != null and water.visible:
 		gun_controls.fire_all()

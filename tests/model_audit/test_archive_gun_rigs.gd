@@ -2,7 +2,7 @@ extends SceneTree
 const GALLERY := preload("res://showcase/archive_gallery/viewer.tscn")
 const STOCK_YUKIKAZE := preload("res://scenes/ships/yukikaze/yukikaze.tscn")
 const EMPTY: Array[String] = ["enterprise","independence","casablanca","akagi","zuiho","taiyo",
-	"saratoga","hornet","usfleet_yorktown","usfleet_lexington","usfleet_wasp"]
+	"jp_yukikaze_1945_study","saratoga","hornet","usfleet_yorktown","usfleet_lexington","usfleet_wasp"]
 var errors: int = 0
 var checks: int = 0
 
@@ -40,6 +40,8 @@ func _run() -> void:
 			_check(count == (5 if entry.id == "takao" else 4), "All original exhibit slots retained")
 		if entry.id == "jp_yukikaze_1942_06":
 			_check_yukikaze(gallery.model, rows)
+		if entry.id == "jp_yukikaze_1945_study":
+			_check_late_display(gallery.model)
 		if entry.id == "jpnew_musashi":
 			_check(rows.size()==29, "Musashi October art exposes every modeled display station")
 		_check(rows.is_empty() == (str(entry.id) in EMPTY), str(entry.id) + " correct gun availability")
@@ -135,3 +137,20 @@ func _check(ok: bool, message: String) -> void:
 	if not ok:
 		errors += 1
 		push_error(message)
+
+
+func _check_late_display(model: Node3D) -> void:
+	_check(model.get_meta("archive_static_visual",false), "Later exhibit explicitly excludes interactive preview")
+	for id: String in ["main_a", "main_y"]:
+		_check((model.get_node("ArchiveGunPivots/" + id) as Node3D).is_visible_in_tree(),
+			"Two large silhouettes retained: " + id)
+	_check(not (model.get_node("ArchiveGunPivots/main_x") as Node3D).is_visible_in_tree(),
+		"No earlier elevated silhouette in late study")
+	_check(model.has_node("LateDisplayArt/LowAftPlatform"), "Aft platform uses former roof position")
+	for id: String in ["torpedo_01", "torpedo_02"]:
+		var prop: Node3D = model.get_node_or_null("LateDisplayArt/DeckDisplay_"+id) as Node3D
+		_check(prop != null and prop.get_meta("display_only",false)
+			and prop.scene_file_path.get_file() == "jp_display_deck_quad_cover.tscn",
+			"Same independent mesh reused as inert gallery artwork: " + id)
+		_check(not (model.equipment.get_node(id) as Node3D).is_visible_in_tree(),
+			"Underlying art is not drawn twice: " + id)
