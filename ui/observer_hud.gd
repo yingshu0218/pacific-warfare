@@ -303,7 +303,9 @@ func refresh(session: FirstPlayableSession, camera_mode: String, camera_label: S
 	var id: String = _selected_unit
 	if session.units.has(id):
 		var view: Dictionary = session.units[id]
+		var definition: UnitDefinition = session.catalog.unit(view.definition_id)
 		var domain: String = session.definition_index[view.definition_id].domain
+		var title: String = names[id] + " · " + ConfigurationLabel.format_year(definition.configuration_date if definition != null else "")
 		var task: Dictionary = view.task.get(domain, {})
 		var damage: Dictionary = view.module_data.get("damage", {})
 		var ammo: int = 0
@@ -311,17 +313,16 @@ func refresh(session: FirstPlayableSession, camera_mode: String, camera_label: S
 			for rounds: int in gun.remaining_rounds: ammo += rounds
 		var fuel: Dictionary = view.module_data.get("aircraft_motion", {})
 		var condition: String = "可战" if view.active else ("已撤离" if fuel.get("exited", false) or view.module_data.get("ship_motion", {}).get("exited", false) else "已退出战斗")
-		unit_detail.text = "%s · %s · 航速 %.0f 节%s\n%s · %s\n弹药 %d 发 · 结构 %.0f%% · 火情 %.0f%% / 进水 %.0f%%" % [names[id], condition, (view.velocity_mps as Vector3).length() / 0.514444, " · 余油 %.0f 千克" % float(fuel.fuel_kg) if fuel.has("fuel_kg") else "", ObserverText.phase(task.get("phase", "")), ObserverText.reason(task.get("reason", "")), ammo, 100.0 * float(damage.get("structure", 1)) / maxf(1.0, float(damage.get("structure_max", 1))), 100.0 * float(damage.get("fire", 0)), 100.0 * float(damage.get("flooding", 0))]
+		unit_detail.text = "%s · %s · 航速 %.0f 节%s\n%s · %s\n弹药 %d 发 · 结构 %.0f%% · 火情 %.0f%% / 进水 %.0f%%" % [title, condition, (view.velocity_mps as Vector3).length() / 0.514444, " · 余油 %.0f 千克" % float(fuel.fuel_kg) if fuel.has("fuel_kg") else "", ObserverText.phase(task.get("phase", "")), ObserverText.reason(task.get("reason", "")), ammo, 100.0 * float(damage.get("structure", 1)) / maxf(1.0, float(damage.get("structure_max", 1))), 100.0 * float(damage.get("fire", 0)), 100.0 * float(damage.get("flooding", 0))]
 		if domain=="ship":
 			var ship: Dictionary=damage.get("ship",{})
 			var flotation: float=100.0*float(ship.get("flotation",damage.get("structure",1)))/maxf(1,float(ship.get("flotation_max",damage.get("structure_max",1))))
-			unit_detail.text="%s · %s · 航速%.0f节\n%s · %s · 余弹%d\n浮力%.0f%% · 结构%.0f%% · 火情%.0f%% / 进水%.0f%%\n%s"%[names[id],ObserverText.ship_condition(damage),(view.velocity_mps as Vector3).length()/.514444,ObserverText.phase(task.get("phase","")),ObserverText.reason(task.get("reason","")),ammo,flotation,100.0*float(damage.get("structure",1))/maxf(1,float(damage.get("structure_max",1))),100.0*float(damage.get("fire",0)),100.0*float(damage.get("flooding",0)),ObserverText.ship_functions(view)]
+			unit_detail.text="%s · %s · 航速%.0f节\n%s · %s · 余弹%d\n浮力%.0f%% · 结构%.0f%% · 火情%.0f%% / 进水%.0f%%\n%s"%[title,ObserverText.ship_condition(damage),(view.velocity_mps as Vector3).length()/.514444,ObserverText.phase(task.get("phase","")),ObserverText.reason(task.get("reason","")),ammo,flotation,100.0*float(damage.get("structure",1))/maxf(1,float(damage.get("structure_max",1))),100.0*float(damage.get("fire",0)),100.0*float(damage.get("flooding",0)),ObserverText.ship_functions(view)]
 			var summary: String = ObserverText.ship_gun_groups(view, session.definition_index[view.definition_id].get("gun_groups", {}), names)
 			if not summary.is_empty(): unit_detail.text += "\n" + summary
 		if domain=="ground":
-			var definition: UnitDefinition = session.catalog.unit(view.definition_id)
 			condition={"operational":"可战","disabled":"炮组失能","wreck":"已摧毁 · 残骸","removed":"残骸已清除"}.get(damage.get("phase","operational"),"失能")
-			unit_detail.text="%s · %s · 固定阵地\n%s · %s · 首服役年待核\n%s · %s · 目标 %s\n弹药 %d 发 · 结构 %.0f%% · 火情 %.0f%%"%[names[id],condition,definition.display_name,definition.configuration_date,ObserverText.phase(task.get("phase","")),ObserverText.reason(task.get("reason","")),names.get(task.get("target_id",""),"等待接触"),ammo,100.0*float(damage.get("structure",1))/maxf(1,float(damage.get("structure_max",1))),100.0*float(damage.get("fire",0))]
+			unit_detail.text="%s · %s · 固定阵地\n%s\n%s · %s · 目标 %s\n弹药 %d 发 · 结构 %.0f%% · 火情 %.0f%%"%[title,condition,definition.display_name,ObserverText.phase(task.get("phase","")),ObserverText.reason(task.get("reason","")),names.get(task.get("target_id",""),"等待接触"),ammo,100.0*float(damage.get("structure",1))/maxf(1,float(damage.get("structure_max",1))),100.0*float(damage.get("fire",0))]
 			for weapon: Dictionary in view.weapons.values():unit_detail.text+=" · 转向 %.1f° / 仰角 %.1f° · %s"%[rad_to_deg(float(weapon.train_rad)),rad_to_deg(float(weapon.elevation_rad)),"可用" if weapon.enabled else "武器失效"]
 		if not fuel.is_empty():
 			unit_detail.text += "\n" + ObserverText.maneuver(task, fuel)

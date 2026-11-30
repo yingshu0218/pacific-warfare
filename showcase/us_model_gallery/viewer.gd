@@ -133,7 +133,7 @@ func frame_model() -> void:
 		camera.position = inspected_point + direction*36.
 		camera.look_at(inspected_point,Vector3.UP)
 		camera.size = clampf(size*.09,12.,30.)
-	caption.text = "%s  |  %s  |  %s" % [entry["label"], entry["date"], VIEW_LABELS[view]]
+	caption.text = "%s  |  %s  |  %s" % [entry["label"], ConfigurationLabel.format_year(str(entry.get("date", ""))), VIEW_LABELS[view]]
 	if full_archive:
 		angle_picker.select(view)
 		caption.text += "\nV 视角   PageUp/PageDown 上一款/下一款  ·  G 炮位  ·  F 同步演示"
