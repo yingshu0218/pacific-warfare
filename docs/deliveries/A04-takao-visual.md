@@ -13,3 +13,11 @@ Godot 4.7.2 运行 `res://scenes/ships/takao_1944/takao_viewer.tscn`。1 斜视�
 原展品的航空区条带被后部甲板室遮没，小艇航形也不易辨读。取消埋进舱室的重复厚板，在原舱顶落一块薄台面；两组饰条在台面上完整可见，避开相邻了望室和后桅座。四条小艇以原位置附近的静态外观重画为收尖艏、内舷与座板，各放在两个低托架上。不新增水上机：现有展品没有可直接修正的停放机，且 [美国海军博物馆高雄号资料页](https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/wwii/wwii-japan/ships/takao-heavy-cruiser.html)所列旧照片和 1938–39 改装识别图不能单独证明 1944 年展品所示时点的驻机。保留原舰体轮廓和现有展厅炮塔外观，不改战斗配置。
 
 同机位从斜视、俯视、低角度复查；专项校验舱顶与航空板、装饰条与板面、四条艇与各自托架的接触及邻近轮廓。专项计数按实际复用的五个独立展厅炮塔登记，甲板和舰体保留原三角面预算上限。复拍：`godot --path . --script res://tools/capture_takao_deck.gd -- /现有输出目录`。
+
+## 上层建筑复绘（已确认）
+
+流程：先比对 [NHHC 现代化识别图 NH 97770](https://www.history.navy.mil/content/history/nhhc/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-97000/NH-97770.html) 和 [美国海军博物馆高雄专题](https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/wwii/wwii-japan/ships/takao-heavy-cruiser.html) 的资料范围，再用 AI 出舰桥、烟囱和桅杆的外观风格图，最后照核过的要点在 Godot 复绘。识别图确认改装后的大形；博物馆早期模型不当作 1944 年逐件依据。AI 图只借用斜收舰桥、折角窗带、深浅材质、平台分层与烟囱外形；生成图两视角朝向和深度不作尺寸基准。
+
+舰桥由规则层块改成折面过渡、前后两层观察空间、转角分片窗带和外挑翼台；烟囱使用独立的扫掠外形和内凹纹理阴影，前后轮廓分开。后桅改成细三脚支撑、左右不等长的视觉横桁和小平台，后部观察室改成独立窗带和顶板。船壳、前次后甲板、现有炮塔模型与战斗数据均未改。这里是游戏化外观，不声明逐个小件的年代或位置已经确认。
+
+同机位 Godot 截图复拍入口：`godot --path . --script res://tools/capture_takao_upper.gd -- /现有输出目录`。专项检查窗带贴墙、烟囱落座与分离、两座桅平台；保留五个独立展厅外观、闭合船壳和原有模型预算。

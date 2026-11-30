@@ -24,7 +24,7 @@ func _run() -> void:
 		var art := rig.get_node_or_null("Traverse/RebuiltExterior")
 		if art != null and art.scene_file_path.ends_with("/jp_takao_203mm_rebuilt.tscn"):
 			mounted_shapes += 1
-	valid = _check_deck_connections(model) and valid
+	valid = _check_deck_connections(model) and _check_upperworks(model) and valid
 	for item: Node in model.find_children("*","MeshInstance3D",true,false):
 		var node := item as MeshInstance3D
 		var faces: PackedVector3Array = node.mesh.get_faces()
@@ -128,3 +128,33 @@ func _check_deck_connections(model: Node3D) -> bool:
 
 func _mesh_box(mesh: MeshInstance3D) -> AABB:
 	return mesh.global_transform * mesh.mesh.get_aabb()
+
+func _check_upperworks(model: Node3D) -> bool:
+	var bridge := model.get_node("Bridge and deckhouses")
+	var stacks := model.get_node("Funnels and masts")
+	var groups: Array[String] = ["TakaoMainWindows", "TakaoUpperWindows", "TakaoAftWindows"]
+	for group: String in groups:
+		var wall := bridge.get_node_or_null(group+" Enclosure") as MeshInstance3D
+		var panes: Array[Node] = bridge.find_children(group+" Pane*", "MeshInstance3D", false, false)
+		if wall == null or panes.size() < 13:
+			return false
+		var bounds: AABB = _mesh_box(wall)
+		for node: Node in panes:
+			var pane := node as MeshInstance3D
+			var glass: AABB = _mesh_box(pane)
+			if glass.position.y <= bounds.position.y or glass.end.y >= bounds.end.y:
+				return false
+			if not bounds.grow(.10).has_point(glass.get_center()):
+				return false
+	var seats: Array[Node] = stacks.find_children("TakaoMastPlatform*", "MeshInstance3D", false, false)
+	if seats.size() != 2:
+		return false
+	var forward := stacks.get_node_or_null("TakaoForwardStack") as MeshInstance3D
+	var aft := stacks.get_node_or_null("TakaoAfterStack") as MeshInstance3D
+	if forward == null or aft == null:
+		return false
+	var f: AABB = _mesh_box(forward)
+	var a: AABB = _mesh_box(aft)
+	var body := bridge.get_node("Long center deckhouse") as MeshInstance3D
+	var body_roof: float = _mesh_box(body).end.y
+	return f.position.y < body_roof and a.position.y < body_roof and f.end.y > a.end.y and a.position.z-f.end.z > 4.0

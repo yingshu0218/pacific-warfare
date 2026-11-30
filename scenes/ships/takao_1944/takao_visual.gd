@@ -68,52 +68,183 @@ func _ready() -> void:
 
 
 func _bridge() -> void:
+	# Layered deckhouse silhouette; dark inserts are exterior glass, not openings.
 	_octagon("Bridge lower deckhouse",Vector3(0,9.0,-24.6),15.2,4.6,23.6,2.4,_steel,0.9)
-	_octagon("Bridge sloped front volume",Vector3(0,14.2,-27.6),12.6,7.1,16.9,2.2,_steel,0.72)
-	_octagon("Bridge wraparound platform",Vector3(0,17.48,-28.9),12.4,0.75,13.6,1.65,_upper)
-	_octagon("Bridge middle enclosure",Vector3(0,19.1,-29.6),9.0,3.0,10.2,1.36,_steel,0.95)
-	_octagon("Window surround",Vector3(0,21.1,-30.0),10.3,1.72,8.0,1.13,_upper)
-	_box("Front viewing strip",Vector3(0,21.31,-34.04),Vector3(7.6,0.78,0.1),_dark)
-	for i: int in range(6):
-		_box("Window divider",Vector3((i-2.5)*1.11,21.31,-34.11),Vector3(0.14,0.78,0.10),_steel)
-	for side: float in [-1.0,1.0]:
-		_box("Side viewing strip",Vector3(side*5.16,21.32,-29.7),Vector3(0.12,0.72,3.7),_dark)
-		_octagon("Bridge wing",Vector3(side*5.7,17.68,-28.6),2.5,0.9,4.2,0.5,_steel)
-		_spar("Bridge wing brace",Vector3(side*4.05,15.4,-28.6),Vector3(side*5.61,17.39,-28.6),0.44,_steel)
-	_octagon("High lookout platform",Vector3(0,22.21,-29.7),8.4,0.70,7.3,1.1,_upper)
-	_octagon("Upper bridge cabinet",Vector3(0,23.5,-29.9),5.8,2.0,5.8,0.9,_steel,0.91)
-	_octagon("Bridge crown",Vector3(0,25.02,-29.4),4.8,1.27,4.8,0.75,_upper)
-	_pipe("Top lookout silhouette",Vector3(0,26.36,-29.4),1.65,1.88,1.68,1.0,_steel)
+	_octagon("Bridge root ledge",Vector3(0,11.25,-25.5),14.25,.36,21.3,2.2,_upper,.98)
+	_takao_loft("TakaoBridgeTower",[
+		Vector4(11.16,6.73,9.85,-26.69),
+		Vector4(14.05,6.19,8.51,-27.04),
+		Vector4(17.53,5.37,7.11,-27.91),
+		Vector4(20.26,4.36,4.33,-29.59)],1.6,_steel)
+	_octagon("Bridge wraparound platform",Vector3(0,17.57,-28.32),12.2,.61,13.4,1.6,_upper,.98)
+	_octagon("Bridge middle enclosure",Vector3(0,18.08,-29.10),8.9,4.10,8.8,1.25,_steel,.99)
+	_takao_window_gallery("TakaoMainWindows",20.1,-29.92,5.33,4.51,1.22)
+	_octagon("TakaoBridgeRoof",Vector3(0,21.79,-29.92),11.04,.51,9.36,1.35,_upper,.89)
+	_octagon("Lookout roof step",Vector3(0,22.08,-29.04),7.4,.20,7.05,1.17,_steel)
+	_takao_window_gallery("TakaoUpperWindows",22.15,-29.63,2.88,2.89,.62)
+	_octagon("Bridge crown",Vector3(0,23.91,-29.63),6.07,.48,6.08,.74,_upper,.87)
+	_octagon("Upper lookout base",Vector3(0,24.55,-28.56),3.9,1.05,3.58,.66,_steel,.97)
+	_pipe("Top lookout silhouette",Vector3(0,25.76,-28.56),1.4,1.46,1.35,1.03,_steel)
+	for side: float in [-1.,1.]:
+		_octagon("TakaoBridgeWing",Vector3(side*5.95,17.58,-28.72),3.75,.68,6.22,.70,_steel)
+		_spar("Bridge wing knee",Vector3(side*4.48,15.85,-28.63),Vector3(side*7.05,17.29,-28.63),.31,_steel)
+		_takao_rail(Vector3(side*7.70,17.89,-30.70),Vector3(side*7.70,17.89,-26.70),3)
+		_octagon("Low forward side ledge",Vector3(side*5.85,13.89,-31.92),3.65,.43,5.06,.62,_steel)
+		_spar("Low side ledge knee",Vector3(side*4.7,12.55,-31.80),Vector3(side*6.08,13.77,-31.80),.27,_steel)
+		_takao_rail(Vector3(side*7.50,14.10,-33.6),Vector3(side*7.50,14.10,-30.22),3)
+		_box("Bridge access door",Vector3(side*5.96,14.9,-25.98),Vector3(.19,1.65,.78),_dark)
+		_box("Bridge access door face",Vector3(side*6.07,14.9,-25.98),Vector3(.075,1.46,.57),_upper)
 	_octagon("Long center deckhouse",Vector3(0,8.49,3.9),16.25,3.5,35,1.8,_steel,0.94)
 	_octagon("After deckhouse",Vector3(0,7.79,25.5),14.3,3.3,24,2.3,_steel)
-	_octagon("After overlook",Vector3(0,11.13,24.5),8.4,3.6,8.9,1.1,_upper,0.83)
+	_octagon("After overlook",Vector3(0,10.61,24.5),8.4,2.39,8.55,1.1,_steel,.88)
+	_takao_window_gallery("TakaoAftWindows",11.73,24.17,3.49,3.53,.74)
+	_octagon("After overlook roof",Vector3(0,13.41,24.17),7.32,.43,7.35,.90,_upper,.96)
+	for side: float in [-1.0,1.0]:
+		_takao_rail(Vector3(side*3.37,13.62,22.1),Vector3(side*3.37,13.62,26.25),3)
+
+
+func _takao_outline(x: float, z: float, cut: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(-x+cut,-z),Vector2(x-cut,-z),Vector2(x,-z+cut),Vector2(x,z-cut),
+		Vector2(x-cut,z),Vector2(-x+cut,z),Vector2(-x,z-cut),Vector2(-x,-z+cut)])
+
+
+func _takao_loft(label: String, tiers: Array[Vector4], cut: float, material: Material) -> void:
+	# tier = height, half width, half length, center along the deck
+	var rings: Array[PackedVector3Array] = []
+	for tier: Vector4 in tiers:
+		var ring := PackedVector3Array()
+		for p: Vector2 in _takao_outline(tier.y,tier.z,cut):
+			ring.append(Vector3(p.x,tier.x,p.y+tier.w))
+		rings.append(ring)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_smooth_group(-1)
+	for floor_index: int in range(rings.size()-1):
+		for i: int in range(8):
+			var j: int = (i+1)%8
+			var a: Vector3 = rings[floor_index][i]
+			var b: Vector3 = rings[floor_index][j]
+			var ab: Vector3 = b-a
+			_quad(surface,a,b,rings[floor_index+1][j],rings[floor_index+1][i],Vector3(ab.z,0,-ab.x))
+	for i: int in range(8):
+		var j: int = (i+1)%8
+		_tri(surface,Vector3(0,tiers[0].x,tiers[0].w),rings[0][i],rings[0][j],Vector3.DOWN)
+		_tri(surface,Vector3(0,tiers[-1].x,tiers[-1].w),rings[-1][i],rings[-1][j],Vector3.UP)
+	_commit(label,surface,material)
+
+
+func _takao_window_gallery(label: String, base: float, z: float, x: float, depth: float, cut: float) -> void:
+	_octagon(label+" Enclosure",Vector3(0,base+.76,z),x*2,1.52,depth*2,cut,_steel)
+	var path: PackedVector2Array = _takao_outline(x,depth,cut)
+	for face: int in [0,1,2,6,7]:
+		var a: Vector2 = path[face]
+		var b: Vector2 = path[face+1] if face < 7 else path[0]
+		var edge: Vector2 = b-a
+		var n: Vector2 = Vector2(edge.y,-edge.x).normalized()
+		var panes: int = maxi(1,roundi(edge.length()/1.03))
+		var pane_width: float = edge.length()/panes-.12
+		for i: int in range(panes):
+			var p: Vector2 = a.lerp(b,(i+.5)/panes)+n*.018
+			var pane := _box(label+" Pane",Vector3(p.x,base+.81,z+p.y),Vector3(pane_width,.73,.047),_dark)
+			pane.rotation.y = -edge.angle()
+		var rail_start := Vector3(a.x+n.x*.03,base+.39,z+a.y+n.y*.03)
+		var rail_end := Vector3(b.x+n.x*.03,base+.39,z+b.y+n.y*.03)
+		_spar(label+" Sill",rail_start,rail_end,.085,_upper)
+
+
+func _takao_rail(a: Vector3, b: Vector3, count: int) -> void:
+	for i: int in range(count+1):
+		var p: Vector3 = a.lerp(b,float(i)/count)
+		_spar("Upperworks stanchion",p-Vector3.UP*.04,p+Vector3.UP*.65,.085,_steel)
+	_spar("Upperworks rail",a+Vector3.UP*.62,b+Vector3.UP*.62,.085,_upper)
 
 
 func _funnels() -> void:
-	# Front trunk visibly bends toward the stern; aft stack is slimmer and straighter.
-	var trunk := _pipe("Raked forward funnel",Vector3(0,15.17,-9.12),11.2,3.62,3.04,1.31,_steel)
-	trunk.rotation.x = deg_to_rad(19.0)
-	var rim := _pipe("Broad forward funnel lip",Vector3(0,20.45,-7.30),0.55,3.3,3.2,1.27,_steel)
-	rim.rotation.x = trunk.rotation.x
-	var dark := _pipe("Front stack interior",Vector3(0,20.74,-7.20),0.09,2.87,2.87,1.24,_dark)
-	dark.rotation.x = trunk.rotation.x
-	_pipe("After funnel seat",Vector3(0,10.5,4.1),1.65,3.05,2.84,1.23,_steel)
-	_pipe("Straight after funnel",Vector3(0,15.05,4.1),9.05,2.67,2.32,1.25,_steel)
-	_pipe("After funnel lip",Vector3(0,19.67,4.1),0.54,2.46,2.37,1.25,_steel)
-	_pipe("After stack interior",Vector3(0,19.99,4.1),0.09,2.04,2.04,1.20,_dark)
-	_mast(-16.85,10.1,35.5,2.45)
-	_mast(40.0,8.21,34.2,3.5)
-	_octagon("After mast deck seat",Vector3(0,7.36,40.5),9.1,2.1,5.8,0.74,_steel)
+	# Swept front stack, not a uniformly tilted cylinder. Funnels are visual meshes.
+	_takao_stack("TakaoForwardStack",[
+		Vector4(9.95,-10.4,3.26,4.52), Vector4(11.1,-10.36,3.53,4.59),
+		Vector4(14.7,-10.02,3.38,4.32), Vector4(17.5,-9.18,3.21,4.06),
+		Vector4(19.4,-8.18,3.04,3.82), Vector4(20.62,-7.52,2.98,3.72)])
+	_takao_stack("TakaoAfterStack",[
+		Vector4(10.19,4.57,2.66,3.18), Vector4(11.21,4.59,2.70,3.18),
+		Vector4(15.6,4.68,2.48,2.93), Vector4(18.54,4.77,2.34,2.80),
+		Vector4(19.49,4.78,2.31,2.77)])
+	for side: float in [-1.,1.]:
+		_takao_funnel_relief(side,-10.4,3.43,17.85)
+		_takao_funnel_relief(side,4.59,2.58,16.67)
+		for z: float in [-4.4,9.8,13.7]:
+			_octagon("Vent trunk",Vector3(side*3.86,11.06,z),1.25,1.69,1.3,.16,_steel)
+			_octagon("Vent hood",Vector3(side*3.86,11.97,z),1.41,.46,1.55,.23,_upper,.80)
+			for j: int in range(3):
+				_box("Vent relief",Vector3(side*3.86,11.06+j*.17,z+.652),Vector3(.75,.065,.044),_dark)
+	_mast(-16.85,10.1,35.5,2.05,1.0)
+	_octagon("After mast deck seat",Vector3(0,7.36,40.5),9.1,2.1,5.8,.74,_steel)
+	_mast(40.0,8.21,33.5,3.36,-1.0)
 
 
-func _mast(z: float, start: float, tip: float, root_spread: float) -> void:
-	_spar("Mast vertical",Vector3(0,start,z),Vector3(0,tip,z+1.2),0.35,_dark)
+func _takao_stack(label: String, sections: Array[Vector4]) -> void:
+	# section = height, aft offset, transverse and longitudinal radius
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	s.set_smooth_group(0)
+	for k: int in range(sections.size()-1):
+		for i: int in range(14):
+			var a: float = TAU*i/14.
+			var b: float = TAU*(i+1)/14.
+			_quad(s,_takao_stack_point(sections[k],a),_takao_stack_point(sections[k],b),
+				_takao_stack_point(sections[k+1],b),_takao_stack_point(sections[k+1],a),
+				Vector3(cos((a+b)*.5),0,sin((a+b)*.5)))
+	_commit(label,s,_steel)
+	var top: Vector4 = sections[-1]
+	_pipe(label+" Collar",Vector3(0,top.x+.035,top.y),.38,top.z+.11,top.z+.12,top.w/top.z,_upper)
+	# Thick dark outer rim and recessed shadow well, for a legible top view only.
+	var cap := SurfaceTool.new()
+	cap.begin(Mesh.PRIMITIVE_TRIANGLES)
+	cap.set_smooth_group(-1)
+	var lower := Vector4(top.x+.22,top.y+.05,top.z+.115,top.w+.115)
+	var outer := Vector4(top.x+.77,top.y+.05,top.z+.08,top.w+.08)
+	var inner := Vector4(outer.x,outer.y,outer.z-.23,outer.w-.23)
+	var well := Vector4(top.x+.28,inner.y,inner.z-.05,inner.w-.05)
+	for i: int in range(14):
+		var a: float = TAU*i/14.
+		var b: float = TAU*(i+1)/14.
+		var out := Vector3(cos((a+b)*.5),0,sin((a+b)*.5))
+		_quad(cap,_takao_stack_point(lower,a),_takao_stack_point(lower,b),
+			_takao_stack_point(outer,b),_takao_stack_point(outer,a),out)
+		_quad(cap,_takao_stack_point(outer,a),_takao_stack_point(outer,b),
+			_takao_stack_point(inner,b),_takao_stack_point(inner,a),Vector3.UP)
+		_quad(cap,_takao_stack_point(inner,a),_takao_stack_point(inner,b),
+			_takao_stack_point(well,b),_takao_stack_point(well,a),-out)
+		_tri(cap,Vector3(0,well.x,well.y),_takao_stack_point(well,a),_takao_stack_point(well,b),Vector3.UP)
+	_commit(label+" Charcoal rim",cap,_dark)
+
+
+func _takao_stack_point(s: Vector4, angle: float) -> Vector3:
+	return Vector3(cos(angle)*s.z,s.x,s.y+sin(angle)*s.w)
+
+
+func _takao_funnel_relief(side: float, z: float, x: float, top: float) -> void:
+	for offset: float in [-.36,.29]:
+		var base := Vector3(side*x,10.19,z+offset)
+		var knee := base+Vector3(0,3.0,0)
+		var tip := Vector3(side*(x-.24),top,z+offset+.49)
+		_spar("Stack exterior relief",base,knee,.16,_upper)
+		_spar("Stack exterior relief",knee,tip,.16,_upper)
+		_spar("Stack relief return",tip,tip-Vector3(side*.23,0,0),.16,_upper)
+
+
+func _mast(z: float, start: float, tip: float, root_spread: float, sign_yard: float) -> void:
+	var shoulder := Vector3(0,tip-7.75,z+.9)
+	_spar("Mast lower trunk",Vector3(0,start,z),shoulder,.49,_steel)
+	_spar("Mast upper pole",shoulder,Vector3(0,tip,z+1.28),.23,_steel)
+	var deck_y: float = shoulder.y-.90
 	for side: float in [-1.0,1.0]:
-		_spar("Mast lateral brace",Vector3(side*root_spread,start,z+2.1),Vector3(0,tip-6.2,z+1),0.27,_steel)
-	_spar("Mast forward brace",Vector3(0,start,z-2.5),Vector3(0,tip-7,z+0.8),0.27,_steel)
-	_spar("Mast crossbar",Vector3(-5.1,tip-5.4,z+0.83),Vector3(5.1,tip-5.4,z+0.83),0.15,_dark)
-	_spar("Mast upper crossbar",Vector3(-2.5,tip-1.6,z+1.16),Vector3(2.5,tip-1.6,z+1.16),0.10,_dark)
-	_octagon("Mast lookout platform",Vector3(0,tip-8.3,z+0.8),3.0,0.45,3.6,0.63,_steel)
+		_spar("Mast raked tripod leg",Vector3(side*root_spread,start,z+2.02),shoulder-Vector3.UP*.78,.31,_steel)
+	_spar("Mast long yard",Vector3(-4.45*sign_yard,tip-5.25,z+1.04),Vector3(2.67*sign_yard,tip-5.55,z+1.04),.13,_dark)
+	_spar("Mast short yard",Vector3(-1.75,tip-1.67,z+1.19),Vector3(1.63,tip-1.67,z+1.19),.10,_steel)
+	_octagon("TakaoMastPlatform",Vector3(0,deck_y,z+.88),3.06,.35,3.31,.62,_steel)
+	for side: float in [-1.,1.]:
+		_takao_rail(Vector3(side*1.44,deck_y+.17,z-.05),Vector3(side*1.44,deck_y+.17,z+1.97),2)
 
 
 func _silhouettes() -> void:
