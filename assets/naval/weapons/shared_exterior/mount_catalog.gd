@@ -7,6 +7,11 @@ const TWIN_OPEN := preload("res://assets/naval/weapons/shared_exterior/jp_type89
 const LIGHT_HOODED := preload("res://assets/naval/weapons/shared_exterior/jp_type96_25mm_triple_hooded.tscn")
 const LIGHT_OPEN := preload("res://assets/naval/weapons/shared_exterior/jp_type96_25mm_triple_open.tscn")
 
+const LIGHT_SINGLE := preload("res://assets/naval/weapons/shared_exterior/jp_type96_25mm_single_open.tscn")
+const LIGHT_TWIN_CANDIDATE := preload("res://assets/naval/weapons/shared_exterior/jp_type96_25mm_twin_open.tscn")
+const BRIDGE_TWIN := preload("res://assets/naval/weapons/shared_exterior/jp_type93_13mm_twin_open.tscn")
+const LIGHT_FACETED := preload("res://assets/naval/weapons/shared_exterior/jp_type96_25mm_triple_faceted.tscn")
+
 ## Standalone scenes include two visual joints. Existing archive viewers can
 ## bind them to host animation joints instead without recreating the meshes.
 static func bind(scene: PackedScene, label: String, traverse: Node3D, elevation: Node3D) -> Node3D:

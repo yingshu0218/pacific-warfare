@@ -3,6 +3,10 @@ extends Node3D
 ## the rotating pedestal at the deck seat. A ship owns the fixed platform,
 ## placement, cosmetics and state; each instance owns its visual joints.
 const PROFILES := {
+	"jp_type96_25mm_single_open": [1, 0., .94, .13, 1.27, .058],
+	"jp_type96_25mm_twin_open": [2, .34, .86, .19, 1.26, .061],
+	"jp_type93_13mm_twin_open": [2, .29, .75, .14, .99, .049],
+	"jp_type96_25mm_triple_faceted": [3, .38, .90, .77, 1.09, .080],
 	"jp_type94_46cm_triple": [3, 3.46625, 2.225, 4.234, 17.082, 0.708],
 	"jp_type3_155mm_triple": [3, 1.70845, 1.50, 2.0648, 6.052, 0.34896],
 	"jp_type89_127mm_twin_shielded": [2, 0.76, 1.25, 0.65, 3.80, 0.152],
@@ -40,7 +44,15 @@ func build_exterior() -> void:
 		"jp_type89_127mm_twin_open":
 			_open_twin_shape()
 		"jp_type96_25mm_triple_hooded":
+			_triple_round_hood()
+		"jp_type96_25mm_triple_faceted":
 			_light_housing(true)
+		"jp_type96_25mm_single_open":
+			_single_type96()
+		"jp_type96_25mm_twin_open":
+			_open_light_twin(false)
+		"jp_type93_13mm_twin_open":
+			_open_light_twin(true)
 		"jp_type96_25mm_triple_open":
 			_light_housing(false)
 	var body: Array[Node] = get_children()
@@ -60,6 +72,8 @@ func build_exterior() -> void:
 		var mid := start + Vector3.FORWARD * length_ * 0.38
 		var tip := start + Vector3.FORWARD * length_
 		var first: int = get_child_count()
+		if variant in ["jp_type96_25mm_single_open", "jp_type96_25mm_twin_open", "jp_type96_25mm_triple_open", "jp_type93_13mm_twin_open"]:
+			_light_receiver(start, variant == "jp_type93_13mm_twin_open")
 		tapered_rod(start,mid,radius,radius*0.6875)
 		tapered_rod(mid,tip,radius*0.6875,radius*0.3625)
 		rod(tip+Vector3.FORWARD*0.002,tip+Vector3.FORWARD*0.014,radius*0.29,dark)
@@ -320,3 +334,74 @@ func _main_housing() -> void:
 			Vector3(0.035, HEIGHT * 0.12, LENGTH * 0.057), dark)
 		rod(Vector3(side * WIDTH * 0.37, HEIGHT * 0.93, LENGTH * 0.16),
 			Vector3(side * WIDTH * 0.37, HEIGHT * 0.93, LENGTH * 0.29),0.05,_steel_light)
+
+func _single_type96() -> void:
+	# Fine Molds WZ5 silhouette: round foot, tapered stand, and a shallow fork.
+	cylinder(Vector3(0,.065,0),.32,.13,steel)
+	var upright := CylinderMesh.new()
+	upright.radial_segments = 12
+	upright.bottom_radius = .223
+	upright.top_radius = .108
+	upright.height = .60
+	mesh_part(upright,Vector3(0,.43,0),steel)
+	cylinder(Vector3(0,.76,0.05),.155,.14,_steel_light)
+	for sign_: float in [-1.,1.]:
+		rod(Vector3(sign_*.12,.75,.02),Vector3(sign_*.135,.95,-.12),.043,steel)
+		box(Vector3(sign_*.16,.94,-.13),Vector3(.103,.117,.12),dark)
+
+func _open_light_twin(bridge_mount: bool) -> void:
+	# These small exposed mounts are visually differentiated by their cradles,
+	# not made by scaling the 12.7 cm twin or the covered mounts.
+	var width: float = .65 if bridge_mount else .86
+	var axis_y: float = .75 if bridge_mount else .86
+	cylinder(Vector3(0,.078,0),width*.57,.156,_steel_light)
+	cylinder(Vector3(0,.28,.03),width*.38,.27,steel)
+	box(Vector3(0,axis_y-.27,.055),Vector3(width*.74,.34,.48),steel)
+	for sign_: float in [-1.,1.]:
+		rod(Vector3(sign_*width*.47,axis_y-.33,.05),Vector3(sign_*width*.43,axis_y,.0),.048,steel)
+		box(Vector3(sign_*width*.54,axis_y+.01,-.10),Vector3(.13,.16,.19),steel)
+		var seat := cylinder(Vector3(sign_*width*.54,axis_y-.44,.34),.15,.077,steel)
+		(seat.mesh as CylinderMesh).radial_segments = 10
+		rod(Vector3(sign_*width*.29,axis_y-.58,.16),Vector3(sign_*width*.54,axis_y-.47,.34),.042,steel)
+		rod(Vector3(sign_*width*.42,axis_y-.18,.29),Vector3(sign_*width*.58,axis_y-.05,.58),.04,steel)
+
+func _light_receiver(at: Vector3, bridge_mount: bool) -> void:
+	var receiver := box(at+Vector3(0,.00,.27),Vector3(.123,.15,.57),dark)
+	receiver.name = "ExteriorReceiver"
+	var top := box(at+Vector3(0,.125,.26),Vector3(.088,.19,.18),_steel_light)
+	top.rotation.x = .15
+	for sign_: float in [-1.,1.]:
+		rod(at+Vector3(sign_*.061,-.031,.52),at+Vector3(sign_*.10,.096,.625),.015 if bridge_mount else .019,steel)
+
+func _triple_round_hood() -> void:
+	# Curved rear and the raised cheek on each side of a recessed front.
+	var deck_plate := cylinder(Vector3(0,.08,0),.94,.16,steel)
+	(deck_plate.mesh as CylinderMesh).radial_segments = 24
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pivot := Vector3(0,.65,.16)
+	var run: Array[Vector2] = []
+	for i: int in range(13):
+		var t: float = lerpf(-.38, PI+.38, float(i)/12.0)
+		run.append(Vector2(.87*cos(t),.12+.76*sin(t)))
+	var cap := Vector3(0,1.22,.23)
+	for i: int in range(run.size()-1):
+		var a := Vector3(run[i].x,.13,run[i].y)
+		var b := Vector3(run[i+1].x,.13,run[i+1].y)
+		var c := Vector3(a.x*.86,1.18,a.z*.86+.037)
+		var d := Vector3(b.x*.86,1.18,b.z*.86+.037)
+		outward_triangle(shell,a,b,c,pivot)
+		outward_triangle(shell,b,d,c,pivot)
+		outward_triangle(shell,c,d,cap,pivot)
+	var back := mesh_part(shell.commit(),Vector3.ZERO,steel)
+	back.name = "RoundedBlastCover"
+	box(Vector3(0,.68,-.22),Vector3(1.38,.91,.22),dark)
+	for sign_: float in [-1.,1.]:
+		var cheek := box(Vector3(sign_*.70,.54,-.43),Vector3(.23,.74,.75),steel)
+		cheek.rotation.x = -.10
+	for x: float in [-.56,-.185,.185,.56]:
+		# Exterior ribs lead into the curved cover rather than standing as flat posts.
+		var points: PackedVector3Array = [Vector3(x,.40,-.80),Vector3(x,.68,-.72),
+			Vector3(x,.91,-.61),Vector3(x,1.08,-.47),Vector3(x,1.18,-.29),Vector3(x,1.19,-.18)]
+		for j: int in range(points.size()-1):
+			rod(points[j],points[j+1],.043,_steel_light)

@@ -339,6 +339,12 @@ func _build_exhibits() -> void:
 			_gallery("Low deck light emplacement ring",deck_pad,2.69,.25,2.76,_steel)
 			_exhibit("DeckLight%s%02d" % [tag,i+1],"dedicated_aa",p,
 				Vector3(1.48,.81,1.61),.18,outward,3,i not in [0,2])
+		# Reference supports one open Type 93 twin on either bridge side.
+		# Exact coordinates are presentation-proportioned to the existing terrace.
+		var bridge_p := Vector3(side*9.38,23.155,7.4)
+		_exhibit("BridgeTwin"+tag,"dedicated_aa",bridge_p,
+			Vector3(.76,.7,.72),.05,outward,2,true,MOUNTS.BRIDGE_TWIN)
+
 
 func _joined_outer_deck(side: float) -> void:
 	# A continuous lower gallery with four lobes on the outboard edge.
@@ -384,14 +390,15 @@ func _provisional_rim(p: Vector3, side: float) -> void:
 		var r: Vector3 = p+Vector3(side*1.38,.145,-.82+float(i)*.55)
 		var block := _box("Provisional sandbag parapet relief",r,Vector3(.36,.29,.52),canvas)
 		block.rotation.y=side*float(i-1)*.093
-func _exhibit(id: String, role: String, p: Vector3, shape: Vector3, rise: float, front: Vector3,bars: int,open: bool) -> void:
+func _exhibit(id: String, role: String, p: Vector3, shape: Vector3, rise: float, front: Vector3,bars: int,open: bool,component: PackedScene = null) -> void:
 	var collar := _pipe("Static display collar",p+Vector3.UP*rise*.50,rise,shape.x*.43,shape.x*.42,1.,_dark)
 	collar.set_meta("exhibit_owner",id)
-	var scene: PackedScene
-	match role:
-		"main": scene = MOUNTS.MAIN
-		"secondary": scene = MOUNTS.SECONDARY
-		_: scene = MOUNTS.TWIN_SHIELDED if bars == 2 else (MOUNTS.LIGHT_OPEN if open else MOUNTS.LIGHT_HOODED)
+	var scene: PackedScene = component
+	if scene == null:
+		match role:
+			"main": scene = MOUNTS.MAIN
+			"secondary": scene = MOUNTS.SECONDARY
+			_: scene = MOUNTS.TWIN_SHIELDED if bars == 2 else (MOUNTS.LIGHT_OPEN if open else MOUNTS.LIGHT_HOODED)
 	var center: Vector3 = p + Vector3.UP * rise
 	var rig: Node3D = POSE.attach(self,id,role,center,center,front,[],[],true)
 	var art: Node3D = MOUNTS.bind(scene,"SharedWeaponExterior",rig.train,rig.pitch)

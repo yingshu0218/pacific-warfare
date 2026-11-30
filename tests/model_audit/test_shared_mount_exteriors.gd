@@ -6,7 +6,8 @@ const HULL := preload("res://scenes/ships/yamato_class_archive/shared_outline.gd
 func run_test() -> void:
 	var source: Dictionary = {}
 	for scene: PackedScene in [MOUNTS.MAIN, MOUNTS.SECONDARY, MOUNTS.TWIN_SHIELDED,
-			MOUNTS.TWIN_OPEN, MOUNTS.LIGHT_HOODED, MOUNTS.LIGHT_OPEN]:
+			MOUNTS.TWIN_OPEN, MOUNTS.LIGHT_HOODED, MOUNTS.LIGHT_OPEN,
+			MOUNTS.LIGHT_SINGLE, MOUNTS.LIGHT_TWIN_CANDIDATE, MOUNTS.BRIDGE_TWIN, MOUNTS.LIGHT_FACETED]:
 		var art: Node3D = scene.instantiate()
 		var sibling: Node3D = scene.instantiate()
 		root.add_child(art)
@@ -33,10 +34,12 @@ func run_test() -> void:
 	expect(musashi is HULL and yamato._builder.exterior is HULL, "Ship-specific shell art derives from one class outline")
 	var yamato_set := _component_sources(yamato,source)
 	var musashi_set := _component_sources(musashi,source)
-	expect(musashi_set.size() == 5 and yamato_set.size() == 6, "Expected variants for each host")
+	expect(musashi_set.size() == 6 and yamato_set.size() == 8, "Expected variants for each host")
 	for key: String in musashi_set:
 		expect(yamato_set.has(key), "Both ships use the same asset for " + key)
 	expect(not musashi_set.has("jp_type89_127mm_twin_open"), "Reuse does not copy Yamato's extra open twin stations to Musashi")
+	expect(musashi_set.get("jp_type93_13mm_twin_open") == 2 and yamato_set.get("jp_type93_13mm_twin_open") == 2, "Each bridge pair uses the common asset")
+	expect(not musashi_set.has("jp_type96_25mm_twin_open") and not yamato_set.has("jp_type96_25mm_twin_open"), "Study variants are not silently assigned to either ship")
 	expect(musashi.get_meta("configuration_date") != yamato.model_root.get_meta("configuration_date"), "Separate per-ship fits")
 	yamato.free()
 	musashi.free()

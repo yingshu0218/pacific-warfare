@@ -121,7 +121,8 @@ func _tub(target: Node3D, radius: float, covered: bool, side: float, scale_: flo
 		panel.rotation.y = atan2(w.x - v.x, w.z - v.z)
 	_take_geometry(first, target)
 	# Platform geometry is ship-owned; the separate weapon scene supplies the art.
-	var scene: PackedScene = MOUNTS.LIGHT_HOODED if covered else MOUNTS.LIGHT_OPEN
+	# The final-fit outer addition uses the angular hood, not the early round casting.
+	var scene: PackedScene = MOUNTS.LIGHT_FACETED if covered else MOUNTS.LIGHT_OPEN
 	var art: Node3D = scene.instantiate()
 	art.name = "ShieldedTripleExterior" if covered else "OpenTripleExterior"
 	art.position.y = 0.27
@@ -150,6 +151,9 @@ func _bind_weapon_exterior(pivot: Node3D, station_id: String) -> void:
 			var covered: bool = pivot.get_meta("art_shield_variant") == "enclosed"
 			scene = MOUNTS.LIGHT_HOODED if covered else MOUNTS.LIGHT_OPEN
 			label = "StationLightExterior"
+		"bridge_mg":
+			scene = MOUNTS.BRIDGE_TWIN
+			label = "BridgeTwinExterior"
 		_:
 			return
 	var axis: Node3D = pivot.elevation_axis

@@ -79,7 +79,7 @@ func _run() -> void:
 		if existing!=null and revised!=null:
 			_check(is_equal_approx(existing.get_node("weapon_seat").position.y,revised.get_node("weapon_seat").position.y),
 				"Each gallery contact stays seated against the new deck: "+id)
-	_check(musashi.get_node("ArchiveGunPivots").get_child_count()==27,"Retain Musashi's separate display stations")
+	_check(musashi.get_node("ArchiveGunPivots").get_child_count()==29,"Retain Musashi's separate display stations")
 	for model: Node in models:
 		model.free()
 	print("YAMATO_CLASS_GALLERY checks=",checks," failures=",errors)

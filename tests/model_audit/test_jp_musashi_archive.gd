@@ -43,7 +43,7 @@ func _run() -> void:
 				for tip: Transform3D in tips:
 					_check(absf(tip.origin.y-m.pitch.global_position.y)<.05,
 						"Each secondary barrel is horizontal in the neutral display pose")
-		_check(by_role == {"main":3,"secondary":2,"dedicated_aa":22},"Wrong exhibit grouping")
+		_check(by_role == {"main":3,"secondary":2,"dedicated_aa":24},"Wrong exhibit grouping")
 		_check(forward_main==2,"Forward and aft main enclosure split")
 		_check_waist(ship,mounts)
 		_check_display_clearance(ship,mounts)

@@ -23,7 +23,7 @@ func _run() -> void:
 		var panel: PanelContainer = gallery.gun_controls
 		var rows: Array[Dictionary] = panel.rows
 		if entry.id == "jpnew_musashi":
-			_check(rows.size()==27, "Musashi October art exposes every modeled display station")
+			_check(rows.size()==29, "Musashi October art exposes every modeled display station")
 		_check(rows.is_empty() == (str(entry.id) in EMPTY), str(entry.id) + " correct gun availability")
 		if rows.is_empty():
 			static_ships += 1
@@ -79,7 +79,7 @@ func _run() -> void:
 		_check(rows[1].pose == Vector2.ZERO and first_pose.length() > .001, "Gallery edit changes one selection")
 		panel._select(0)
 		_check((rows[0].pose as Vector2).is_equal_approx(first_pose) and is_equal_approx(deg_to_rad(panel.pitch.value),first_pose.y), "Gallery recalls the previous station pose")
-	_check(ready_ships == 28 and archive_guns == 210, "All existing gun-bearing models are represented")
+	_check(ready_ships == 28 and archive_guns == 212, "All existing gun-bearing models are represented")
 	print("ARCHIVE_GUN_RIG checks=",checks," failures=",errors," ships=",ready_ships," static_ships=",static_ships," articulated_archive_stations=",archive_guns," total_mounts=",total_mounts," total_barrels=",total_barrels)
 	gallery.free()
 	await process_frame
