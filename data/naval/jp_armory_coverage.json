@@ -202,5 +202,45 @@
       "use": "scenery_only",
       "note": "只作为封闭的甲板装饰。无可动装置，不替代旧展件或任何武装。"
     }
+  ],
+  "photo_checks": [
+    {
+      "references": [
+        "jp_tone_waist_twin_gallery",
+        "jp_tone_bridge_twin_gallery"
+      ],
+      "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Japanese_cruiser_Tone_during_the_Battle_of_the_Eastern_Solomons,_24_August_1942_(80-G-88024).jpg",
+      "date": "1942-08-24",
+      "view": "同舰空照 80-G-88024",
+      "result": "同年同舰，但俯角、浪花与分辨率不足以分辨小轮廓。"
+    },
+    {
+      "references": [
+        "jp_tone_waist_twin_gallery",
+        "jp_tone_bridge_twin_gallery"
+      ],
+      "source": "https://commons.wikimedia.org/wiki/File:Tone-194009.jpg",
+      "date": "1940-09",
+      "view": "同舰远距离侧照",
+      "result": "只可看大形，不能用于判定 1942 年外部罩型或轻件子型。"
+    },
+    {
+      "references": [
+        "jp_shokaku_type96_smoke"
+      ],
+      "source": "https://commons.wikimedia.org/wiki/File:Aircraft_carrier_shokaku_h73066.jpg",
+      "date": "1941-08-23",
+      "view": "NH 73066 竣工日全舰侧照",
+      "result": "看得见舰体与舷缘轮廓，近黑的舷侧阴影无法辨认本件小炮罩轮廓。"
+    },
+    {
+      "references": [
+        "jp_shokaku_type96_smoke"
+      ],
+      "source": "https://commons.wikimedia.org/wiki/File:Shokaku_Coral_Sea_battle_damage_9.jpg",
+      "date": "1942-05",
+      "view": "局部舰体历史照片",
+      "result": "照片清楚的部分并非待核小炮罩。仅留排除记录，不能作模型证据。"
+    }
   ]
 }

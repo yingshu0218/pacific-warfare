@@ -96,3 +96,8 @@
 - 通用九六式双联展示件改用倒角外形、高低分层与较平顺的圆形底座。使用相同通用轮廓的开盾双联同步继承，不动已在舰上的模型。
 - 航母通用低罩用一体过渡的圆弧顶与正面边缘，去掉此前突出的椭球拼接。只校游戏外观，不改变翔鹤原档仍未确认的结论。
 - Godot 正反斜视复核通过，独立展厅 1594 项、现有 39 艘展示舰回归 1942 项均无失败。
+
+## 利根与翔鹤照片补核
+- 利根：打开了 [1942 年 8 月空照 80-G-88024](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Japanese_cruiser_Tone_during_the_Battle_of_the_Eastern_Solomons,_24_August_1942_(80-G-88024).jpg)、[1940 年远距侧照](https://commons.wikimedia.org/wiki/File:Tone-194009.jpg)原图与 [1942 年侧照](https://commons.wikimedia.org/wiki/File:Tone_1942.jpg)原图。空照只支持船体大形；两个近黑侧面的旧展示小件依然没有可判读的盖型或子型。没有把已有的 1944 部件重标为 1942。
+- 翔鹤：查看了 [NH 73066 竣工日侧照](https://commons.wikimedia.org/wiki/File:Aircraft_carrier_shokaku_h73066.jpg)和 [1942 年的局部照片](https://commons.wikimedia.org/wiki/File:Shokaku_Coral_Sea_battle_damage_9.jpg)。前者舷侧局部过暗，后者清楚的部分是别处；只记录来源和排除理由，不将通用低罩提升为翔鹤实舰外观。
+- 这轮未提升任何精确换装判定，舰上数据不变；仍将独立模型、通用对照和装饰件分开。
