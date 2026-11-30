@@ -74,3 +74,9 @@
 - 秋月和长门的两条旧轻炮现在关联同一个九六式露天双联独立外观，粒度为外观家族。[秋月试航原照](https://commons.wikimedia.org/wiki/File:Akizuki.jpg)只支持早期露天轻件大形，结合[竣工期模型](https://www.fujimimokei.com/item/items/4968728451336/sp/)及[早期型号资料](https://dokumen.pub/imperial-japanese-navy-destroyers-1919-1945-2-asashio-to-tachibana-classes.html)判断家族；[长门1944年10月的厂家资料](https://www.fujimimokei.com/item/items/4968728433660/sp/)明列九六式双联。实舰照片与厂家模型均不等于本项目的装配验收。这两条未造重复网格，旧记录未改为可用。
 - 利根两件依然待核。舷侧用早期成品模型记录及晚期厂家型号信息交叉比较，但未查询到能同时验证1942年与具体盖型的照片。桥侧未从1942年的原照区分小型双联的具体子型。
 - 翔鹤小口径罩不能直接归到现有开放防盾，厂家只支持带盾/不带盾大类；旧驱逐舰设备的通用外壳仍是装饰，不能按等价件结案。四条均不进入装舰范围。22 条中 18 条有对应独立外观，4 条仍待核；瑞凤专用附件另列。
+
+## 利根 1944 舷侧双联外观
+- 基于 [Fujimi 利根 1944 套件](https://www.fujimimokei.com/item/items/4968728433974/sp/)对 A1 改1的分型说明与 [Tamiya 成品近照](https://tamiyashop.jp/img/goods/2/78024_2.jpg)、[另一舷整体照](https://tamiyashop.jp/img/goods/4/78024_4.jpg)，重建两侧护壳的紧凑弧顶及露天中部。只建非功能游戏外壳和展示表面；不复制比例模型几何，不套用航母全罩或通用上盖。
+- 新件有 1944 标签，利根舰体旧展件为 1942 代表外观，不能用新件给旧展位定稿。四条待核记录不调整为已确认，另一个桥侧小件及翔鹤小口径罩未得到可验证历史外形。
+- 原生 Godot 单件检查与既有舰船展示回归，不更改舰船及其装配数据。
+- 航母轻炮另补了九六式三联低隔烟罩的独立游戏外观，参考 [MUYI 罩壳 A 的厂家彩图](https://www.hobbyeasy.com/upload/suppliers/VIVAN/MU-R350078.jpg)（现成模型照片只作外轮廓，不复用几何）。[翔鹤厂商品说明](https://www.fujimimokei.com/item/items/4968728600512/sp/)没有将本舰带盾小件细分到该罩壳，故仍只列为对照，和大和的圆罩即便近似也不当作相同。

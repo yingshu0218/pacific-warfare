@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/jp_carrier_cover_exteriors.gd" id="1"]
+
+[node name="jp_type96_carrier_low_smoke_shield" type="Node3D"]
+script = ExtResource("1")
+variant = "jp_type96_carrier_low_smoke_shield"
