@@ -16,20 +16,55 @@ func _ready() -> void:
 		_taiyo_single_silhouette()
 
 func _open_twin_silhouette() -> void:
-	_round(self, Vector3(0, .046, 0), .46, .092, steel)
-	_round(train_axis, Vector3(0, .22, .05), .32, .27, light, .73)
-	_box(train_axis, Vector3(0, .39, .08), Vector3(.64, .22, .34), steel)
-	elevation_axis.position = Vector3(0, .52, .02)
-	_box(elevation_axis, Vector3(0, .03, .08), Vector3(.40, .18, .37), steel)
+	# Artwork: break broad rectangles into distinct readable bands rather than
+	# adding real hardware detail. Shared by the open and open-plate displays.
+	var foot := _round(self, Vector3(0., .044, 0.), .45, .088, steel)
+	(foot.mesh as CylinderMesh).radial_segments = 48
+	var skirt := _round(train_axis, Vector3(0., .111, .017), .423, .058, light, .97)
+	(skirt.mesh as CylinderMesh).radial_segments = 48
+	var upper := _round(train_axis, Vector3(0., .235, .029), .35, .217, light, .74)
+	(upper.mesh as CylinderMesh).radial_segments = 40
+	_chamfer_box(train_axis, "BridgeOfDisplay", Vector3(0., .375, .10),
+		Vector3(.66, .18, .42), .067, steel)
+	elevation_axis.position = Vector3(0., .50, .022)
+	_chamfer_box(elevation_axis, "TwinSilhouetteSaddle", Vector3(0., .014, .092),
+		Vector3(.43, .155, .40), .040, steel)
 	for side: float in [-1., 1.]:
-		var x := side * .15
-		_box(elevation_axis, Vector3(x, .105, .16), Vector3(.14, .20, .35), light)
-		_rod(elevation_axis, Vector3(x, .085, -.015), Vector3(x, .085, -.29), .051, steel, .85)
-		_rod(elevation_axis, Vector3(x, .085, -.28), Vector3(x, .085, -.88), .044, light, .50)
-		_tip(Vector3(x, .085, -.88))
-		var art_brace := _round(train_axis, Vector3(side * .30, .43, .13), .093, .045, dark)
-		art_brace.rotation.z = PI * .5
-		_box(train_axis, Vector3(side * .23, .33, .28), Vector3(.17, .095, .26), dark)
+		var x: float = side * .156
+		_chamfer_box(elevation_axis, "PortUpperProfile" if side < 0. else "StarboardUpperProfile",
+			Vector3(x, .085, .125), Vector3(.135, .174, .40), .038, light)
+		_rod(elevation_axis, Vector3(x, .061, -.051), Vector3(x, .061, -.255), .050, steel, .81)
+		_rod(elevation_axis, Vector3(x, .061, -.245), Vector3(x, .061, -.89), .040, light, .59)
+		_tip(Vector3(x, .061, -.89))
+		var cap := _round(train_axis, Vector3(side * .311, .402, .104), .071, .027, dark)
+		(cap.mesh as CylinderMesh).radial_segments = 32
+		cap.rotation.z = PI * .5
+
+
+func _chamfer_box(host: Node3D, tag: String, at: Vector3, dimensions: Vector3,
+		chamfer: float, material: Material) -> void:
+	var mesh := SurfaceTool.new()
+	mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hx: float = dimensions.x * .5
+	var hz: float = dimensions.z * .5
+	var hy: float = dimensions.y * .5
+	var points := PackedVector2Array([
+		Vector2(-hx + chamfer,-hz), Vector2(hx - chamfer,-hz),
+		Vector2(hx,-hz + chamfer), Vector2(hx,hz - chamfer),
+		Vector2(hx - chamfer,hz), Vector2(-hx + chamfer,hz),
+		Vector2(-hx,hz - chamfer), Vector2(-hx,-hz + chamfer)])
+	for i: int in range(points.size()):
+		var j: int = (i + 1) % points.size()
+		var a := Vector3(points[i].x, -hy, points[i].y)
+		var b := Vector3(points[j].x, -hy, points[j].y)
+		var c := Vector3(points[i].x * .87, hy, points[i].y * .93)
+		var d := Vector3(points[j].x * .87, hy, points[j].y * .93)
+		_triangle(mesh,a,b,c,Vector3.ZERO)
+		_triangle(mesh,b,d,c,Vector3.ZERO)
+		_triangle(mesh,Vector3.UP * hy,c,d,Vector3.ZERO)
+		_triangle(mesh,Vector3.DOWN * hy,b,a,Vector3.ZERO)
+	_part(host,mesh.commit(),at,material).name = tag
+
 
 func _silhouette_plates(spread: float) -> void:
 	# WA24/25 show two small open-backed shields; they are not smoke domes.

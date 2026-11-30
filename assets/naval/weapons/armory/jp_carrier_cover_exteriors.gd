@@ -118,45 +118,62 @@ func _cruiser_side_cover() -> void:
 	_visual_tubes([-.22,.22],.098,-2.04)
 
 func _compact_smoke_shield() -> void:
-	# An oval, low-sided game prop from MUYI outer-cover art. Do not
-	# interpret the compact shield as a Shokaku-specific subtype or fit.
-	_round(self,Vector3(0,.037,0),.62,.074,steel).scale.z = .90
+	# Generic external game hood, not a Shokaku-specific reconstruction.
+	var foot := _round(self, Vector3(0., .036, 0.), .61, .072, steel)
+	(foot.mesh as CylinderMesh).radial_segments = 48
+	foot.scale.z = .89
+	_round(train_axis, Vector3(0., .11, 0.036), .54, .087, light).scale.z = .85
 	var skin := SurfaceTool.new()
 	skin.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var layers: Array[Vector3] = [Vector3(.067,.59,.51),Vector3(.14,.63,.56),
-		Vector3(.46,.62,.55),Vector3(.54,.53,.47),Vector3(.58,.40,.38)]
-	const SEGMENTS := 44
-	for level: int in range(layers.size()-1):
+	var layers: Array[Vector3] = [Vector3(.083,.57,.49), Vector3(.14,.61,.53),
+		Vector3(.30,.622,.546), Vector3(.423,.606,.534),
+		Vector3(.49,.57,.505), Vector3(.534,.513,.454),
+		Vector3(.558,.436,.39), Vector3(.573,.33,.296), Vector3(.58,.17,.16)]
+	const SEGMENTS := 64
+	const EDGE := .78
+	for row: int in range(layers.size() - 1):
 		for i: int in range(SEGMENTS):
-			var a: float = lerpf(.72, TAU-.72, float(i)/SEGMENTS)
-			var b: float = lerpf(.72, TAU-.72, float(i+1)/SEGMENTS)
-			_low_shield_vertex(skin,layers[level],a,level)
-			_low_shield_vertex(skin,layers[level],b,level)
-			_low_shield_vertex(skin,layers[level+1],a,level+1)
-			_low_shield_vertex(skin,layers[level],b,level)
-			_low_shield_vertex(skin,layers[level+1],b,level+1)
-			_low_shield_vertex(skin,layers[level+1],a,level+1)
+			var a: float = lerpf(EDGE,TAU-EDGE,float(i)/SEGMENTS)
+			var b: float = lerpf(EDGE,TAU-EDGE,float(i+1)/SEGMENTS)
+			for point: Vector2 in [Vector2(a,row),Vector2(b,row),Vector2(a,row+1),
+					Vector2(b,row),Vector2(b,row+1),Vector2(a,row+1)]:
+				_shield_vertex(skin,layers,point.x,int(point.y))
+		var lo: Vector3 = layers[row]
+		var hi: Vector3 = layers[row+1]
+		for edge: float in [EDGE,TAU-EDGE]:
+			var a: Vector3 = _shield_profile(lo,edge)
+			var b: Vector3 = _shield_profile(hi,edge)
+			var inside_a := Vector3(a.x*.91,a.y,a.z+.052)
+			var inside_b := Vector3(b.x*.91,b.y,b.z+.052)
+			skin.set_normal(Vector3.FORWARD)
+			for v: Vector3 in [a,b,inside_a,b,inside_b,inside_a]:
+				skin.add_vertex(v)
 	for i: int in range(SEGMENTS):
-		var a: float = lerpf(.72,TAU-.72,float(i)/SEGMENTS)
-		var b: float = lerpf(.72,TAU-.72,float(i+1)/SEGMENTS)
+		var a: float = lerpf(EDGE,TAU-EDGE,float(i)/SEGMENTS)
+		var b: float = lerpf(EDGE,TAU-EDGE,float(i+1)/SEGMENTS)
 		var top: Vector3 = layers[-1]
-		for v: Vector3 in [Vector3(0,top.x,-cos(.72)*top.z), Vector3(sin(a)*top.y,top.x,-cos(a)*top.z),
-				Vector3(sin(b)*top.y,top.x,-cos(b)*top.z)]:
-			skin.set_normal(Vector3.UP)
+		skin.set_normal(Vector3.UP)
+		for v: Vector3 in [Vector3(0.,top.x,-.112),_shield_profile(top,a),_shield_profile(top,b)]:
 			skin.add_vertex(v)
 	var panel := light.duplicate() as StandardMaterial3D
 	panel.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_part(train_axis,skin.commit(),Vector3.ZERO,panel)
-	_round(train_axis,Vector3(0,.311,.05),.43,.40,dark).scale.z = .74
+	panel.roughness = .82
+	_part(train_axis,skin.commit(),Vector3.ZERO,panel).name = "ContinuousRolledHood"
+	_box(train_axis, Vector3(0., .311, -.115), Vector3(.65,.35,.23),dark)
+	_box(train_axis, Vector3(0., .134, -.245), Vector3(.71,.094,.26),steel)
 	for side: float in [-1.,1.]:
-		var edge := _part(train_axis,SphereMesh.new(),Vector3(side*.44,.34,-.325),light)
-		edge.scale = Vector3(.19,.38,.27)
-		_box(train_axis,Vector3(side*.599,.27,.08),Vector3(.03,.13,.26),steel)
-	elevation_axis.position = Vector3(0,.366,-.29)
-	_visual_tubes([-.157,0.,.157],.048,-1.07)
+		_box(train_axis,Vector3(side*.609,.275,.039),Vector3(.030,.095,.24),steel)
+	elevation_axis.position = Vector3(0,.355,-.258)
+	_visual_tubes([-.154,0.,.154],.044,-1.07)
 
-func _low_shield_vertex(mesh: SurfaceTool, ring: Vector3, angle: float, level: int) -> void:
-	var x := sin(angle)
-	var z := -cos(angle)
-	mesh.set_normal(Vector3(x,.8 if level > 2 else .07,z).normalized())
-	mesh.add_vertex(Vector3(x*ring.y,ring.x,z*ring.z))
+
+func _shield_profile(ring: Vector3, angle: float) -> Vector3:
+	return Vector3(sin(angle)*ring.y,ring.x,-cos(angle)*ring.z)
+
+
+func _shield_vertex(mesh: SurfaceTool, layers: Array[Vector3], angle: float, row: int) -> void:
+	var point: Vector3 = _shield_profile(layers[row],angle)
+	var tangent: Vector3 = _shield_profile(layers[row],angle+.006) - point
+	var along: Vector3 = _shield_profile(layers[mini(row+1,layers.size()-1)],angle) 		- _shield_profile(layers[maxi(row-1,0)],angle)
+	mesh.set_normal(along.cross(tangent).normalized())
+	mesh.add_vertex(point)
