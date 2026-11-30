@@ -15,6 +15,7 @@ func run_test() -> void:
 	_verify_kaga_rebuild(shelf)
 	_verify_kongo_exterior(shelf)
 	_verify_jp_display_choices(shelf)
+	_verify_new_deck_displays(shelf)
 	for i: int in range(shelf.catalog.size()):
 		var row: Dictionary = shelf.catalog[i]
 		var id: String = row.id
@@ -240,3 +241,25 @@ func _verify_jp_display_choices(shelf: Node3D) -> void:
 	expect(not shelf.jp_review_view.button_pressed, "Legacy reference view and game review are exclusive")
 	shelf.reference_view.button_pressed = false
 	shelf._filter("")
+
+
+func _verify_new_deck_displays(shelf: Node3D) -> void:
+	shelf.reference_view.button_pressed = false
+	shelf.jp_review_view.button_pressed = false
+	shelf.search.text_changed.emit("静态展件")
+	expect(shelf.results.size() == 6, "All six static deck displays are discoverable")
+	var exhibit_rows: Array = JSON.parse_string(FileAccess.get_file_as_string(EXHIBITS))
+	for index: int in shelf.results:
+		var row: Dictionary = shelf.catalog[index]
+		expect(row.get("display_only") == true and shelf.select_asset(index), "Independent deck display opens")
+		if shelf.current == null:
+			continue
+		var model: Node3D = shelf.current
+		expect(model.get_meta("display_only",false) == true and not shelf.yaw.editable
+			and not shelf.pitch.editable and not model.has_node("Traverse")
+			and not model.has_method("fire") and not model.has_method("launch"), "Static model only: " + row.id)
+		expect(absf(shelf._bounds(model).position.y) < .001 and shelf._bounds(model).size.y > .5,
+			"Deck display meets the gallery floor: " + row.id)
+		for ship: Dictionary in exhibit_rows:
+			expect(row.id not in ship.mounted, "Static display does not change ship loadout: " + row.id)
+	shelf.search.text_changed.emit("")

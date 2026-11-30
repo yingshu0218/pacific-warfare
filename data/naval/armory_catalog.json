@@ -1031,5 +1031,83 @@
     "tips": 1,
     "scene": "res://assets/naval/weapons/armory/jp_kongo_152mm_casemate.tscn",
     "source": "https://www.fujimimokei.com/item/items/4968728433950/sp/"
+  },
+  {
+    "id": "jp_display_deck_quad_cover",
+    "label": "四联鱼雷架外观 · 矮罩",
+    "country": "jp",
+    "category": "deck_equipment",
+    "mode": "native",
+    "status": "ready",
+    "tips": 0,
+    "scene": "res://assets/naval/weapons/deck_display/jp_display_deck_quad_cover.tscn",
+    "source": "res://docs/deliveries/JP-DECK-DISPLAY.md",
+    "display_only": true,
+    "search_terms": "雪风 秋月 阿贺野 高雄 鱼雷 甲板 静态展件"
+  },
+  {
+    "id": "jp_display_deck_triple_cover",
+    "label": "三联鱼雷架外观 · 矮罩",
+    "country": "jp",
+    "category": "deck_equipment",
+    "mode": "native",
+    "status": "ready",
+    "tips": 0,
+    "scene": "res://assets/naval/weapons/deck_display/jp_display_deck_triple_cover.tscn",
+    "source": "res://docs/deliveries/JP-DECK-DISPLAY.md",
+    "display_only": true,
+    "search_terms": "利根 鱼雷 甲板 静态展件"
+  },
+  {
+    "id": "jp_display_stern_drum",
+    "label": "深水炸弹 · 封闭外壳",
+    "country": "jp",
+    "category": "deck_equipment",
+    "mode": "native",
+    "status": "ready",
+    "tips": 0,
+    "scene": "res://assets/naval/weapons/deck_display/jp_display_stern_drum.tscn",
+    "source": "res://docs/deliveries/JP-DECK-DISPLAY.md",
+    "display_only": true,
+    "search_terms": "反潜 甲板 静态展件"
+  },
+  {
+    "id": "jp_display_stern_rack",
+    "label": "深水炸弹 · 舰尾投放架外观",
+    "country": "jp",
+    "category": "deck_equipment",
+    "mode": "native",
+    "status": "ready",
+    "tips": 0,
+    "scene": "res://assets/naval/weapons/deck_display/jp_display_stern_rack.tscn",
+    "source": "res://docs/deliveries/JP-DECK-DISPLAY.md",
+    "display_only": true,
+    "search_terms": "反潜 甲板 静态展件"
+  },
+  {
+    "id": "jp_display_light_single",
+    "label": "九三式 13.2 毫米单装 · 外观展件",
+    "country": "jp",
+    "category": "deck_equipment",
+    "mode": "native",
+    "status": "ready",
+    "tips": 0,
+    "scene": "res://assets/naval/weapons/deck_display/jp_display_light_single.tscn",
+    "source": "res://docs/deliveries/JP-DECK-DISPLAY.md",
+    "display_only": true,
+    "search_terms": "雪风 秋月 机枪 甲板 静态展件"
+  },
+  {
+    "id": "jp_display_zuiho_rack",
+    "label": "瑞凤防空火箭架 · 外观展件",
+    "country": "jp",
+    "category": "deck_equipment",
+    "mode": "native",
+    "status": "ready",
+    "tips": 0,
+    "scene": "res://assets/naval/weapons/deck_display/jp_display_zuiho_rack.tscn",
+    "source": "res://docs/deliveries/JP-DECK-DISPLAY.md",
+    "display_only": true,
+    "search_terms": "瑞凤 火箭 甲板 静态展件"
   }
 ]

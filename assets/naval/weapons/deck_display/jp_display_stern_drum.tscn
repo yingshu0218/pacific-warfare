@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/articulation.gd" id="1_wphov"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jrwxm"]
+resource_name = "hull"
+albedo_color = Color(0.38431373, 0.45490196, 0.5019608, 1)
+metallic = 0.07
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rrut7"]
+top_radius = 0.48
+bottom_radius = 0.48
+height = 1.14
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hajvk"]
+resource_name = "edge"
+albedo_color = Color(0.29411766, 0.36078432, 0.40392157, 1)
+metallic = 0.07
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_et01s"]
+top_radius = 0.52
+bottom_radius = 0.52
+height = 0.13
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_63mky"]
+resource_name = "steel"
+albedo_color = Color(0.23529412, 0.2901961, 0.32156864, 1)
+metallic = 0.18
+roughness = 0.64
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4lplr"]
+top_radius = 0.422
+bottom_radius = 0.422
+height = 0.03
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_y78xp"]
+top_radius = 0.52
+bottom_radius = 0.52
+height = 0.13
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jhmt2"]
+top_radius = 0.422
+bottom_radius = 0.422
+height = 0.03
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d62k4"]
+top_radius = 0.493
+bottom_radius = 0.493
+height = 0.085
+radial_segments = 24
+rings = 1
+
+[node name="JpDisplaySternDrum" type="Node3D" unique_id=1624859574]
+script = ExtResource("1_wphov")
+metadata/weapon_exterior_id = "jp_display_stern_drum"
+metadata/display_only = true
+
+[node name="ClosedCanister" type="MeshInstance3D" parent="." unique_id=924303604]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.52, 0)
+material_override = SubResource("StandardMaterial3D_jrwxm")
+mesh = SubResource("CylinderMesh_rrut7")
+
+[node name="EndFlange" type="MeshInstance3D" parent="." unique_id=555885076]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.52, -0.56)
+material_override = SubResource("StandardMaterial3D_hajvk")
+mesh = SubResource("CylinderMesh_et01s")
+
+[node name="EndFace" type="MeshInstance3D" parent="." unique_id=1169751509]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.52, -0.623)
+material_override = SubResource("StandardMaterial3D_63mky")
+mesh = SubResource("CylinderMesh_4lplr")
+
+[node name="EndFlange2" type="MeshInstance3D" parent="." unique_id=261552940]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.52, 0.56)
+material_override = SubResource("StandardMaterial3D_hajvk")
+mesh = SubResource("CylinderMesh_y78xp")
+
+[node name="EndFace2" type="MeshInstance3D" parent="." unique_id=1672839149]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.52, 0.623)
+material_override = SubResource("StandardMaterial3D_63mky")
+mesh = SubResource("CylinderMesh_jhmt2")
+
+[node name="CenterBand" type="MeshInstance3D" parent="." unique_id=490285725]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.52, 0)
+material_override = SubResource("StandardMaterial3D_63mky")
+mesh = SubResource("CylinderMesh_d62k4")

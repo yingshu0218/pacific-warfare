@@ -167,7 +167,7 @@ func _filter(value: String) -> void:
 		if mounted is Array and not jp_review_view.button_pressed:
 			if row.id not in mounted:
 				continue
-		elif not query.is_empty() and not ("%s %s %s %s" % [row.id,row.label,GROUPS[row.category],choice.get("title","")]).to_lower().contains(query):
+		elif not query.is_empty() and not ("%s %s %s %s %s" % [row.id,row.label,GROUPS[row.category],choice.get("title",""),row.get("search_terms","")]).to_lower().contains(query):
 			continue
 		results.append(i)
 		list.add_item(str(choice.title) if jp_review_view.button_pressed else str(row.label))
@@ -227,7 +227,9 @@ func _update_status(row: Dictionary) -> void:
 		status.text = "%s\n%s" % [choice.title, choice.note]
 		return
 	var note: String = "重建外观，未做换装验收" if is_rebuilt(row) else ("研究候选，不得换装" if row.status == "study" else "旧件，只作比对，不得换装")
-	if choice.get("use") == "scenery_only":
+	if row.get("display_only", false):
+		note = "静态展件 · 仅游戏外观，未做史实定型或整舰换装"
+	elif choice.get("use") == "scenery_only":
 		note = "纯装饰，不可作为武装换装"
 	status.text = "%s\n%s · %s" % [str(row.label), str(GROUPS[row.category]), note]
 
