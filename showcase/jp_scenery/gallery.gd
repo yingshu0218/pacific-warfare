@@ -3,7 +3,7 @@ extends Node3D
 
 const INDEX := "res://data/scenery/jp_scenery.json"
 const UI_FONT := preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
-const CATEGORIES := ["全部", "地面建筑", "码头构件"]
+const CATEGORIES := ["全部", "地面建筑", "码头构件", "民用车辆", "日军勤务车辆"]
 
 var records: Array[Dictionary] = []
 var old_references: Array[Dictionary] = []
@@ -88,7 +88,7 @@ func _build_ui() -> void:
 	layout.add_theme_constant_override("separation", 10)
 	panel.add_child(layout)
 	var title := Label.new()
-	title.text = "青岬 · 建筑与码头"
+	title.text = "青岬 · 地面资产"
 	title.add_theme_font_size_override("font_size", 24)
 	layout.add_child(title)
 	var subtitle := Label.new()
@@ -193,7 +193,13 @@ func select_model(index: int) -> bool:
 	pedestal.mesh = ground
 	pedestal.position = Vector3(bounds.get_center().x,
 		bounds.position.y - ground.size.y * .5 - .012, bounds.get_center().z)
-	surface.albedo_color = Color("405867") if row.category == CATEGORIES[2] else Color("7a796a")
+	match row.category:
+		"码头构件":
+			surface.albedo_color = Color("405867")
+		"民用车辆", "日军勤务车辆":
+			surface.albedo_color = Color("595c59")
+		_:
+			surface.albedo_color = Color("7a796a")
 	pedestal.show()
 	angle_buttons.show()
 	summary.text = "%s\n%s · 原创游戏外观\n%s" % [row.label, row.category, row.note]

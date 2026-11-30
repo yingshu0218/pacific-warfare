@@ -62,6 +62,83 @@
       "category": "码头构件",
       "scene": "res://assets/scenery/jp_port/jp_port_beacon.tscn",
       "note": "浅色塔身、窄灯室和铜绿顶；灯室仅为外观，没有导航运作。"
+    },
+    {
+      "id": "everyday_house",
+      "label": "普通日式民居",
+      "category": "地面建筑",
+      "scene": "res://assets/architecture/jp_ground/everyday_house.tscn",
+      "note": "面向居民区的小尺度独栋，低檐、外廊和格栅窗。"
+    },
+    {
+      "id": "small_clinic",
+      "label": "小诊所",
+      "category": "地面建筑",
+      "scene": "res://assets/architecture/jp_ground/small_clinic.tscn",
+      "note": "浅色木墙、凸出的门厅与清楚的门窗分区。"
+    },
+    {
+      "id": "small_fire_station",
+      "label": "小消防局",
+      "category": "地面建筑",
+      "scene": "res://assets/architecture/jp_ground/small_fire_station.tscn",
+      "note": "宽车库门与窄钟楼，和普通铺面拉开天际线。"
+    },
+    {
+      "id": "large_port_warehouse",
+      "label": "港区红砖大仓库",
+      "category": "地面建筑",
+      "scene": "res://assets/architecture/jp_ground/large_port_warehouse.tscn",
+      "note": "长体量、红砖墙与货门节奏，和小架空仓房分开。"
+    },
+    {
+      "id": "jp_service_transport_truck",
+      "label": "日军篷布运输卡车",
+      "category": "日军勤务车辆",
+      "scene": "res://assets/vehicles/jp_service/jp_service_transport_truck.tscn",
+      "note": "长轴货厢与帆布弧顶；纯外观，不带武装。"
+    },
+    {
+      "id": "jp_service_liaison_car",
+      "label": "日军轻型联络车",
+      "category": "日军勤务车辆",
+      "scene": "res://assets/vehicles/jp_service/jp_service_liaison_car.tscn",
+      "note": "短车身、开侧门线和低帆布棚；纯外观，不带武装。"
+    },
+    {
+      "id": "jp_service_sidecar",
+      "label": "日军边三轮",
+      "category": "日军勤务车辆",
+      "scene": "res://assets/vehicles/jp_service/jp_service_sidecar.tscn",
+      "note": "两轮车加独立侧斗，保持不对称剪影；纯外观，不带武装。"
+    },
+    {
+      "id": "jp_civil_flatbed",
+      "label": "民用平板货车",
+      "category": "民用车辆",
+      "scene": "res://assets/vehicles/jp_civil/jp_civil_flatbed.tscn",
+      "note": "木质平板厢、两侧栏板和独立驾驶室。"
+    },
+    {
+      "id": "jp_civil_service_van",
+      "label": "乡镇勤务厢车",
+      "category": "民用车辆",
+      "scene": "res://assets/vehicles/jp_civil/jp_civil_service_van.tscn",
+      "note": "蓝灰色短厢、宽前窗和较低的车身。"
+    },
+    {
+      "id": "jp_civil_ambulance",
+      "label": "民用救护车",
+      "category": "民用车辆",
+      "scene": "res://assets/vehicles/jp_civil/jp_civil_ambulance.tscn",
+      "note": "奶油白与绿腰线、高顶长厢，不使用真实医疗机构标识。"
+    },
+    {
+      "id": "jp_civil_fire_engine",
+      "label": "民用消防车",
+      "category": "民用车辆",
+      "scene": "res://assets/vehicles/jp_civil/jp_civil_fire_engine.tscn",
+      "note": "暗红车头、后部工具箱和梯子剪影。"
     }
   ],
   "archive": [

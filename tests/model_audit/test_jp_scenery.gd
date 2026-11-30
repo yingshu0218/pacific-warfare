@@ -7,16 +7,14 @@ func run_test() -> void:
 	var shelf: Node3D = GALLERY.instantiate()
 	root.add_child(shelf)
 	var ids: Dictionary = {}
-	var ground_count: int = 0
-	var port_count: int = 0
+	var group_counts: Dictionary = {}
 	expect(shelf.current != null, "Standalone gallery opens a model")
 	for i: int in range(shelf.records.size()):
 		var row: Dictionary = shelf.records[i]
 		expect(str(row.scene).begins_with("res://assets/") and not ids.has(row.id),
 			"Unique authored standalone scene path under assets")
 		ids[row.id] = true
-		ground_count += int(row.category == "地面建筑")
-		port_count += int(row.category == "码头构件")
+		group_counts[row.category] = int(group_counts.get(row.category, 0)) + 1
 		var opened: bool = shelf.select_model(i)
 		expect(opened, "Selectable model: " + str(row.id))
 		if not opened:
@@ -28,17 +26,31 @@ func run_test() -> void:
 		expect(shelf.bounds.position.is_finite() and shelf.bounds.size.is_finite()
 			and absf(shelf.bounds.position.y) <= .065 and shelf.bounds.size.length() > .5,
 			"Finite, authored datum: " + str(row.id))
+		if str(row.category).contains("车辆"):
+			var wheels: int = 0
+			for mesh: MeshInstance3D in meshes:
+				if not mesh.get_meta("wheel_tread", false):
+					continue
+				wheels += 1
+				var bound: AABB = mesh.global_transform * mesh.mesh.get_aabb()
+				expect(absf(bound.position.y) <= .025, "Wheel touches display ground: " + str(row.id))
+			expect(wheels == (3 if row.id == "jp_service_sidecar" else 4),
+				"All characteristic wheels present: " + str(row.id))
 		var original: Vector3 = shelf.camera.position
 		shelf.set_review_angle(1)
 		expect(not shelf.camera.position.is_equal_approx(original), "Back angle works")
 		shelf.set_review_angle(2)
 		expect(shelf.camera.position.y > shelf.bounds.end.y, "Overhead angle works")
-	expect(ground_count >= 3 and port_count >= 3, "Both independent production categories populated")
-	for group: int in [1, 2]:
+	expect(int(group_counts.get("地面建筑", 0)) >= 7 and int(group_counts.get("码头构件", 0)) >= 6
+		and int(group_counts.get("民用车辆", 0)) >= 4 and int(group_counts.get("日军勤务车辆", 0)) >= 3,
+		"All independent production categories populated")
+	for group: int in range(1, shelf.groups.item_count):
 		shelf.groups.select(group)
 		shelf.groups.item_selected.emit(group)
-		expect(shelf.results.size() == (ground_count if group == 1 else port_count),
+		expect(shelf.results.size() == int(group_counts.get(shelf.groups.get_item_text(group), 0)),
 			"Category filters show only corresponding authored scenes")
+	shelf.groups.select(2)
+	shelf.groups.item_selected.emit(2)
 	shelf.archive_view.button_pressed = true
 	expect(shelf.current == null and not shelf.angle_buttons.visible,
 		"Archive references cannot be mistaken for ready assets")
