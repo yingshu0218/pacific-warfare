@@ -12,6 +12,11 @@ func _init() -> void:
 	exterior.free()
 	exterior = FINAL_HULL.new()
 
+func _fore_main_display_positions() -> Dictionary:
+	# Register the two forward silhouettes to their relative positions in the
+	# April profile rather than inheriting the shifted 1944 sister-study art.
+	return {"main_01":-49.6, "main_02":-28.9}
+
 func mount_layout_data() -> Dictionary:
 	var layout: Dictionary = super.mount_layout_data()
 	# The reduced 1944 display's aft singles are not 1945 geometry.
@@ -19,6 +24,10 @@ func mount_layout_data() -> Dictionary:
 	for item: Dictionary in layout.mounts:
 		if item.profile == "single_aa":
 			continue
+		if item.id == "secondary_02":
+			# Move the complete afterdeck assembly, including its seat and pivot.
+			item.position[2] = 47.4
+			item.placement_status = "April profile-proportioned gallery seat; not a measured shipyard offset"
 		if item.id in ["light_aa_09", "light_aa_10", "light_aa_25", "light_aa_26"]:
 			var pos: Array = item.position
 			pos[0] = signf(float(pos[0])) * (hull_width(float(pos[2])) - 1.45)

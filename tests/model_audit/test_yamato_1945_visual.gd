@@ -42,15 +42,33 @@ func run_test() -> void:
 	expect(final_fit.find_children("EnclosedTwinRelief", "Node3D", true, false).size() == 6, "Both sides have enclosed lower-tier exterior relief")
 	expect(final_fit.find_children("OpenTwinRelief", "Node3D", true, false).size() == 6, "Both sides have open upper-tier exterior relief")
 	expect(earlier.find_children("FinalSecondaryHousing", "Node3D", true, false).is_empty(), "The old build is not changed by the new exterior pass")
+	# A clipping guard must never pass a forced raised default off as level.
 	for id: String in ["secondary_01", "secondary_02"]:
-		expect(final_fit.secondary_exterior_clear(id), "Default %s barrel envelope clears neighboring meshes" % id)
-		for pose: Vector2 in [Vector2(0,0), Vector2(0,-8), Vector2(0,18), Vector2(-30,0),
-				Vector2(30,0), Vector2(-90,0), Vector2(90,0), Vector2(150,0)]:
-			final_fit.apply_weapon_state(id, {"train_rad":deg_to_rad(pose.x), "elevation_rad":deg_to_rad(pose.y)})
+		var record: Dictionary = final_fit.mount_visuals[id]
+		var axis: Node3D = record.elevation_axes[0]
+		expect(is_zero_approx(axis.rotation.x), "%s loads with the barrels level" % id)
+		expect(final_fit.secondary_exterior_clear(id), "Level %s barrel envelope clears neighboring meshes" % id)
+		expect(final_fit.apply_weapon_state(id, {"train_rad":0.0,"elevation_rad":0.0})
+			and is_zero_approx(axis.rotation.x), "%s genuinely accepts and holds level" % id)
+		for heading: float in [-90.0, 90.0]:
+			expect(final_fit.apply_weapon_state(id, {"train_rad":deg_to_rad(heading),"elevation_rad":0.0})
+				and is_zero_approx(axis.rotation.x) and final_fit.secondary_exterior_clear(id),
+				"%s accepts a horizontal side pose without raising the barrel" % id)
+		for pose: Vector2 in [Vector2(0,-8), Vector2(0,18), Vector2(-30,0), Vector2(30,0), Vector2(150,0)]:
+			var last_pitch: float = axis.rotation.x
+			var accepted: bool = final_fit.apply_weapon_state(id, {"train_rad":deg_to_rad(pose.x), "elevation_rad":deg_to_rad(pose.y)})
 			expect(final_fit.secondary_exterior_clear(id), "Requested display pose %s %s cannot leave a clipped shaft" % [id, pose])
-		var safe: bool = final_fit.apply_weapon_state(id, {"train_rad":0.0, "elevation_rad":deg_to_rad(23.0)})
-		expect(safe and final_fit.secondary_exterior_clear(id), "%s accepts a clear animation pose" % id)
-		expect(not final_fit.apply_weapon_state(id, {"train_rad":0.0, "elevation_rad":0.0}), "%s rejects the overlapping legacy pose" % id)
+			expect(is_equal_approx(axis.rotation.x, deg_to_rad(pose.y) if accepted else last_pitch),
+				"%s uses the requested pitch or leaves the last pose untouched" % id)
+		expect(final_fit.apply_weapon_state(id, {"train_rad":0.0,"elevation_rad":0.0}),
+			"%s returns from animation to the unclipped level pose" % id)
+	for id: String in ["main_01", "main_02", "secondary_02"]:
+		var pivot: Node3D = final_fit.mount_visuals[id].train_axis
+		var foundation: Node3D = pivot.get_parent().get_parent()
+		var seat: Node3D = foundation.get_node("weapon_seat")
+		expect(pivot.global_position.is_equal_approx(seat.global_position), "%s pivot and seat moved together" % id)
+		expect(absf(pivot.global_position.z - float({"main_01":-49.6,"main_02":-28.9,"secondary_02":47.4}[id])) < 0.01,
+			"%s returns to the reference's approximate horizontal placement" % id)
 	var catalogue: Array = JSON.parse_string(FileAccess.get_file_as_string(CATALOGUE))
 	var final_rows: Array = catalogue.filter(func(row: Dictionary) -> bool: return row.label == "大和号")
 	expect(final_rows.size() == 1 and final_rows[0].scene == SCENE_1945.resource_path and ConfigurationLabel.format_year(final_rows[0].date) == "配置年份：1945 年", "Archive scene and label switch together")

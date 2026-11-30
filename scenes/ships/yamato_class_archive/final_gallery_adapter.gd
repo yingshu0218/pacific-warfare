@@ -3,7 +3,6 @@ extends CapitalShipAdapter
 
 const SECONDARY_IDS := ["secondary_01", "secondary_02"]
 const NEIGHBOR_IDS := ["main_02", "main_03"]
-const FALLBACK_ELEVATION: float = 25.0 * PI / 180.0
 const BARREL_SURFACE_OFFSETS: Array[Vector2] = [
 	Vector2.ZERO, Vector2(0.24, 0), Vector2(-0.24, 0), Vector2(0, 0.24), Vector2(0, -0.24)
 ]
@@ -26,15 +25,6 @@ func apply_weapon_state(station_id: String, state: Dictionary) -> bool:
 		return false
 	var related: String = station_id if station_id in SECONDARY_IDS else SECONDARY_IDS[NEIGHBOR_IDS.find(station_id)]
 	if not mount_visuals.has(related) or secondary_exterior_clear(related):
-		return true
-	pivot.rotation.y = previous_yaw
-	axis.rotation.x = previous_pitch
-	if not station_id in SECONDARY_IDS or secondary_exterior_clear(related):
-		return false
-	# At first load, an earlier unvalidated default can already overlap.
-	# Keep the original fixture location and select a clear exhibit pose.
-	var corrected: bool = super.apply_weapon_state(station_id, {"train_rad":0.0, "elevation_rad":FALLBACK_ELEVATION})
-	if corrected and secondary_exterior_clear(related):
 		return true
 	pivot.rotation.y = previous_yaw
 	axis.rotation.x = previous_pitch

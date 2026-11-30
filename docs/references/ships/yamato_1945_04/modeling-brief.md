@@ -28,4 +28,8 @@
 - 三联副炮采用 [Takom 成品的前斜视（Michael Wittmann）](https://www.modellversium.de/galerie/5-schiffe-ww2/16672-turm-155-cm-60-der-yamato-.html) 检查低平折面、测距仪侧罩、后部窄沿与外部细节；不据模型说明书推定真实机构或能力。
 - 带罩双联高角炮对照 [Pit-Road GF92](https://pit-road.jp/201811_onsale/) 的较高中央罩和两侧独立曲面；开敞双联对照 [MFH 舷侧近照](https://image1.shopserve.jp/modelfactoryhiro.com/pic-labo/700_Yamato_FH_06.jpg) 的低沿和开放体量。
 - 带罩三联轻防空对照 MFH 舷侧近照及 [Pit-Road GF91 型号台账](https://pit-road.jp/productlist-gf-sgf/)；开敞三联对照 [Pit-Road G47 产品封绘](https://pit-road.jp/?p=3867)。分辨炮罩、平台围缘和三根外部炮管。仅外观近似、非实舰点位总表。
-- 先用 Godot 网格复现旧版：前后副炮平放分别穿进相邻主炮塔，不是镜头重叠；反向的大幅回转亦可撞舰桥。保留原展厅安装点，给 1945 展厅一个不穿模的初始展示姿态；若新请求的姿态使炮管包络与周围网格相交，保留上一姿态。未改变任何战斗武器模型或实战逻辑。
+## 水平姿态与炮塔间距复核
+
+- Godot 中强制平放后确认：旧版前、后副炮的炮管分别穿进邻近主炮塔后壁，不是取景错觉。上版默认抬高仅避开交叠，不能算模型修正。
+- 以 [Alexpl 1945 年 4 月侧俯图](https://commons.wikimedia.org/wiki/File:Yamato1945.png) 核对纵向相对位置，并用 [MFH 最终状态模型](https://www.modelfactoryhiro.com/SHOP/MK005.html) 辅助判断外观。1945 展厅前两座主炮向舰艏复位，后副炮向后舰楼方向复位，底座与转轴一同移动。位置按外观比例估计，不是船厂测绘尺寸。1944 展厅和战斗场景不受影响。
+- 前后副炮默认水平，不再自动抬头；若展示动作确实会插进周围模型，则保留上一帧姿态。验收覆盖默认水平、两侧水平和若干俯仰、转向姿态，不等于验证所有组合。

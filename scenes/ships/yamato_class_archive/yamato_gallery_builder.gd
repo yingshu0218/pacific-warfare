@@ -46,11 +46,14 @@ func _group_new_parts(first_index: int, module_name: String) -> Node3D:
 				break
 	return super._group_new_parts(first_index,module_name)
 
+func _fore_main_display_positions() -> Dictionary:
+	return {"main_01":OUTLINE.FIRST_FORE_EXHIBIT_Z,"main_02":OUTLINE.SECOND_FORE_EXHIBIT_Z}
+
 func build_ship() -> Node3D:
 	var model := super.build_ship()
 	# Adjust only the two inert gallery silhouettes and their display seats.
 	# The original builder, source layout and runtime model are not modified.
-	var display_z := {"main_01":OUTLINE.FIRST_FORE_EXHIBIT_Z,"main_02":OUTLINE.SECOND_FORE_EXHIBIT_Z}
+	var display_z := _fore_main_display_positions()
 	for assembly: Dictionary in weapons:
 		var id: String = str(assembly.station_id)
 		if not display_z.has(id):
