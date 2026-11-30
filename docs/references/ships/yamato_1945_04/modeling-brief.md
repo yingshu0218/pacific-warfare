@@ -16,3 +16,9 @@
 - 依据 [1945.4 最终状态图 5](https://gigaplus.makeshop.jp/modelkasten/book/234313-.pdf#page=7) 与 [Alexpl 侧俯图](https://commons.wikimedia.org/wiki/File:Yamato1945.png) 重做舷缘层次、两处主炮塔顶的附属平台及天线外轮廓。以同日期参照的 [MFH MK005 模型](https://www.modelfactoryhiro.com/SHOP/MK005.html) 区分视觉层次。未宣称轻型附件数量和点位逐件复刻；它们为视觉模块，不是战斗武器定义。
 - 老版表面存在的艉部悬空展台已在新场景随同新甲板修正。展台放在其甲板座面，炮塔顶附属件挂在旋转外壳而非炮管；展示保留原有主要炮塔和两层舷侧外形。没有增加战斗数值、瞄准、弹道或玩法。
 - 验证：独立 Godot 展厅场景使用侧面、俯面、舰艏斜视、舰艏近正面、上层建筑近景。运行 `godot --headless --script res://tests/model_audit/test_yamato_1945_visual.gd` 复核标签与资源、旧场景隔离、舷缘几何安装和炮塔附属件随动。
+
+## 副炮与防空炮外观复修
+
+- 以 Modelkasten 图 5 看全舰分组，以 [MFH 1945 模型的舷侧近照](https://image1.shopserve.jp/modelfactoryhiro.com/pic-labo/700_Yamato_FH_06.jpg)、[舰桥与前副炮近照](https://image1.shopserve.jp/modelfactoryhiro.com/pic-labo/700_Yamato_FH_07.jpg)、[后部侧照](https://image1.shopserve.jp/modelfactoryhiro.com/pic-labo/700_Yamato_FH_10.jpg) 看可辨识的体块。拍摄角度、模型厂商差异及小配置争议不作为精确测绘数据。
+- 区分中线前后两处三联副炮折面炮室、带罩和开敞两种双联高角炮层级，以及三联轻防空炮的圆罩和开放式炮架。专用的轻防空模型仍为简化的视觉部件；不声称轻防空全舰数量、每个点位或操作机构按实舰复刻。
+- 改动隔离在 1945 展厅外观，不新增或更改战斗数值或行为。使用副炮、舷侧高角炮和整段上层建筑近景分别复核，不能用平台数量替代造型验收。

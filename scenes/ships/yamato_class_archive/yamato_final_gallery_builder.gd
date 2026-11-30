@@ -36,6 +36,12 @@ func build_ship() -> Node3D:
 	_build_deck_fittings(ship.get_node("Hull") as Node3D)
 	_build_extra_aerials(ship.get_node("Bridge") as Node3D, ship.get_node("AftBridge") as Node3D)
 	for entry: Dictionary in weapons:
+		var outline_pivot: Node3D = entry.pivot
+		var role: String = str(outline_pivot.get_meta("profile", ""))
+		if role == "secondary":
+			_secondary_outline(outline_pivot)
+		elif role == "heavy_aa":
+			_high_angle_outline(outline_pivot, str(entry.station_id))
 		if ROOF_TURRETS.has(str(entry.station_id)):
 			var turret: Node3D = entry.pivot
 			var roof := _detail_root("FinalRoofFittings", turret)
@@ -52,7 +58,7 @@ func _build_deck_fittings(hull_node: Node3D) -> void:
 			var z: float = RIM_ROWS[i]
 			var fitting := _detail_root("RimCup%02d" % (i + 1), rim)
 			fitting.position = Vector3(side * (hull_width(z) - 1.55), deck_surface_height(z), z)
-			_tub(fitting, 1.86, i % 2 == 0, side)
+			_tub(fitting, 1.86, true, side)
 		for z: float in [-21.6, -8.0, 43.0, 49.0, 71.2, 126.6]:
 			var fitting := _detail_root("DeckCup", rim)
 			var x: float = minf(hull_width(z) - 1.50, 12.45 if z < 80.0 else 2.25)
@@ -97,17 +103,148 @@ func _tub(target: Node3D, radius: float, covered: bool, side: float, scale_: flo
 		var w := Vector3(side * cos(b) * radius, 0.66 * scale_, sin(b) * radius)
 		var panel: MeshInstance3D = box((v + w) * 0.5, Vector3(0.115, 0.78 * scale_, v.distance_to(w) + 0.035), _steel_light)
 		panel.rotation.y = atan2(w.x - v.x, w.z - v.z)
-	if covered:
-		var canopy: MeshInstance3D = cylinder(Vector3(side * 0.08, 0.94, 0.03), radius * 0.62, 1.22, steel)
-		var shape := canopy.mesh as CylinderMesh
-		shape.radial_segments = 8
-		shape.top_radius *= 0.76
-		canopy.scale.z = 0.84
-	else:
-		box(Vector3(0, 0.44, 0.07), Vector3(1.29, 0.34, 1.09) * scale_, steel)
-		for lane: float in [-0.38, 0.0, 0.38]:
-			rod(Vector3(-side * 0.25, 0.76, lane) * scale_, Vector3(side * 1.52, 1.03, lane) * scale_, 0.07, steel)
 	_take_geometry(first, target)
+	var art_first: int = get_child_count()
+	var nose: float = side
+	if covered:
+		# Rounded, ribbed late-fit shield; leave the front visually recessed.
+		var dome := SphereMesh.new()
+		dome.radial_segments = 18
+		dome.rings = 8
+		dome.is_hemisphere = true
+		var hood: MeshInstance3D = mesh_part(dome, Vector3(0, 0.38, 0), steel)
+		hood.scale = Vector3(1.12, 1.05, 1.23) * scale_
+		hood.name = "RoundedShield"
+		for lane: float in [-0.38, 0.0, 0.38]:
+			var channel: MeshInstance3D = box(Vector3(nose * 0.78, 0.92, lane) * scale_, Vector3(0.57, 0.24, 0.20) * scale_, dark)
+			channel.rotation.z = -nose * 0.27
+		for sign_: float in [-1.0, 1.0]:
+			rod(Vector3(-nose * 0.28, 1.32, sign_ * 0.59) * scale_, Vector3(nose * 0.60, 1.12, sign_ * 0.70) * scale_, 0.037, _steel_light)
+	else:
+		var pedestal: MeshInstance3D = cylinder(Vector3(0, 0.45, 0), 0.51 * scale_, 0.40 * scale_, steel)
+		(pedestal.mesh as CylinderMesh).radial_segments = 10
+		box(Vector3(0, 0.72, 0), Vector3(1.05, 0.27, 1.24) * scale_, steel)
+		for sign_: float in [-1.0, 1.0]:
+			box(Vector3(-nose * 0.47, 0.47, sign_ * 0.76) * scale_, Vector3(0.43, 0.13, 0.35) * scale_, _steel_light)
+			rod(Vector3(-nose * 0.58, 0.53, sign_ * 0.75) * scale_, Vector3(-nose * 0.72, 0.86, sign_ * 0.57) * scale_, 0.046, steel)
+	for lane: float in [-0.38, 0.0, 0.38]:
+		var barrel_y: float = 0.90 if covered else 0.78
+		if not covered:
+			box(Vector3(-nose * 0.16, 0.77, lane) * scale_, Vector3(0.86, 0.22, 0.19) * scale_, dark)
+			box(Vector3(-nose * 0.33, 0.98, lane) * scale_, Vector3(0.23, 0.39, 0.15) * scale_, steel)
+		var start := Vector3(nose * (0.72 if covered else 0.18), barrel_y, lane) * scale_
+		var joint := Vector3(nose * 1.03, barrel_y + 0.10, lane) * scale_
+		var tip := Vector3(nose * 1.70, barrel_y + 0.24, lane) * scale_
+		rod(start, joint, 0.080 * scale_, steel)
+		rod(joint, tip, 0.052 * scale_, _steel_light)
+	# The new assemblies live on the already anchored platform; no runtime sockets.
+	var cannon: Node3D = _detail_root("ShieldedTripleExterior" if covered else "OpenTripleExterior", target)
+	_take_geometry(art_first, cannon)
+
+func _secondary_outline(pivot: Node3D) -> void:
+	var legacy: Node = pivot.get_node_or_null("HousingAndControls")
+	if legacy != null:
+		legacy.free()
+	var revised := _detail_root("FinalSecondaryHousing", pivot)
+	var first: int = get_child_count()
+	var levels: Array[Array] = []
+	# Authored game-art contours: narrower stepped shoulders and a shallow roof.
+	var shapes: Array = [
+		[0.65, 3.55, -3.27, 3.25, 0.64],
+		[2.05, 3.38, -3.27, 3.18, 0.68],
+		[3.14, 2.83, -2.74, 2.64, 0.72],
+	]
+	for row: Array in shapes:
+		var y := float(row[0])
+		var w := float(row[1])
+		var front := float(row[2])
+		var aft := float(row[3])
+		var break_: float = w * float(row[4])
+		levels.append([
+			Vector3(-break_, y, front), Vector3(break_, y, front),
+			Vector3(w, y, front + 0.74), Vector3(w, y, aft - 0.85),
+			Vector3(break_, y, aft), Vector3(-break_, y, aft),
+			Vector3(-w, y, aft - 0.85), Vector3(-w, y, front + 0.74)
+		])
+	section_loft(levels, Vector3(0, 1.8, 0))
+	cylinder(Vector3(0, 0.37, 0), 3.20, 0.75, steel)
+	for sign_: float in [-1.0, 1.0]:
+		box(Vector3(sign_ * 3.30, 2.13, 1.48), Vector3(1.16, 0.81, 1.25), steel)
+		box(Vector3(sign_ * 3.90, 2.20, 1.48), Vector3(0.037, 0.26, 0.47), dark)
+		for rung: int in range(4):
+			rod(Vector3(sign_ * 2.30, 1.20 + float(rung) * 0.35, 3.16 - float(rung) * 0.12), Vector3(sign_ * 1.89, 1.20 + float(rung) * 0.35, 3.16 - float(rung) * 0.12), 0.045, _steel_light)
+	for lane: float in [-1.52, 0.0, 1.52]:
+		box(Vector3(lane, 1.77, -3.284), Vector3(0.87, 0.76, 0.043), dark)
+		box(Vector3(lane, 2.20, -3.284), Vector3(0.98, 0.12, 0.13), _steel_light)
+	box(Vector3(0, 3.17, 0.91), Vector3(1.05, 0.13, 0.85), _steel_light)
+	_take_geometry(first, revised)
+
+func _high_angle_outline(pivot: Node3D, station_id: String) -> void:
+	var tier_id: int = station_id.get_slice("_", 2).to_int()
+	var lower: bool = tier_id in [1, 2, 3, 7, 8, 9]
+	# Replace the old static blocks only. Keep the inherited visual animation pivot.
+	for prior: Node in pivot.get_children():
+		if prior is MeshInstance3D:
+			prior.free()
+	var silhouette := _detail_root("EnclosedTwinRelief" if lower else "OpenTwinRelief", pivot)
+	var first: int = get_child_count()
+	if lower:
+		_enclosed_twin_shape()
+	else:
+		var floor_plate: MeshInstance3D = cylinder(Vector3(0, 0.12, 0.04), 1.53, 0.25, steel)
+		(floor_plate.mesh as CylinderMesh).radial_segments = 10
+		for sign_: float in [-1.0, 1.0]:
+			var rim: MeshInstance3D = box(Vector3(sign_ * 1.30, 0.66, 0.52), Vector3(0.14, 0.94, 1.54), _steel_light)
+			rim.rotation.y = sign_ * 0.25
+			rod(Vector3(sign_ * 1.13, 1.15, -0.28), Vector3(sign_ * 1.51, 1.15, 1.22), 0.064, steel)
+			box(Vector3(sign_ * 0.91, 0.74, -0.50), Vector3(0.33, 1.10, 0.82), steel)
+			box(Vector3(sign_ * 0.94, 0.40, 0.72), Vector3(0.56, 0.12, 0.55), dark)
+			rod(Vector3(sign_ * 0.94, 0.39, 0.72), Vector3(sign_ * 0.94, 0.14, 0.72), 0.08, steel)
+		box(Vector3(0, 0.61, 1.31), Vector3(2.48, 0.53, 0.15), steel)
+		box(Vector3(0, 0.51, -0.40), Vector3(1.73, 0.64, 1.32), steel)
+	_take_geometry(first, silhouette)
+
+func _enclosed_twin_shape() -> void:
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shape := PackedVector2Array([
+		Vector2(-1.01, -1.61), Vector2(1.01, -1.61), Vector2(1.52, -1.33), Vector2(1.79, -0.74),
+		Vector2(1.82, 0.48), Vector2(1.52, 1.31), Vector2(0.79, 1.66), Vector2(-0.79, 1.66),
+		Vector2(-1.52, 1.31), Vector2(-1.82, 0.48), Vector2(-1.79, -0.74), Vector2(-1.52, -1.33)
+	])
+	var contours: Array[PackedVector3Array] = []
+	var shape_rows: Array[Vector3] = [Vector3(0.09, 1.0, 0.0), Vector3(0.75, 1.03, 0.0),
+		Vector3(1.57, 0.97, 0.06), Vector3(2.12, 0.74, 0.19), Vector3(2.27, 0.56, 0.24)]
+	for row: Vector3 in shape_rows:
+		var contour := PackedVector3Array()
+		for point: Vector2 in shape:
+			contour.append(Vector3(point.x * row.y, row.x, point.y * row.y + row.z))
+		contours.append(contour)
+	var core := Vector3(0, 1.09, 0.1)
+	for row: int in range(contours.size() - 1):
+		for j: int in range(shape.size()):
+			var k: int = (j + 1) % shape.size()
+			# Keep two narrow front slots visually separate.
+			if j == 0 and row in [1, 2]:
+				for seam: Vector2 in [Vector2(0.0, 0.21), Vector2(0.41, 0.59), Vector2(0.79, 1.0)]:
+					var a: Vector3 = contours[row][j].lerp(contours[row][k], seam.x)
+					var b: Vector3 = contours[row][j].lerp(contours[row][k], seam.y)
+					var c: Vector3 = contours[row + 1][j].lerp(contours[row + 1][k], seam.x)
+					var d: Vector3 = contours[row + 1][j].lerp(contours[row + 1][k], seam.y)
+					outward_triangle(shell, a, b, c, core)
+					outward_triangle(shell, b, d, c, core)
+				continue
+			outward_triangle(shell, contours[row][j], contours[row][k], contours[row + 1][j], core)
+			outward_triangle(shell, contours[row][k], contours[row + 1][k], contours[row + 1][j], core)
+	var last: PackedVector3Array = contours.back()
+	for j: int in range(last.size()):
+		outward_triangle(shell, Vector3(0, 2.27, 0.24), last[j], last[(j + 1) % last.size()], core)
+	mesh_part(shell.commit(), Vector3.ZERO, steel)
+	box(Vector3(0, 1.27, -0.82), Vector3(1.45, 1.0, 0.18), dark)
+	for sign_: float in [-1.0, 1.0]:
+		rod(Vector3(sign_ * 0.68, 1.67, -1.50), Vector3(sign_ * 0.54, 2.16, -0.89), 0.046, _steel_light)
+		var panel: MeshInstance3D = box(Vector3(sign_ * 1.74, 1.07, 0.39), Vector3(0.097, 0.63, 0.77), _steel_light)
+		panel.rotation.z = sign_ * 0.16
 
 func _detail_root(label: String, target: Node3D) -> Node3D:
 	var node := Node3D.new()
