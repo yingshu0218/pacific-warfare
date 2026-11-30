@@ -1,6 +1,8 @@
 extends "res://scenes/ships/visual_study/archival_cruiser_art.gd"
 ## Photo-oriented exterior game asset, with inert gallery display poses.
 const GUN := preload("res://scripts/presentation/models/archive_gun_rig.gd")
+const FIT := preload("res://scripts/presentation/models/fitted_archive_exterior.gd")
+const AKIZUKI_MAIN := preload("res://assets/naval/weapons/armory/jp_type98_100mm_twin_enclosed.tscn")
 @export var cruiser := true
 
 var wood: StandardMaterial3D
@@ -186,6 +188,10 @@ func _boat(p: Vector3,w: float,len: float) -> void:
 func _display_mount(id: String,role: String,p: Vector3,size: Vector3,rise: float,front: Vector3,count: int) -> void:
 	_group = _layer(id + " stationary collar")
 	_pipe("Stationary collar",p+Vector3.UP*rise*.5,rise,size.x*.42,size.x*.40,1.,gray)
+	if not cruiser and role == "main":
+		FIT.put(self,id,p+Vector3.UP*(rise-.035),front,AKIZUKI_MAIN,
+			Vector3(1.42,.79,1.19),.67)
+		return
 	var shape_start: int = _group.get_child_count()
 	var c := GCase.new()
 	c.center = p+Vector3.UP*(rise+size.y*.5)

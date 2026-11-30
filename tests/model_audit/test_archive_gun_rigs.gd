@@ -22,6 +22,21 @@ func _run() -> void:
 		_check(gallery.select_model(index), str(entry.id) + " renders in the gallery")
 		var panel: PanelContainer = gallery.gun_controls
 		var rows: Array[Dictionary] = panel.rows
+		if entry.id in ["takao","jpnew_akizuki"]:
+			var expected_id: String = "jp_takao_203mm_rebuilt" if entry.id == "takao" else "jp_type98_100mm_twin_enclosed"
+			var count: int = 0
+			for part: Dictionary in rows:
+				var rig: Node3D = part.rig
+				if part.role != "main":
+					_check(not rig.has_meta("rebuilt_exterior"), "No lighter art converted")
+					continue
+				count += 1
+				var art := rig.get_node_or_null("Traverse/RebuiltExterior") as Node3D
+				_check(art != null and art.scene_file_path.get_file().get_basename() == expected_id,
+					"Exhibit uses the matching independent mesh")
+				_check(rig.train.get_child_count() == 2 and int(part.barrels) == 2,
+					"No duplicated legacy shell; two display profiles")
+			_check(count == (5 if entry.id == "takao" else 4), "All original exhibit slots retained")
 		if entry.id == "jpnew_musashi":
 			_check(rows.size()==29, "Musashi October art exposes every modeled display station")
 		_check(rows.is_empty() == (str(entry.id) in EMPTY), str(entry.id) + " correct gun availability")
