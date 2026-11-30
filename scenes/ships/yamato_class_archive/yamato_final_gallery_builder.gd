@@ -99,27 +99,35 @@ func _tub(target: Node3D, radius: float, covered: bool, side: float, scale_: flo
 	for i: int in range(9):
 		var a: float = lerpf(-2.14, 2.14, float(i) / 9.0)
 		var b: float = lerpf(-2.14, 2.14, float(i + 1) / 9.0)
-		var v := Vector3(side * cos(a) * radius, 0.66 * scale_, sin(a) * radius)
-		var w := Vector3(side * cos(b) * radius, 0.66 * scale_, sin(b) * radius)
-		var panel: MeshInstance3D = box((v + w) * 0.5, Vector3(0.115, 0.78 * scale_, v.distance_to(w) + 0.035), _steel_light)
+		var low_lip: bool = covered and i in [3,4,5]
+		var wall_center: float = (0.44 if low_lip else 0.66) * scale_
+		var v := Vector3(side * cos(a) * radius, wall_center, sin(a) * radius)
+		var w := Vector3(side * cos(b) * radius, wall_center, sin(b) * radius)
+		var panel: MeshInstance3D = box((v + w) * 0.5, Vector3(0.115, (0.34 if low_lip else 0.78) * scale_, v.distance_to(w) + 0.035), _steel_light)
 		panel.rotation.y = atan2(w.x - v.x, w.z - v.z)
 	_take_geometry(first, target)
 	var art_first: int = get_child_count()
 	var nose: float = side
 	if covered:
-		# Rounded, ribbed late-fit shield; leave the front visually recessed.
-		var dome := SphereMesh.new()
-		dome.radial_segments = 18
-		dome.rings = 8
-		dome.is_hemisphere = true
-		var hood: MeshInstance3D = mesh_part(dome, Vector3(0, 0.38, 0), steel)
-		hood.scale = Vector3(1.12, 1.05, 1.23) * scale_
-		hood.name = "RoundedShield"
+		# Compact wraparound shield with a raised roof and three relieved dark channels.
+		var footprint := PackedVector2Array([Vector2(-0.98,-0.72),Vector2(-0.18,-0.91),
+			Vector2(0.68,-0.69),Vector2(0.95,-0.46),Vector2(0.95,0.46),Vector2(0.68,0.69),
+			Vector2(-0.18,0.91),Vector2(-0.98,0.72)])
+		var shell_rows: Array[Array] = []
+		for ring: Vector3 in [Vector3(0.29,1.0,0.0), Vector3(0.85,1.0,-0.04),
+				Vector3(1.19,0.82,-0.11), Vector3(1.41,0.63,-0.21)]:
+			var shell: Array[Vector3] = []
+			for point: Vector2 in footprint:
+				shell.append(Vector3(nose * (point.x * ring.y + ring.z),ring.x,point.y * ring.y) * scale_)
+			shell_rows.append(shell)
+		var hood: MeshInstance3D = section_loft(shell_rows, Vector3(-nose * 0.2,0.84,0) * scale_)
+		hood.name = "WraparoundLightShield"
 		for lane: float in [-0.38, 0.0, 0.38]:
-			var channel: MeshInstance3D = box(Vector3(nose * 0.78, 0.92, lane) * scale_, Vector3(0.57, 0.24, 0.20) * scale_, dark)
-			channel.rotation.z = -nose * 0.27
+			var channel: MeshInstance3D = box(Vector3(nose * 0.94, 0.90, lane) * scale_, Vector3(0.08, 0.44, 0.22) * scale_, dark)
+			channel.rotation.z = -nose * 0.16
 		for sign_: float in [-1.0, 1.0]:
-			rod(Vector3(-nose * 0.28, 1.32, sign_ * 0.59) * scale_, Vector3(nose * 0.60, 1.12, sign_ * 0.70) * scale_, 0.037, _steel_light)
+			rod(Vector3(-nose * 0.55, 1.38, sign_ * 0.33) * scale_, Vector3(nose * 0.28, 1.41, sign_ * 0.34) * scale_, 0.035, _steel_light)
+			rod(Vector3(-nose * 0.91, 0.56, sign_ * 0.43) * scale_, Vector3(-nose * 0.91, 0.82, sign_ * 0.43) * scale_, 0.032, _steel_light)
 	else:
 		var pedestal: MeshInstance3D = cylinder(Vector3(0, 0.45, 0), 0.51 * scale_, 0.40 * scale_, steel)
 		(pedestal.mesh as CylinderMesh).radial_segments = 10
@@ -134,7 +142,7 @@ func _tub(target: Node3D, radius: float, covered: bool, side: float, scale_: flo
 			box(Vector3(-nose * 0.33, 0.98, lane) * scale_, Vector3(0.23, 0.39, 0.15) * scale_, steel)
 		var start := Vector3(nose * (0.72 if covered else 0.18), barrel_y, lane) * scale_
 		var joint := Vector3(nose * 1.03, barrel_y + 0.10, lane) * scale_
-		var tip := Vector3(nose * 1.70, barrel_y + 0.24, lane) * scale_
+		var tip := Vector3(nose * 1.88, barrel_y + 0.24, lane) * scale_
 		rod(start, joint, 0.080 * scale_, steel)
 		rod(joint, tip, 0.052 * scale_, _steel_light)
 	# The new assemblies live on the already anchored platform; no runtime sockets.
@@ -176,7 +184,13 @@ func _secondary_outline(pivot: Node3D) -> void:
 	for lane: float in [-1.52, 0.0, 1.52]:
 		box(Vector3(lane, 1.77, -3.284), Vector3(0.87, 0.76, 0.043), dark)
 		box(Vector3(lane, 2.20, -3.284), Vector3(0.98, 0.12, 0.13), _steel_light)
+	# Low gallery and thin transverse ledge distinguish the aft shoulders.
+	for sign_: float in [-1.0, 1.0]:
+		box(Vector3(sign_ * 2.32, 2.54, 2.38), Vector3(1.04, 0.10, 1.23), _steel_light)
+		rod(Vector3(sign_ * 2.77, 2.68, 1.77), Vector3(sign_ * 2.77, 2.68, 2.92), 0.043, dark)
+		rod(Vector3(sign_ * 2.77, 2.52, 2.63), Vector3(sign_ * 2.77, 2.70, 2.63), 0.043, dark)
 	box(Vector3(0, 3.17, 0.91), Vector3(1.05, 0.13, 0.85), _steel_light)
+	rod(Vector3(-1.67,3.17,-0.68),Vector3(1.67,3.17,-0.68),0.045,steel)
 	_take_geometry(first, revised)
 
 func _high_angle_outline(pivot: Node3D, station_id: String) -> void:
@@ -218,7 +232,7 @@ func _enclosed_twin_shape() -> void:
 	for row: Vector3 in shape_rows:
 		var contour := PackedVector3Array()
 		for point: Vector2 in shape:
-			contour.append(Vector3(point.x * row.y, row.x, point.y * row.y + row.z))
+			contour.append(Vector3(point.x * row.y * 0.70, row.x, point.y * row.y + row.z))
 		contours.append(contour)
 	var core := Vector3(0, 1.09, 0.1)
 	for row: int in range(contours.size() - 1):
@@ -240,11 +254,39 @@ func _enclosed_twin_shape() -> void:
 	for j: int in range(last.size()):
 		outward_triangle(shell, Vector3(0, 2.27, 0.24), last[j], last[(j + 1) % last.size()], core)
 	mesh_part(shell.commit(), Vector3.ZERO, steel)
-	box(Vector3(0, 1.27, -0.82), Vector3(1.45, 1.0, 0.18), dark)
+	var plinth: MeshInstance3D = cylinder(Vector3(0,0.12,0.03),1.85,0.24,steel)
+	(plinth.mesh as CylinderMesh).radial_segments = 22
+	# The rounded side cheeks are separate exterior masses, not a single dome.
+	_twin_cheek(-1.0)
+	_twin_cheek(1.0)
+	box(Vector3(0, 1.27, -0.82), Vector3(1.30, 1.0, 0.18), dark)
 	for sign_: float in [-1.0, 1.0]:
-		rod(Vector3(sign_ * 0.68, 1.67, -1.50), Vector3(sign_ * 0.54, 2.16, -0.89), 0.046, _steel_light)
+		rod(Vector3(sign_ * 0.57, 1.65, -1.38), Vector3(sign_ * 0.45, 2.14, -0.87), 0.046, _steel_light)
 		var panel: MeshInstance3D = box(Vector3(sign_ * 1.74, 1.07, 0.39), Vector3(0.097, 0.63, 0.77), _steel_light)
 		panel.rotation.z = sign_ * 0.16
+
+func _twin_cheek(side: float) -> void:
+	var local_shape := PackedVector2Array([Vector2(-1.43,0.16),Vector2(-1.24,0.72),
+		Vector2(-0.96,1.19),Vector2(-0.47,1.53),Vector2(0.17,1.64),Vector2(0.73,1.54),
+		Vector2(1.22,1.29),Vector2(1.46,0.83),Vector2(1.54,0.16)])
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var center := Vector3(side*1.39,0.71,0.10)
+	for j: int in range(local_shape.size()):
+		var here: Vector2 = local_shape[j]
+		var there: Vector2 = local_shape[(j+1)%local_shape.size()]
+		var a := Vector3(side*0.94,here.y,here.x)
+		var b := Vector3(side*0.94,there.y,there.x)
+		var c := Vector3(side*1.72,here.y*0.92,here.x*0.91)
+		var d := Vector3(side*1.72,there.y*0.92,there.x*0.91)
+		outward_triangle(shell,a,b,c,center)
+		outward_triangle(shell,b,d,c,center)
+		outward_triangle(shell,Vector3(side*1.72,0.69,0.10),c,d,center)
+	mesh_part(shell.commit(),Vector3.ZERO,steel)
+	for i: int in range(1,6):
+		var p: Vector2 = local_shape[i]
+		var q: Vector2 = local_shape[i+1]
+		rod(Vector3(side*1.36,p.y*0.96+0.03,p.x*0.96),Vector3(side*1.36,q.y*0.96+0.03,q.x*0.96),0.036,_steel_light)
 
 func _detail_root(label: String, target: Node3D) -> Node3D:
 	var node := Node3D.new()

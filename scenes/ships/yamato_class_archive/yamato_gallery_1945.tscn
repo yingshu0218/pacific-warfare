@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/ships/yamato_1944_04.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/ships/yamato_class_archive/final_gallery_adapter.gd" id="2"]
 
 [node name="YamatoArchive1945" instance=ExtResource("1")]
+script = ExtResource("2")
 use_yamato_final_gallery_fit = true

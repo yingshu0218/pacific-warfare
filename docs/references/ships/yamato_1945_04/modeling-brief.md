@@ -22,3 +22,10 @@
 - 以 Modelkasten 图 5 看全舰分组，以 [MFH 1945 模型的舷侧近照](https://image1.shopserve.jp/modelfactoryhiro.com/pic-labo/700_Yamato_FH_06.jpg)、[舰桥与前副炮近照](https://image1.shopserve.jp/modelfactoryhiro.com/pic-labo/700_Yamato_FH_07.jpg)、[后部侧照](https://image1.shopserve.jp/modelfactoryhiro.com/pic-labo/700_Yamato_FH_10.jpg) 看可辨识的体块。拍摄角度、模型厂商差异及小配置争议不作为精确测绘数据。
 - 区分中线前后两处三联副炮折面炮室、带罩和开敞两种双联高角炮层级，以及三联轻防空炮的圆罩和开放式炮架。专用的轻防空模型仍为简化的视觉部件；不声称轻防空全舰数量、每个点位或操作机构按实舰复刻。
 - 改动隔离在 1945 展厅外观，不新增或更改战斗数值或行为。使用副炮、舷侧高角炮和整段上层建筑近景分别复核，不能用平台数量替代造型验收。
+
+## 单炮资料审校与展厅网格避让
+
+- 三联副炮采用 [Takom 成品的前斜视（Michael Wittmann）](https://www.modellversium.de/galerie/5-schiffe-ww2/16672-turm-155-cm-60-der-yamato-.html) 检查低平折面、测距仪侧罩、后部窄沿与外部细节；不据模型说明书推定真实机构或能力。
+- 带罩双联高角炮对照 [Pit-Road GF92](https://pit-road.jp/201811_onsale/) 的较高中央罩和两侧独立曲面；开敞双联对照 [MFH 舷侧近照](https://image1.shopserve.jp/modelfactoryhiro.com/pic-labo/700_Yamato_FH_06.jpg) 的低沿和开放体量。
+- 带罩三联轻防空对照 MFH 舷侧近照及 [Pit-Road GF91 型号台账](https://pit-road.jp/productlist-gf-sgf/)；开敞三联对照 [Pit-Road G47 产品封绘](https://pit-road.jp/?p=3867)。分辨炮罩、平台围缘和三根外部炮管。仅外观近似、非实舰点位总表。
+- 先用 Godot 网格复现旧版：前后副炮平放分别穿进相邻主炮塔，不是镜头重叠；反向的大幅回转亦可撞舰桥。保留原展厅安装点，给 1945 展厅一个不穿模的初始展示姿态；若新请求的姿态使炮管包络与周围网格相交，保留上一姿态。未改变任何战斗武器模型或实战逻辑。
