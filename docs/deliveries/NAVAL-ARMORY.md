@@ -101,3 +101,12 @@
 - 利根：打开了 [1942 年 8 月空照 80-G-88024](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Japanese_cruiser_Tone_during_the_Battle_of_the_Eastern_Solomons,_24_August_1942_(80-G-88024).jpg)、[1940 年远距侧照](https://commons.wikimedia.org/wiki/File:Tone-194009.jpg)原图与 [1942 年侧照](https://commons.wikimedia.org/wiki/File:Tone_1942.jpg)原图。空照只支持船体大形；两个近黑侧面的旧展示小件依然没有可判读的盖型或子型。没有把已有的 1944 部件重标为 1942。
 - 翔鹤：查看了 [NH 73066 竣工日侧照](https://commons.wikimedia.org/wiki/File:Aircraft_carrier_shokaku_h73066.jpg)和 [1942 年的局部照片](https://commons.wikimedia.org/wiki/File:Shokaku_Coral_Sea_battle_damage_9.jpg)。前者舷侧局部过暗，后者清楚的部分是别处；只记录来源和排除理由，不将通用低罩提升为翔鹤实舰外观。
 - 这轮未提升任何精确换装判定，舰上数据不变；仍将独立模型、通用对照和装饰件分开。
+
+## 暂缓的四条缺口
+
+本批 22 条旧档中，18 条已有对应独立外观。以下四条按用户要求跳过并暂缓，保留原来各自的候选、来源和展示用途。它们不计入已确认，不用通用件换装，也不安排自动追查。
+
+- 缺能确认利根 1942 年舷侧罩型的同舰近照；已有 1944 版独立外观。
+- 缺能辨认利根 1942 年舰桥轻炮子型的同舰近照；通用双联仅对照。
+- 缺能辨认翔鹤小口径三联具体罩型的同舰近照；通用低罩仅对照。
+- 缺可核对的独立展示外观；现有通用封闭罩仅为装饰，不作武装替代。
