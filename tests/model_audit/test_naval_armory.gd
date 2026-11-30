@@ -13,6 +13,7 @@ func run_test() -> void:
 	_verify_quality_gate(shelf)
 	_verify_jp_coverage(shelf)
 	_verify_kaga_rebuild(shelf)
+	_verify_kongo_exterior(shelf)
 	for i: int in range(shelf.catalog.size()):
 		var row: Dictionary = shelf.catalog[i]
 		var id: String = row.id
@@ -186,3 +187,18 @@ func _verify_jp_coverage(shelf: Node3D) -> void:
 		if entry.review != "standalone_available":
 			expect(not entry.note.is_empty(), "Uncertain mapping is distinguished from available art")
 	expect(archive.is_empty(), "Every archived Japanese reference is accounted for")
+
+
+func _verify_kongo_exterior(shelf: Node3D) -> void:
+	var id := "jp_kongo_152mm_casemate"
+	shelf.search.text_changed.emit(id)
+	expect(shelf.results.size() == 1 and shelf.current != null,
+		"Kongo secondary has its own exhibit in the default collection")
+	if shelf.current != null:
+		expect(shelf.current.has_node("Traverse/RoundedUpperShield")
+			and shelf.current.has_node("Traverse/Elevation/CanvasOuterSilhouette"),
+			"Kongo display uses its own low shield and cloth silhouette")
+	var actual: Array = JSON.parse_string(FileAccess.get_file_as_string(EXHIBITS))
+	for ship: Dictionary in actual:
+		expect(not id in ship.mounted, "New standalone art does not change host configuration")
+	shelf.search.text_changed.emit("")

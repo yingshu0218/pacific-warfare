@@ -146,8 +146,9 @@
     },
     {
       "ship": "zuiho",
-      "note": "1944 年空照只支持甲板标识与较大的侧面轮廓，独有附件和护罩不够清楚；开盾双联或三联只作家族对照。",
-      "source": "https://commons.wikimedia.org/wiki/File:Japanese_Aircraft_Carrier_Zuiho.jpg"
+      "note": "瑞凤1944年参考补充。官方原照支持年代和全舰外轮廓，Fujimi完成形说明支持晚期甲板辨识特征。两者均不用于确认小件的外壳子型。",
+      "source": "https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nara-series/80-g/80-G-40000/80-g-47162-battle-of-leyte-gulf.html",
+      "supporting_source": "https://www.fujimimokei.com/item/items/4968728432014/sp/"
     },
     {
       "ship": "jpnew_musashi",
@@ -158,6 +159,18 @@
       "asset": "jp_agano_type98_80mm_twin",
       "source": "https://www.fujimimokei.com/item/items/4968728433264/sp/",
       "note": "阿贺野级专用外观，独立建模，尚未和舰体适配。"
+    },
+    {
+      "ship": "kongo",
+      "asset": "jp_kongo_152mm_casemate",
+      "source": "https://www.fujimimokei.com/item/items/4968728433950/sp/",
+      "note": "独立1944游戏外观，以成品模型的低舷侧表面为参考；不确认具体位置和数量，不替换1938舰体。"
+    },
+    {
+      "ship": "jpnew_tone",
+      "asset": "jp_type96_25mm_single_open",
+      "source": "https://www.fujimimokei.com/item/items/4968728433974/sp/",
+      "note": "利根1944年10月资料支持单装大类，复用现有独立外观；不认作游戏1942舰桥双联旧件，不提供位置。"
     }
   ]
 }
