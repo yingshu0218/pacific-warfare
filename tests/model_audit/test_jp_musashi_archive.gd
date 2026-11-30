@@ -19,6 +19,10 @@ func _run() -> void:
 	for name_id: String in ["Canted single funnel shell","Sloped enclosed command tower",
 			"Aft recessed handling platform","Inset longitudinal planking cues","Crane tower"]:
 		_check(ship.find_child(name_id,true,false)!=null,"Missing distinct exterior: "+name_id)
+	_check(ship.get_meta("configuration_date")=="1944-10","October version identity")
+	_check(ship.find_children("Type 13 visible crossbar*","MeshInstance3D",true,false).size()==6,"October aft aerial")
+	_check(ship.find_children("Provisional sandbag parapet relief*","MeshInstance3D",true,false).size()==32,"Both provisional banks have distinct relief")
+	_check(ship.find_child("Aft aircraft handling steel deck",true,false)!=null,"Separate aft aircraft working surface")
 	_check_forecastle(ship)
 	var mounts := ship.get_node_or_null("ArchiveGunPivots")
 	_check(mounts!=null,"No decorative pose group")
@@ -30,11 +34,16 @@ func _run() -> void:
 			if m.role=="main":
 				forward_main += int(m.position.z < 0)
 			if m.role in ["main","secondary"]:
-				_check(m.pitch.get_child_count()==6,"Closed triple outline: "+str(m.name))
+				_check(m.pitch.find_children("Closed tapered art outline*","MeshInstance3D",false,false).size()==3 and m.display_muzzles().size()==3,"Closed triple outline: "+str(m.name))
 				_check(absf(m.position.x)<.001,"Centerline placement: "+str(m.name))
 			_check(m.pose(.12,.13),"Individually poseable")
 			_check(m.pose(0.,0.),"Neutral reset")
-		_check(by_role == {"main":3,"secondary":2,"dedicated_aa":20},"Wrong exhibit grouping")
+			if m.role=="secondary":
+				var tips: Array[Transform3D] = m.display_muzzles()
+				for tip: Transform3D in tips:
+					_check(absf(tip.origin.y-m.pitch.global_position.y)<.05,
+						"Each secondary barrel is horizontal in the neutral display pose")
+		_check(by_role == {"main":3,"secondary":2,"dedicated_aa":22},"Wrong exhibit grouping")
 		_check(forward_main==2,"Forward and aft main enclosure split")
 		_check_display_clearance(ship,mounts)
 	print("JP_MUSASHI_ARCHIVE checks=",checks," failures=",errors)

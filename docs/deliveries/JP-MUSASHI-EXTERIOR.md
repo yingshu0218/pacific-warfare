@@ -28,3 +28,21 @@
 - 原版从俯视是明显的折线尖头，艏柱正侧也偏像斜切平板。以 [武藏号 1942 年试航前甲板原照 L42-08.06.01](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/naval-subjects-collection/l42--foreign-ships/japanese/l42-08-06-01-musashi.html) 核艏端圆收、甲板边缘和锚链走向，以 [1942 年试航航拍](https://commons.wikimedia.org/wiki/File:Musashi-Trials.jpg) 辅助看前段平面过渡，并用 1944 年 NH 63473 核整舰侧面轮廓。试航照仅辅助水线上外形，不作为 1944 年小设备和颜色的确证。
 - 舰艏甲板由直折线改为圆收曲线，增加外板层间采样，使艏柱与水线上部外张衔接更顺。两舷将锚孔表面浮雕贴回外板，前甲板补双线锚链、绞盘和旗杆支架。水下主体不重新做，舰桥、炮位和炮位展厅动作边界均不变。
 - 同机位对照艏斜、侧视、俯视、由上层向艏和整舰；另外检查对舷艏斜。船体镜像、截面单调和双侧甲板细节检查加入单舰测试。187 项单舰检查和 25 个展品完整姿态回归通过，后者固定件、配对两类采样均零重叠。
+
+## 第五版：武藏号 1944 年 10 月捷一号作战最终外观
+
+依据 [Alexpl 十月侧俯复原图](https://commons.wikimedia.org/wiki/File:Musashi1944.png)
+检查整舰比例和相对安装位置，用 [NH 63473 文莱湾照](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-63000/NH-63473.html)
+与 [NH 63432 锡布延海照](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-63000/NH-63432.html)
+核整体轮廓，不从烟雾和远景中推断小件。
+[Fujimi FH47](https://www.fujimimokei.com/item/items/4968728451930/sp/) 与
+[Fujimi WN4](https://www.fujimimokei.com/item/items/4968728461434/) 作为武藏专用外形参考：
+原有高角炮与十月临时加装轻防空的平台分组表现，桥侧天线与后桅单独辨形。
+[Pit-Road W282](https://pit-road.jp/w282/) 与 Fujimi 的深色木甲板为本轮炭灰色的依据；
+照片无法支持精确色值。[Tamiya 78031](https://www.tamiya.com/english/products/78031/index.html)
+明确为六月状态，不用来决定十月专属细节。
+
+- 仅调整武藏展厅资产：舰艏收弧与细微起伏、主副炮沿船体的相对位置与底座、收窄舰桥底层、舰艉钢面和分开的水上机作业轨。保留共同舰级的总长、总宽和展厅统一材质。
+- 前后副炮以及主炮的默认炮管与局部甲板基准保持水平。没有通过预先抬仰隐藏穿模，也未改战斗数据。防空罩与开放支架是独立展示几何；小型附件只按可读的分组造型简化，不声称逐座复刻全舰武装库存。
+- 单舰 201 项验证通过。27 处展厅模型的 5,994 次固定件姿态检查及 17,298,684 组炮位配对样本均无重叠，旋转、抬升也保持独立。结论仅适用于展厅控制范围和离散样本，不代表连续扫掠、真实射界或实战能力。
+- 使用 Godot 原生 Compatibility 渲染核对同机位正侧和正俯、艏艉斜视、两座副炮水平近照与中段平台。静态舰队 39 艘通过；模型目录明确标注 1944 年 10 月。

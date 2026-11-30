@@ -110,7 +110,7 @@ func _run() -> void:
 	print("MUSASHI_POSE_MATRIX mounts=",samples.size()," fixed_checks=",fixed_checks," fixed_hits=",fixed_hits,
 		" pair_checks=",pairs_checked," pair_hits=",pairs_hits," movement_failures=",movement_failures)
 	ship.free()
-	quit(0 if samples.size()==25 and fixed_hits==0 and pairs_hits==0 and movement_failures==0 else 1)
+	quit(0 if samples.size()==27 and fixed_hits==0 and pairs_hits==0 and movement_failures==0 else 1)
 
 func _sample(rig: Node3D,yaw: float,pitch: float) -> ShapePose:
 	rig.pose(yaw,pitch)

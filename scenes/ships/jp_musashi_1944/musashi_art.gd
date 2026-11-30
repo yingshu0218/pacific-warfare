@@ -1,5 +1,7 @@
 extends "res://scenes/ships/yamato_class_archive/shared_outline.gd"
 ## Interpretive, nonfunctional October 1944 gallery exterior. No simulation dependencies.
+const AFT_STEEL_Z := 72.5
+const MAIN_CENTERS: Array[float] = [-51.05, -30.2, 64.0]
 const POSE := preload("res://scripts/presentation/models/archive_gun_rig.gd")
 
 var rim: StandardMaterial3D
@@ -10,14 +12,15 @@ func _ready() -> void:
 	_hull_side = _paint("5d656b")
 	_steel = _paint("697279")
 	_upper = _paint("7f878a")
-	_deck = _paint("888069")
+	_deck = _paint("454b4f")
 	_dark = _paint("353d45")
 	_underbody = _paint("633d40")
 	rim = _paint("818788")
 	glass = _paint("26343c")
-	seam = _paint("766e5c")
+	seam = _paint("363c41")
 	_group = _layer("Musashi continuous sheer")
 	_hull()
+	_aft_deck_finish()
 	_group = _layer("Forecastle planking and fittings")
 	_weather_rails(.84,4.0)
 	_draw_planks()
@@ -26,8 +29,39 @@ func _ready() -> void:
 	_build_waist()
 	_build_aft()
 	_build_exhibits()
-	set_meta("visual_reference","NHHC NH 63473 and L42-08.06.01")
+	set_meta("visual_reference","NHHC NH 63473; Alexpl October profile; Fujimi FH47 and WN4; Pit-Road W282")
+	set_meta("configuration_date","1944-10")
 	set_meta("art_only",true)
+
+func _stations() -> Array[Vector4]:
+	if not stations.is_empty():
+		return stations
+	var base: Array[Vector4] = super._stations().duplicate()
+	stations.clear()
+	for row: Vector4 in base:
+		# Preserve the established class dimensions, but refine the top outline
+		# and the run from the low waist into the forward rise for this exhibit.
+		var shoulder: float = smoothstep(-131.5,-126.,row.x) * (1.0-smoothstep(-124.,-105.,row.x))
+		var rise: float = smoothstep(-129.,-120.,row.x) * (1.0-smoothstep(-114.,-71.,row.x))
+		stations.append(Vector4(row.x,row.y*(1.0+.16*shoulder),row.z+.24*rise,row.w))
+	return stations
+
+func _aft_deck_finish() -> void:
+	var deck_art := SurfaceTool.new()
+	deck_art.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows: Array[Vector4] = _stations()
+	for i: int in range(rows.size()-1):
+		var a: Vector4 = rows[i]
+		var b: Vector4 = rows[i+1]
+		if b.x <= AFT_STEEL_Z:
+			continue
+		if a.x < AFT_STEEL_Z:
+			a = a.lerp(b,inverse_lerp(a.x,b.x,AFT_STEEL_Z))
+		var wa: float = maxf(.01,a.y-.05)
+		var wb: float = maxf(.01,b.y-.05)
+		_quad(deck_art,Vector3(-wa,a.z+.035,a.x),Vector3(wa,a.z+.035,a.x),
+			Vector3(wb,b.z+.035,b.x),Vector3(-wb,b.z+.035,b.x),Vector3.UP)
+	_commit("Aft aircraft handling steel deck",deck_art,_paint("5e676c"))
 
 func _draw_planks() -> void:
 	var mesh := SurfaceTool.new()
@@ -36,7 +70,9 @@ func _draw_planks() -> void:
 	for i: int in range(rows.size()-1):
 		var a: Vector4 = rows[i]
 		var b: Vector4 = rows[i+1]
-		if b.x <= FORE_STEEL_EDGE_Z: continue
+		if b.x <= FORE_STEEL_EDGE_Z or a.x >= AFT_STEEL_Z: continue
+		if b.x > AFT_STEEL_Z:
+			b = a.lerp(b,inverse_lerp(a.x,b.x,AFT_STEEL_Z))
 		if a.x < FORE_STEEL_EDGE_Z:
 			a = a.lerp(b,inverse_lerp(a.x,b.x,FORE_STEEL_EDGE_Z))
 		for j: int in range(-24,25):
@@ -126,16 +162,16 @@ func _bow_chain(side: float) -> void:
 
 func _build_bridge() -> void:
 	_group = _layer("Tall armored bridge and observation galleries")
-	_group.position.z = 32.5
-	_octagon("Tall compact tower foot",Vector3(0,16.15,-24.),17.2,8.84,21.9,4.15,_steel,.82)
+	_group.position.z = 31.0
+	_octagon("Tall compact tower foot",Vector3(0,15.45,-22.7),16.6,7.55,17.7,3.65,_steel,.82)
 	_octagon("Sloped enclosed command tower",Vector3(0,28.0,-25.8),12.1,22.0,15.8,3.0,_steel,.70)
 	_gallery("Rounded armored forward bridge",Vector3(0,23.45,-27.5),11.45,7.6,12.2,_steel)
 	_gallery("Sheltered navigation band",Vector3(0,30.43,-27.78),15.55,3.04,13.5,_steel)
-	_gallery("Broad bridge roof rim",Vector3(0,32.16,-27.13),18.14,.60,14.41,_upper)
+	_gallery("Broad bridge roof rim",Vector3(0,32.16,-27.13),15.9,.48,13.25,_upper)
 	_octagon("Upper observation office",Vector3(0,35.0,-26.4),10.7,5.06,11.7,2.09,_steel,.82)
 	_octagon("Roof below viewing crosspiece",Vector3(0,38.18,-25.7),13.64,.80,11.84,2.31,_upper)
-	_gallery("Upper rounded optical head",Vector3(0,41.01,-26.1),7.18,4.64,7.23,_steel)
-	_gallery("Upper optical head cap",Vector3(0,43.62,-26.1),6.67,.66,6.84,_upper)
+	_gallery("Upper rounded optical head",Vector3(0,40.69,-26.1),6.44,3.47,6.67,_steel)
+	_gallery("Upper optical head cap",Vector3(0,42.58,-26.1),6.15,.42,6.61,_upper)
 	_disc("Long bridge optical crosspiece",Vector3(0,40.21,-26.90),.63,15.9,Vector3.RIGHT,_steel)
 	for side: float in [-1.,1.]:
 		_disc("Stepped viewing arm cap",Vector3(side*7.68,40.21,-26.90),.75,1.13,Vector3.RIGHT,_steel)
@@ -161,7 +197,12 @@ func _build_bridge() -> void:
 			_deck_rail(Vector3(x,level,-27.),Vector3(x,level,-21.6),3)
 		_spar("Bridge diagonal stabilizer",Vector3(side*9.68,15.93,-17.),Vector3(side*4.6,32.7,-21.),.58,_steel)
 		_spar("Signal board yard",Vector3(0,37.46,-24.08),Vector3(side*10.4,37.46,-23.18),.13,_dark)
-		for z: float in [-33.,-18.]:
+		var radar_at := Vector3(side*6.42,34.03,-28.17)
+		_spar("Raised Type 22 antenna bridge bracket",radar_at-Vector3(side*1.45,.46,0),radar_at,.14,_steel)
+		for dy: float in [-.48,.48]:
+			_disc("Type 22 exterior flare",radar_at+Vector3(0,dy,-.33),.49,.98,Vector3.FORWARD,_steel)
+			_disc("Type 22 shaded face",radar_at+Vector3(0,dy,-.85),.30,.052,Vector3.FORWARD,glass)
+		for z: float in [-32.,-18.]:
 			var p := Vector3(side*8.6,15.56,z)
 			_box("Sheltered deck door",p,Vector3(.16,1.45,1.0),glass)
 
@@ -185,7 +226,9 @@ func _build_waist() -> void:
 			var z: float = -5.0+10.2*i
 			_octagon("Splayed weatherdeck shoulder",Vector3(side*11.95,13.12,z),9.10,3.58,10.16,2.36,_steel,.87)
 			_spar("Girder supporting shoulder edge",Vector3(side*12.7,10.43,z-2.8),Vector3(side*15.8,13.9,z-2.8),.43,_steel)
-			_deck_rail(Vector3(side*15.43,14.45,z-4.10),Vector3(side*15.43,14.45,z-3.45),1)
+			# Deck edge rails stay below the elevated mounts' swept profiles.
+			_deck_rail(Vector3(side*17.4,_deck_height(z)-.01,z-4.1),
+				Vector3(side*17.4,_deck_height(z)-.01,z-3.45),1)
 		for z: float in [9.1,19.4,29.9]:
 			var a := Vector3(side*4.1,18.8,z+2.)
 			var b := Vector3(side*4.4,32.8,z+4.5)
@@ -201,20 +244,43 @@ func _build_aft() -> void:
 	_octagon("Aft lookout terrace",Vector3(0,22.62,30.9),13.65,.57,12.22,2.28,_upper)
 	_gallery("Aft compact optical casing",Vector3(0,25.77,31.4),8.0,4.0,7.17,_steel)
 	_mast_silhouette(36.,17.91,44.9,9.1,4.4)
-	_octagon("Aft recessed handling platform",Vector3(0,6.65,101.8),17.87,.48,39.5,4.25,_steel,.94)
+	# October-specific aft mast silhouette, built as a decorative aerial.
+	var aerial := Vector3(-1.22,38.0,38.0)
+	for x: float in [-1.02,1.02]:
+		_spar("Type 13 aft aerial upright",aerial+Vector3(x,-2.7,0),aerial+Vector3(x,2.4,0),.105,_steel)
+	for y: float in [-2.3,-1.4,-.45,.5,1.45,2.32]:
+		_spar("Type 13 visible crossbar",aerial+Vector3(-1.43,y,0),aerial+Vector3(1.43,y,0),.061,rim)
+	var runway := SurfaceTool.new()
+	runway.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(7):
+		var z: float = 83.+float(i)*4.0
+		var next: float = z+4.
+		var wa: float = lerpf(3.02,7.80,float(i)/7.)
+		var wb: float = lerpf(3.02,7.80,float(i+1)/7.)
+		_quad(runway,Vector3(-wa,_deck_height(z)+.063,z),Vector3(wa,_deck_height(z)+.063,z),
+			Vector3(wb,_deck_height(next)+.063,next),Vector3(-wb,_deck_height(next)+.063,next),Vector3.UP)
+	_commit("Aft recessed handling platform",runway,_paint("596167"))
 	for side: float in [-1.,1.]:
-		for x: float in [2.7,5.67]:
-			_spar("Handling rails",Vector3(side*x,6.97,80.1),Vector3(side*x,6.97,123.2),.18,_dark)
-		for i: int in range(16):
-			var z: float = 82.+i*2.55
-			_spar("Flush retaining tie",Vector3(side*2.40,6.95,z),Vector3(side*5.97,6.95,z),.115,_dark)
-		var p := Vector3(side*9.02,6.75,96.05)
-		_octagon("Raised angled stern rail platform",p,3.63,.78,20.38,1.05,_steel)
-		_spar("Platform outboard rim",p+Vector3(side*1.52,.43,-8.3),p+Vector3(side*1.52,.43,8.32),.16,rim)
-		for z: float in [87.,104.5,111.8]:
-			var q := Vector3(side*minf(7.65,_beam_at(z)*.69),_deck_height(z)+.16,z)
-			_octagon("Recessed aft service cover",q,2.58,.47,2.86,.50,_upper)
-	var anchor := Vector3(0,7.00,117.62)
+		for i: int in range(13):
+			var z: float = 77.+float(i)*3.6
+			var next: float = z+3.6
+			for offset: float in [-.37,.37]:
+				var ax: float = side*(lerpf(2.65,8.0,inverse_lerp(76.,126.,z))+offset)
+				var bx: float = side*(lerpf(2.65,8.0,inverse_lerp(76.,126.,next))+offset)
+				_spar("Splayed aircraft handling rail",Vector3(ax,_deck_height(z)+.11,z),
+					Vector3(bx,_deck_height(next)+.11,next),.071,_dark)
+			var center: float = side*lerpf(2.65,8.0,inverse_lerp(76.,126.,z))
+			_spar("Flush handling rail tie",Vector3(center-.63,_deck_height(z)+.067,z),
+				Vector3(center+.63,_deck_height(z)+.067,z),.067,rim)
+		for z: float in [83.,101.,114.]:
+			var q := Vector3(side*minf(10.2,_beam_at(z)*.73),_deck_height(z)+.16,z)
+			_octagon("Recessed aft service cover",q,2.80,.39,3.0,.52,_upper)
+		var launch := Vector3(side*8.0,_deck_height(116.)+.96,116.)
+		_spar("Outboard aircraft handling beam",launch+Vector3(0,-.4,-4.9),launch+Vector3(side*.7,.2,7.1),.35,_steel)
+		_spar("Handling beam support",launch-Vector3.UP*.98,launch,.23,_steel)
+	for z: float in [88.5,104.8]:
+		_pipe("Handling rail turntable",Vector3(0,_deck_height(z)+.10,z),.12,1.78,1.72,1.,rim)
+	var anchor := Vector3(0,_deck_height(117.62),117.62)
 	_pipe("Aft crane base",anchor+Vector3.UP*.35,.68,1.65,1.49,1.,_steel)
 	var top := anchor+Vector3.UP*9.29
 	_spar("Crane tower",anchor,top,.53,_steel)
@@ -228,7 +294,8 @@ func _build_aft() -> void:
 			var b: Vector3 = (top+offset).lerp(tip+offset*.16,float(i+1)/6.0)
 			_spar("Crane cross lace",a-Vector3.UP*.77,b,.102,_dark)
 	_spar("Moored crane line",tip,tip-Vector3.UP*4.28,.058,_dark)
-	_spar("Stern staff",Vector3(0,6.82,130.),Vector3(0,11.7,130.),.129,_dark)
+	var stern := Vector3(0,_deck_height(130.),130.)
+	_spar("Stern staff",stern,stern+Vector3.UP*4.88,.129,_dark)
 
 func _deck_rail(a: Vector3,b: Vector3,posts: int) -> void:
 	_spar("Upper weather rail",a+Vector3.UP*.82,b+Vector3.UP*.82,.068,rim)
@@ -243,31 +310,51 @@ func _disc(label: String,p: Vector3,r: float,depth: float,axis: Vector3,mat: Mat
 
 func _build_exhibits() -> void:
 	_group = _layer("Independent closed display silhouettes")
-	var z: Array[float] = [FIRST_FORE_EXHIBIT_Z,SECOND_FORE_EXHIBIT_Z,65.]
-	for i: int in range(z.size()):
-		var y: float = _deck_height(z[i])
-		_exhibit("Main%02d" % (i+1),"main",Vector3(0,y,z[i]),
-			Vector3(14.85,4.06,13.8),4.10 if i==1 else 1.55,Vector3.FORWARD if i<2 else Vector3.BACK,3,false)
-	# Put the forward exhibit on an independent deck terrace, not in the bridge block.
-	var forward_z: float = -8.7
+	for i: int in range(MAIN_CENTERS.size()):
+		var z: float = MAIN_CENTERS[i]
+		var y: float = _deck_height(z)
+		_exhibit("Main%02d" % (i+1),"main",Vector3(0,y,z),
+			Vector3(14.75,4.45,14.6),4.0 if i==1 else .85,Vector3.FORWARD if i<2 else Vector3.BACK,3,false)
+	var forward_z: float = -11.4
 	var deck_y: float = _deck_height(forward_z)
-	var terrace: float = 4.51
+	var terrace: float = 3.10
 	_octagon("Independent forward secondary terrace",Vector3(0,deck_y+terrace*.5,forward_z),
-		9.67,terrace,10.33,1.74,_steel,.87)
+		8.72,terrace,8.75,1.44,_steel,.90)
 	_exhibit("SecondaryForward","secondary",Vector3(0,deck_y+terrace,forward_z),
-		Vector3(7.55,2.87,7.73),2.09,Vector3.FORWARD,3,false)
-	_octagon("Fixed aft secondary terrace",Vector3(0,11.55,47.60),9.8,3.15,10.8,1.68,_steel,.93)
-	_exhibit("SecondaryAft","secondary",Vector3(0,13.01,47.6),Vector3(7.55,2.87,7.73),1.38,Vector3.BACK,3,false)
+		Vector3(7.27,3.0,7.12),1.87,Vector3.FORWARD,3,false)
+	var aft_z: float = 46.2
+	var aft_y: float = _deck_height(aft_z)
+	_octagon("Fixed aft secondary terrace",Vector3(0,aft_y+1.35,aft_z),8.8,2.7,8.85,1.44,_steel,.91)
+	_exhibit("SecondaryAft","secondary",Vector3(0,aft_y+2.7,aft_z),Vector3(7.27,3.0,7.12),1.13,Vector3.BACK,3,false)
 	for side: float in [-1.,1.]:
 		var tag := "P" if side<0. else "S"
-		for i: int in range(6):
-			var p := Vector3(side*(12.18 if i%2==0 else 14.92),17.14 if i%2==0 else 14.77,-6.3+i*6.81)
-			_support_display_platform(p,side,3.8,3.7)
-			_exhibit("Shoulder%s%02d" % [tag,i+1],"dedicated_aa",p,Vector3(3.32,1.32,2.79),.40,Vector3(side,0,0),2,i in [2,3,4])
+		var outward := Vector3(side,0,0)
+		# Three existing high-angle silhouettes, separate from the new October platforms.
+		for i: int in range(3):
+			var p := Vector3(side*16.6,15.10,1.8+float(i)*13.5)
+			_support_display_platform(p,side,3.52,3.55)
+			_exhibit("Twin%s%02d" % [tag,i+1],"dedicated_aa",p,
+				Vector3(2.86,1.72,2.68),.38,outward,2,false)
+		# Light pieces on the provisional high-angle platforms beside the funnel.
 		for i: int in range(4):
-			var p := Vector3(side*(15.5 if i<3 else 12.66),13.88 if i<3 else _deck_height(26.0+i*8.81)+.31,26.0+i*8.81)
-			_support_display_platform(p,side,2.87,2.54)
-			_exhibit("Light%s%02d" % [tag,i+1],"dedicated_aa",p,Vector3(1.86,.67,1.76),.23,Vector3(side,0,0),3,true)
+			var p := Vector3(side*11.95,17.65,5.6+float(i)*6.65)
+			_support_display_platform(p,side,3.04,3.2)
+			_provisional_rim(p,side)
+			_exhibit("Provisional%s%02d" % [tag,i+1],"dedicated_aa",p,
+				Vector3(1.54,.76,1.65),.26,outward,3,true)
+		for i: int in range(4):
+			var z: float = [-23.0,-13.2,39.3,53.5][i]
+			var x: float = minf(_beam_at(z)-1.8,16.85)
+			var p := Vector3(side*x,_deck_height(z)+.39,z)
+			_support_display_platform(p,side,2.56,2.66)
+			_exhibit("DeckLight%s%02d" % [tag,i+1],"dedicated_aa",p,
+				Vector3(1.48,.81,1.61),.26,outward,3,i!=0)
+
+func _provisional_rim(position_: Vector3, side: float) -> void:
+	for i: int in range(4):
+		var r: Vector3 = position_+Vector3(-side*(1.36+float(i%2)*.13),.14,-.86+float(i)*.56)
+		var block := _box("Provisional sandbag parapet relief",r,Vector3(.48,.28,.62),seam)
+		block.rotation.y=side*float(i-1)*.12
 
 func _support_display_platform(p: Vector3,side: float,w: float,l: float) -> void:
 	var foot: float = _deck_height(p.z)
@@ -292,26 +379,40 @@ func _exhibit(id: String, role: String, p: Vector3, shape: Vector3, rise: float,
 	var start: int = _group.get_child_count()
 	if not open:
 		_dated_enclosure(c)
+		for side: float in [-1.,1.]:
+			var at: Vector3 = c.center+lateral*side*c.width*.45-front*c.length*.20+Vector3.UP*c.height*.14
+			_gallery("Side instrument hood",at,shape.x*.16,shape.y*.37,shape.z*.20,_steel)
+			if role != "dedicated_aa":
+				_spar("Recessed housing roof handhold",at+Vector3.UP*c.height*.37-front*c.length*.11,
+					at+Vector3.UP*c.height*.37+front*c.length*.11,shape.x*.009,rim)
 	else:
-		_gallery("Open display tray",c.center-Vector3.UP*shape.y*.27,shape.x,shape.y*.45,shape.z,_steel)
-		_box("Decorative open yoke",c.center,Vector3(shape.z*.56,shape.y*.82,shape.x*.49),_upper)
+		_gallery("Open display pedestal",c.center-Vector3.UP*shape.y*.27,shape.x*.86,shape.y*.45,shape.z*.92,_steel)
+		_box("Open silhouette crosspiece",c.center-front*.18,Vector3(shape.z*.52,shape.y*.62,shape.x*.54),_upper)
+		for side: float in [-1.,1.]:
+			var at: Vector3 = c.center+lateral*side*shape.x*.42-front*.4
+			_gallery("Open outline seat relief",at-Vector3.UP*.13,.28,.21,.37,_steel)
 	var faces: Array = _group.get_children().slice(start)
-	start = _group.get_child_count()
-	var pivot := c.center+front*shape.z*.24
+	var lines: Array[Node3D] = []
+	var caps: Array[Node3D] = []
+	var pivot := c.center+front*shape.z*.29
+	var exposure: float = 1.17 if role == "main" else (.85 if role=="secondary" else (.96 if bars==2 else .69))
 	for i: int in range(bars):
-		var a: Vector3 = pivot+lateral*shape.x*.21*(i-(bars-1)*.5)
-		var b: Vector3 = a+front*shape.z*(1.0 if role=="main" else .73)+Vector3.UP*shape.y*.11
+		var a: Vector3 = pivot+lateral*shape.x*.235*(i-(bars-1)*.5)
+		var b: Vector3 = a+front*shape.z*exposure
 		var d: Vector3 = b-a
-		var item := _pipe("Closed tapered art outline",a.lerp(b,.50),d.length(),shape.x*.058,shape.x*.041,1.,_steel)
+		var item := _pipe("Closed tapered art outline",a.lerp(b,.50),d.length(),shape.x*.048,shape.x*.032,1.,_steel)
 		item.quaternion=Quaternion(Vector3.UP,d.normalized())
-		_disc("Closed outline end",b,shape.x*.040,.08,d,_dark)
-	var lines: Array = _group.get_children().slice(start)
+		lines.append(item)
+		var cap := _pipe("Recessed outline end",b+front*.01,.027,shape.x*.027,shape.x*.027,1.,_dark)
+		cap.quaternion = item.quaternion
+		caps.append(cap)
 	var rig: Node3D = POSE.attach(self,id,role,p+Vector3.UP*rise,pivot,front,faces,lines)
-	# Preview envelope limits are only for this dense artistic gallery arrangement.
-	if role in ["main","secondary"]:
-		var exhibit_yaw: float = float({"Main01":38.,"Main02":33.,"Main03":40.,
-			"SecondaryForward":43.,"SecondaryAft":43.}.get(id,32.))
-		rig.set_game_profile(rig.game_reach,exhibit_yaw,0.,rad_to_deg(rig.pitch_max_rad))
+	for i: int in range(lines.size()):
+		caps[i].reparent(lines[i],true)
+	# Only the gallery pose ranges are defined here, not combat or historic limits.
+	var exhibit_yaw: float = float({"Main01":38.,"Main02":33.,"Main03":40.,
+		"SecondaryForward":43.,"SecondaryAft":43.}.get(id,36.))
+	rig.set_game_profile(rig.game_reach,exhibit_yaw,0.,rad_to_deg(rig.pitch_max_rad))
 
 func _dated_enclosure(c: GCase) -> void:
 	var body := SurfaceTool.new()
