@@ -68,9 +68,10 @@
     },
     {
       "reference": "jp_kaga_twin_gallery",
-      "review": "candidate_only",
-      "asset": "jp_type89_127mm_twin_shielded",
-      "note": "成品模型能看到罩壳的大形；与现有带罩件一致性未确认。"
+      "review": "standalone_available",
+      "asset": "jp_shokaku_type89_carrier_hood",
+      "note": "加贺与翔鹤的两份 Fujimi 套件资料均明确标为带隔烟罩的 A1 改2。按独立游戏外观复用，不代表同一舰上位置或细部完全一致。",
+      "source": "https://www.fujimimokei.com/item/items/4968728433622/sp/"
     },
     {
       "reference": "jp_kaga_light_gallery",
@@ -83,7 +84,8 @@
       "reference": "jp_tone_waist_twin_gallery",
       "review": "candidate_only",
       "asset": "jp_type89_127mm_twin_open",
-      "note": "旧展位没有型号，待核对应外观。"
+      "note": "Fujimi 晚期利根明确另一种（非全罩）的八九式大类；游戏为1942代表外观，暂不凭晚期资料给具体旧展位确认罩型。",
+      "source": "https://www.fujimimokei.com/item/items/4968728433752/sp/"
     },
     {
       "reference": "jp_tone_bridge_twin_gallery",
@@ -142,6 +144,12 @@
     {
       "ship": "jpnew_musashi",
       "note": "保留九六式双联研究件，不把通用新双联当作已证实装在武藏。"
+    },
+    {
+      "ship": "agano",
+      "asset": "jp_agano_type98_80mm_twin",
+      "source": "https://www.fujimimokei.com/item/items/4968728433264/sp/",
+      "note": "阿贺野级专用外观，独立建模，尚未和舰体适配。"
     }
   ]
 }

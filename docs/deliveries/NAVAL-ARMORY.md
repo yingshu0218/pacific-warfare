@@ -64,3 +64,8 @@
 - [Fujimi 飞龙资料](https://www.fujimimokei.com/item/items/4968728433073/sp/)明确区分三联与无盾双联。飞龙旧三联仍按三联关联现有新件，不再误作双联替代。[Nauticos 加贺报告](https://nauticos.com/ijn-carrier-wreckage-identification-analysis-report/)支持露天双联大类，未用于验证游戏位置。对照表有独立外观可供核对 15 条、候选 7 条；这是类型层覆盖，不是历史装备清单。
 - 加贺带罩件、翔鹤小口径具体罩形仍缺足够的对照；翔鹤小圆罩草稿未入库。[瑞凤实舰空照](https://commons.wikimedia.org/wiki/File:Japanese_Aircraft_Carrier_Zuiho.jpg)仅能确认大轮廓，独有附件未定稿。
 - 独立复核覆盖历史用词、罩壳接合、前后轮廓与预览姿态、旧件/新件区隔及 22 条参考记录唯一性。不更改舰船、实舰配置或游戏逻辑。
+
+## 加贺罩型复用与阿贺野级专用外观
+- [Fujimi 加贺中途岛外观](https://www.fujimimokei.com/item/items/4968728433622/sp/)和[翔鹤开战外观](https://www.fujimimokei.com/item/items/4968728433691/sp/)都把同系列罩型列为带隔烟罩 A1 改2。加贺旧带罩记录因此关联现有航母圆罩游戏资产，避免重复造模；两舰的展品和安装关系不更改。
+- 独立补作阿贺野级九八式 8 厘米双联的外观。型号依据 [Fujimi 阿贺野](https://www.fujimimokei.com/item/items/4968728433264/sp/) 和 [Hasegawa 模型厂公布的套件记录](https://www.hasegawa-model.co.jp/hsite/wp-content/uploads/2014/08/nr1409.pdf)。以同一套件的[包装成品外观插图](https://hs-tamtam.co.jp/images/public/products/4967834400894.jpg)保留较低的前肩与紧凑抬高的后罩。非测绘、无内部或功能，不把秋月的 10 厘米外形缩小来冒充。
+- 22 条日军旧展件有 16 条找到可复核独立外观、6 条仍是待核候选。晚期利根资料只作类型交叉对照；不借晚期定稿项目中 1942 年的展位。舰船和战斗数据未改。

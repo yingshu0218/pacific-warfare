@@ -11,6 +11,8 @@ func _ready() -> void:
 			_heavy_shell(true)
 		"jp_agano_152mm_rebuilt":
 			_light_shell()
+		"jp_agano_type98_80mm_twin":
+			_agano_compact_hood()
 
 func _heavy_shell(tone: bool) -> void:
 	var base := PackedVector2Array([
@@ -99,3 +101,31 @@ func _twin_profiles(spread: float, boot_size: float, diameter_art: float, far: f
 		_rod(elevation_axis,Vector3(x,0,-.12),Vector3(x,0,far*.27),diameter_art*1.20,steel,.84)
 		_rod(elevation_axis,Vector3(x,0,far*.265),Vector3(x,0,far),diameter_art,light,.76)
 		_tip(Vector3(x,0,far))
+
+func _agano_compact_hood() -> void:
+	# Readable miniature silhouette: a compact curved lower front and an aft
+	# hood with a higher back. No dimensions or internals of the real mount.
+	_plinth(.58,.09)
+	var low := PackedVector2Array([
+		Vector2(-.33,-.63),Vector2(.33,-.63),Vector2(.54,-.48),Vector2(.64,-.08),
+		Vector2(.64,.51),Vector2(.50,.66),Vector2(-.50,.66),Vector2(-.64,.51),
+		Vector2(-.64,-.08),Vector2(-.54,-.48)])
+	var shoulder := PackedVector2Array([
+		Vector2(-.32,-.53),Vector2(.32,-.53),Vector2(.54,-.41),Vector2(.61,-.055),
+		Vector2(.61,.49),Vector2(.49,.63),Vector2(-.49,.63),Vector2(-.61,.49),
+		Vector2(-.61,-.055),Vector2(-.54,-.41)])
+	var roof := PackedVector2Array([
+		Vector2(-.34,.02),Vector2(.34,.02),Vector2(.47,.11),Vector2(.50,.20),
+		Vector2(.50,.46),Vector2(.42,.55),Vector2(-.42,.55),Vector2(-.50,.46),
+		Vector2(-.50,.20),Vector2(-.47,.11)])
+	_outer_panel([low,shoulder,roof],[.075,.365,.73])
+	for side: float in [-1.,1.]:
+		var brow := _part(train_axis,SphereMesh.new(),Vector3(side*.186,.40,-.386),steel)
+		brow.scale = Vector3(.40,.39,.43)
+		var x: float = side*.565
+		_box(train_axis,Vector3(x*.991,.41,.39),Vector3(.041,.16,.22),steel)
+	elevation_axis.position = Vector3(0,.418,-.45)
+	for x: float in [-.18,.18]:
+		_rod(elevation_axis,Vector3(x,0,.04),Vector3(x,0,-.31),.076,steel,.73)
+		_rod(elevation_axis,Vector3(x,0,-.30),Vector3(x,0,-1.51),.057,light,.65)
+		_tip(Vector3(x,0,-1.51))
