@@ -51,3 +51,10 @@
 - 新增长门 41 厘米双联与 14 厘米单装舷炮两件游戏展示模型；保留旧裁切记录，未更改舰船场景或实际展品索引。
 - [1945 年长门原照 80-G-374671](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g370000/g374671c.htm)可辨前部主炮大形；以 [1944 年构型的 Fujimi 成品示例](https://high-geared.com/ijn-battleship-nagato1944-fujimi700-finished/)的第 03、04、07 图辅助看斜前、斜后及舷侧外观。采用主炮壳的低宽轮廓、斜前脸、帆布套和舷侧单装的低位半圆外形；不据成品示例推定 1945 年舷炮数量、位置或细节，不复刻武器内部。
 - 用 Godot 原生独立资产库检查两件的斜前与斜后外观、预览姿态及互相独立的实例。展示模型已复核，舰上适配与整批质检没有完成。
+
+## 日军舰载独立外观补齐：巡洋舰、金刚、驱逐舰和轻炮
+- 新做游戏外观：高雄、利根 20.3 厘米双联分别建模，不因同口径判定能复用；阿贺野 15.2 厘米双联、金刚 35.6 厘米双联、雪风 12.7 厘米 C 型双联、九六式 25 毫米露天双联、25 毫米开放防盾双联和三联、十年式 12 厘米单装大鹰露天型。另有一个通用不透明甲板罩壳，仅装饰，不是四联装备的等价件。
+- 重型外观参考 [Aoshima 高雄](https://www.aoshima-bk.co.jp/en/product/4905083203408/)、[利根原照](https://commons.wikimedia.org/wiki/File:Tone_1942.jpg)、[Tamiya 利根后期模型](https://tamiya.com/japan/products/78024/index.html)、[阿贺野近照](https://commons.wikimedia.org/wiki/File:Agano_twin_turrets_closeup_300px.jpg)、[金刚 NH 90512](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-90000/NH-90512.html)、[金刚成品模型](https://www.modellmarine.de/index.php/modelle/89-cmentzel/2671-schlachtkreuzer-kongo-fujimi-1700-von-christoph-mentzel)和[雪风 NH 73052](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-73000/NH-73052.html)。档案限于照片中可见大形，不据模型厂照片推定所有晚期舰的架型和装配。
+- 轻炮参考 [FineMolds 露天型](https://www.finemolds.co.jp/WA/WA21-23.html)、[开放防盾型](https://www.finemolds.co.jp/WA/WA24-25.html)、[大鹰无遮罩型](https://www.finemolds.co.jp/WA/WA44-45.html)。开放防盾和隔烟圆罩不作等价；[Nauticos 加贺报告](https://nauticos.com/ijn-carrier-wreckage-identification-analysis-report/)只支持后部双联的大类，不用来认定项目展位。
+- [旧展件对照表](../../data/naval/jp_armory_coverage.json)覆盖 22 条日军参考记录：外观库有对应件 11 条、仍须核具体变体或只有装饰替代 10 条、和资料不符而未分配 1 条。数的是记录不是型号，不表示实舰装配验收。翔鹤隔烟罩、飞龙旧轻炮组、瑞凤独有附件等没有凭猜测补成已完成。
+- 未修改现有舰船、战斗数据或展品装配索引。

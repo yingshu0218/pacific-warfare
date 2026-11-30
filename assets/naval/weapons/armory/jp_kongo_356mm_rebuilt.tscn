@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/jp_battle_destroyer_exteriors.gd" id="1"]
+
+[node name="jp_kongo_356mm_rebuilt" type="Node3D"]
+script = ExtResource("1")
+variant = "jp_kongo_356mm_rebuilt"

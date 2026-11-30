@@ -1,0 +1,140 @@
+{
+  "scope": "现有日军旧展件逐项对照；不是服役配置清单，不改变装备索引与舰船资产。",
+  "archive_review": [
+    {
+      "reference": "jp_type3_127mm_c_twin",
+      "review": "standalone_available",
+      "asset": "jp_type3_127mm_c_twin_rebuilt"
+    },
+    {
+      "reference": "jp_type96_twin_s03",
+      "review": "standalone_available",
+      "asset": "jp_type96_25mm_twin_rebuilt"
+    },
+    {
+      "reference": "jp_takao_203mm_twin",
+      "review": "standalone_available",
+      "asset": "jp_takao_203mm_rebuilt"
+    },
+    {
+      "reference": "jp_agano_152mm_twin",
+      "review": "standalone_available",
+      "asset": "jp_agano_152mm_rebuilt"
+    },
+    {
+      "reference": "jp_kongo_356mm_twin",
+      "review": "standalone_available",
+      "asset": "jp_kongo_356mm_rebuilt"
+    },
+    {
+      "reference": "jp_kaga_203mm_casemate",
+      "review": "standalone_available",
+      "asset": "jp_kaga_203mm_rebuilt"
+    },
+    {
+      "reference": "jp_nagato_140mm_casemate",
+      "review": "standalone_available",
+      "asset": "jp_nagato_140mm_rebuilt"
+    },
+    {
+      "reference": "jp_destroyer_deck_tubes_shielded",
+      "review": "candidate_only",
+      "asset": "jp_destroyer_deck_shield_rebuilt",
+      "note": "仅有通用不透明装饰件，不是原装甲板设备的等价替代。"
+    },
+    {
+      "reference": "jp_nagato_410mm_twin",
+      "review": "standalone_available",
+      "asset": "jp_nagato_410mm_rebuilt"
+    },
+    {
+      "reference": "jp_tone_203mm_twin",
+      "review": "standalone_available",
+      "asset": "jp_tone_203mm_rebuilt"
+    },
+    {
+      "reference": "jp_hiryu_twin_gallery",
+      "review": "candidate_only",
+      "asset": "jp_type89_127mm_twin_open",
+      "note": "已找到同系列露天件；具体罩形和展位关系尚未验。"
+    },
+    {
+      "reference": "jp_hiryu_light_gallery",
+      "review": "unresolved",
+      "note": "馆内为三联简模；所见资料多指向双联类别，暂不把旧展品分配到三联新件。"
+    },
+    {
+      "reference": "jp_kaga_twin_gallery",
+      "review": "candidate_only",
+      "asset": "jp_type89_127mm_twin_shielded",
+      "note": "成品模型能看到罩壳的大形；与现有带罩件一致性未确认。"
+    },
+    {
+      "reference": "jp_kaga_light_gallery",
+      "review": "candidate_only",
+      "asset": "jp_type96_25mm_twin_rebuilt",
+      "note": "声呐与档案照片联合识别报告支持加贺后部双联；游戏展位与实舰点位未核。"
+    },
+    {
+      "reference": "jp_tone_waist_twin_gallery",
+      "review": "candidate_only",
+      "asset": "jp_type89_127mm_twin_open",
+      "note": "旧展位没有型号，待核对应外观。"
+    },
+    {
+      "reference": "jp_tone_bridge_twin_gallery",
+      "review": "candidate_only",
+      "asset": "jp_type96_25mm_twin_rebuilt",
+      "note": "旧展位没有型号，待核展览年份及罩形。"
+    },
+    {
+      "reference": "jp_akizuki_waist_twin_gallery",
+      "review": "candidate_only",
+      "asset": "jp_type96_25mm_twin_rebuilt",
+      "note": "旧展位没有型号，待核试航时期的外观。"
+    },
+    {
+      "reference": "jp_nagato_waist_twin_gallery",
+      "review": "candidate_only",
+      "asset": "jp_type96_25mm_twin_rebuilt",
+      "note": "旧展位没有型号，不能仅凭两根炮管认定。"
+    },
+    {
+      "reference": "jp_shokaku_type89_open",
+      "review": "standalone_available",
+      "asset": "jp_type89_127mm_twin_open"
+    },
+    {
+      "reference": "jp_shokaku_type89_smoke",
+      "review": "candidate_only",
+      "asset": "jp_type89_127mm_twin_shielded",
+      "note": "翔鹤旧件为圆形隔烟罩；与现有带罩件是否同型不能靠轮廓近似认定。"
+    },
+    {
+      "reference": "jp_shokaku_type96_open",
+      "review": "standalone_available",
+      "asset": "jp_type96_25mm_triple_open"
+    },
+    {
+      "reference": "jp_shokaku_type96_smoke",
+      "review": "candidate_only",
+      "asset": "jp_type96_25mm_triple_hooded",
+      "note": "圆罩只作可比较外形，不确认翔鹤是同一罩形。"
+    }
+  ],
+  "outside_archive_review": [
+    {
+      "ship": "taiyo",
+      "note": "已有独立露天外观；大鹰舰上位置尚未核，不改装配。",
+      "asset": "jp_type10_120mm_taiyo_open"
+    },
+    {
+      "ship": "zuiho",
+      "note": "瑞凤 1944 年独有甲板附件与罩形还需为游戏外观单列；不能从旧展件对照表推定覆盖。"
+    },
+    {
+      "ship": "jpnew_musashi",
+      "note": "保留九六式双联研究件，不把通用新双联当作已证实装在武藏。"
+    }
+  ]
+}

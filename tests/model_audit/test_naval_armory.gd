@@ -11,6 +11,7 @@ func run_test() -> void:
 	var paths: Dictionary = {}
 	var novel: int = 0
 	_verify_quality_gate(shelf)
+	_verify_jp_coverage(shelf)
 	_verify_kaga_rebuild(shelf)
 	for i: int in range(shelf.catalog.size()):
 		var row: Dictionary = shelf.catalog[i]
@@ -159,3 +160,24 @@ func _verify_kaga_rebuild(shelf: Node3D) -> void:
 	shelf.search.text_changed.emit("jp_kaga_203mm_casemate")
 	expect(shelf.results.is_empty() and shelf.current == null, "Kaga original remains reference-only")
 	shelf.search.text_changed.emit("")
+
+func _verify_jp_coverage(shelf: Node3D) -> void:
+	var registry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/naval/jp_armory_coverage.json"))
+	var jp: Dictionary = {}
+	var archive: Dictionary = {}
+	for row: Dictionary in shelf.catalog:
+		if row.country == "jp":
+			jp[row.id] = row
+			if row.status == "archive_art":
+				archive[row.id] = true
+	for entry: Dictionary in registry.archive_review:
+		expect(archive.erase(entry.reference), "Unique record refers to a Japanese reference archive row")
+		expect(entry.review in ["standalone_available", "candidate_only", "unresolved"], "Clear coverage status")
+		if entry.review != "unresolved":
+			var candidate: Dictionary = jp.get(entry.asset,{})
+			expect(not candidate.is_empty() and shelf.is_rebuilt(candidate), "Coverage target is independently built")
+			if entry.review == "standalone_available" and not candidate.is_empty():
+				expect(jp[entry.reference].tips == candidate.tips, "Confirmed shape has same display tip count")
+		if entry.review != "standalone_available":
+			expect(not entry.note.is_empty(), "Uncertain mapping is distinguished from available art")
+	expect(archive.is_empty(), "Every archived Japanese reference is accounted for")
