@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 ## Standalone nonfunctional exterior, authored facing local -Z. Its origin is
 ## the rotating pedestal at the deck seat. A ship owns the fixed platform,

@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/stylized_mount.gd" id="1"]
+[node name="us_40mm_bofors_twin_mk1" type="Node3D"]
+script = ExtResource("1")
+variant = "us_40mm_bofors_twin_mk1"

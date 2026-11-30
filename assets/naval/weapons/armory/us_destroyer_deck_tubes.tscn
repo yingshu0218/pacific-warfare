@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/articulation.gd" id="1_htgbv"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_la56g"]
+albedo_color = Color(0.29803923, 0.33333334, 0.34901962, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_11hj2"]
+size = Vector3(3.9, 0.32, 2.3)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0i1fl"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 7.5
+radial_segments = 14
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ue168"]
+albedo_color = Color(0.4, 0.43137255, 0.45490196, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6mqgo"]
+top_radius = 0.312
+bottom_radius = 0.312
+height = 0.099999905
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_kd6fj"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 7.5
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mejta"]
+top_radius = 0.312
+bottom_radius = 0.312
+height = 0.099999905
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_30gja"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 7.5
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_vsqyb"]
+top_radius = 0.312
+bottom_radius = 0.312
+height = 0.099999905
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d53ys"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 7.5
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_smmp1"]
+top_radius = 0.312
+bottom_radius = 0.312
+height = 0.099999905
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1tftl"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 7.5
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1f5go"]
+top_radius = 0.312
+bottom_radius = 0.312
+height = 0.099999905
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="BoxMesh_0sksa"]
+size = Vector3(0.75, 0.85, 1.1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_75exw"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.34
+radial_segments = 20
+
+[node name="us_destroyer_deck_tubes" type="Node3D" unique_id=1128614539]
+script = ExtResource("1_htgbv")
+metadata/weapon_exterior_id = "us_destroyer_deck_tubes"
+metadata/visual_status = "archive_art"
+
+[node name="Traverse" type="Node3D" parent="." unique_id=22750101]
+
+[node name="TubeBed" type="MeshInstance3D" parent="Traverse" unique_id=727993711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+material_override = SubResource("StandardMaterial3D_la56g")
+mesh = SubResource("BoxMesh_11hj2")
+
+[node name="Tube_00" type="MeshInstance3D" parent="Traverse" unique_id=135523002]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1.38, 0.99000025, 0)
+material_override = SubResource("StandardMaterial3D_la56g")
+mesh = SubResource("CylinderMesh_0i1fl")
+
+[node name="TubeDoor_00" type="MeshInstance3D" parent="Traverse" unique_id=659502008]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -1.38, 0.99000025, -3.7899997)
+material_override = SubResource("StandardMaterial3D_ue168")
+mesh = SubResource("CylinderMesh_6mqgo")
+
+[node name="Tube_01" type="MeshInstance3D" parent="Traverse" unique_id=1268936857]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.69, 0.99000025, 0)
+material_override = SubResource("StandardMaterial3D_la56g")
+mesh = SubResource("CylinderMesh_kd6fj")
+
+[node name="TubeDoor_01" type="MeshInstance3D" parent="Traverse" unique_id=1167585212]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.69, 0.99000025, -3.7899997)
+material_override = SubResource("StandardMaterial3D_ue168")
+mesh = SubResource("CylinderMesh_mejta")
+
+[node name="Tube_02" type="MeshInstance3D" parent="Traverse" unique_id=1509963383]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.99000025, 0)
+material_override = SubResource("StandardMaterial3D_la56g")
+mesh = SubResource("CylinderMesh_30gja")
+
+[node name="TubeDoor_02" type="MeshInstance3D" parent="Traverse" unique_id=332849615]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.99000025, -3.7899997)
+material_override = SubResource("StandardMaterial3D_ue168")
+mesh = SubResource("CylinderMesh_vsqyb")
+
+[node name="Tube_03" type="MeshInstance3D" parent="Traverse" unique_id=903904538]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.69, 0.99000025, 0)
+material_override = SubResource("StandardMaterial3D_la56g")
+mesh = SubResource("CylinderMesh_d53ys")
+
+[node name="TubeDoor_03" type="MeshInstance3D" parent="Traverse" unique_id=377668642]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.69, 0.99000025, -3.7899997)
+material_override = SubResource("StandardMaterial3D_ue168")
+mesh = SubResource("CylinderMesh_smmp1")
+
+[node name="Tube_04" type="MeshInstance3D" parent="Traverse" unique_id=324199057]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.38, 0.99000025, 0)
+material_override = SubResource("StandardMaterial3D_la56g")
+mesh = SubResource("CylinderMesh_1tftl")
+
+[node name="TubeDoor_04" type="MeshInstance3D" parent="Traverse" unique_id=421659375]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 1.38, 0.99000025, -3.7899997)
+material_override = SubResource("StandardMaterial3D_ue168")
+mesh = SubResource("CylinderMesh_1f5go")
+
+[node name="TrainingCab" type="MeshInstance3D" parent="Traverse" unique_id=979451418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 1.5, 1.2)
+material_override = SubResource("StandardMaterial3D_ue168")
+mesh = SubResource("BoxMesh_0sksa")
+
+[node name="FixedSeat" type="MeshInstance3D" parent="." unique_id=2062764018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17000008, 0)
+material_override = SubResource("StandardMaterial3D_ue168")
+mesh = SubResource("CylinderMesh_75exw")

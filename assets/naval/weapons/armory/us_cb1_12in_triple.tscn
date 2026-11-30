@@ -1,0 +1,91 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/articulation.gd" id="1_5crlv"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v641a"]
+albedo_color = Color(0.15294118, 0.20784314, 0.2509804, 1)
+roughness = 0.76
+
+[sub_resource type="BoxMesh" id="BoxMesh_7d4i5"]
+size = Vector3(0.3234, 0.3234, 6.217011)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6qvtc"]
+size = Vector3(0.3234, 0.3234, 6.217011)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sy12c"]
+size = Vector3(0.3234, 0.3234, 6.217011)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bx2mc"]
+albedo_color = Color(0.63529414, 0.6666667, 0.6784314, 1)
+roughness = 0.76
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_4lv2m"]
+_surfaces = [{
+"aabb": AABB(-5.775, 9.113686, -76.25, 11.55, 4.0200005, 10.5),
+"format": 34359742471,
+"index_count": 96,
+"index_data": PackedByteArray("AAABAAIAAAACAAMABAADAAIABQABAAAAAQAGAAcAAQAHAAIABAACAAcABQAGAAEABgAIAAkABgAJAAcABAAHAAkABQAIAAYACAAKAAsACAALAAkABAAJAAsABQAKAAgACgAMAA0ACgANAAsABAALAA0ABQAMAAoADAAOAA8ADAAPAA0ABAANAA8ABQAOAAwADgAQABEADgARAA8ABAAPABEABQAQAA4AEAAAAAMAEAADABEABAARAAMABQAAABAA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("Q4tsQKjREUEAgIPCQ4tswKjREUEAgIPCUPdBwJQjUkHXY4XCUPdBQJQjUkHXY4XCAAAAAJQjUkEAAI7CAAAAAKjREUEAAI7Czcy4wKjREUG4HojCN4mXwJQjUkGsLYnCzcy4wKjREUEKF5TCN4mXwJQjUkFq/pLC6iZlwKjREUEAgJjCl+c7wJQjUkEpnJbC6iZlQKjREUEAgJjCl+c7QJQjUkEpnJbCzcy4QKjREUEKF5TCN4mXQJQjUkFq/pLCzcy4QKjREUG4HojCN4mXQJQjUkGsLYnCAJRuXEtGApDLWv1fIrb0ktFw2rlAX5emWpzWtnk7YLz/f///AAD/v/9/AAAAAP+//TQ5XbaCndOVUCC3LmUgqJ4f6DxJUe/EbDrAyF1JsqmQIxETBl/iosk29uTdLyWc/d9xI7+PS54rxoXxGSXIlDndBkrsgsCr68jp0QVKTtu1vmBgN1QRqvO3c7o1UKbR")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_70vyi"]
+albedo_color = Color(0.49019608, 0.5372549, 0.5568628, 1)
+roughness = 0.76
+
+[sub_resource type="BoxMesh" id="BoxMesh_pubgf"]
+size = Vector3(0.1848, 0.1848, 5.880005)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6rj4p"]
+size = Vector3(0.1848, 0.1848, 5.880005)
+
+[node name="us_cb1_12in_triple" type="Node3D" unique_id=1180520054]
+script = ExtResource("1_5crlv")
+metadata/weapon_exterior_id = "us_cb1_12in_triple"
+metadata/visual_status = "archive_art"
+
+[node name="Traverse" type="Node3D" parent="." unique_id=941950393]
+
+[node name="Elevation01" type="Node3D" parent="Traverse" unique_id=625775051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2511997, -4.199997)
+
+[node name="Inert exterior outline strip" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1922899619]
+transform = Transform3D(1, 0, 0, 0, -0.9964608, 0.08405932, 0, -0.08405932, -0.9964608, 1.7325, 0.26130104, -3.0975037)
+material_override = SubResource("StandardMaterial3D_v641a")
+mesh = SubResource("BoxMesh_7d4i5")
+
+[node name="Inert exterior outline strip2" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=128242068]
+transform = Transform3D(1, 0, 0, 0, -0.9964608, 0.08405932, 0, -0.08405932, -0.9964608, 0, 0.26130104, -3.0975037)
+material_override = SubResource("StandardMaterial3D_v641a")
+mesh = SubResource("BoxMesh_6qvtc")
+
+[node name="Inert exterior outline strip3" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1114925338]
+transform = Transform3D(1, 0, 0, 0, -0.9964608, 0.08405932, 0, -0.08405932, -0.9964608, -1.7325, 0.26130104, -3.0975037)
+material_override = SubResource("StandardMaterial3D_v641a")
+mesh = SubResource("BoxMesh_sy12c")
+
+[node name="VisualTip" type="Marker3D" parent="Traverse/Elevation01" unique_id=630668494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7145333, 0.36147213, -6.2085953)
+
+[node name="VisualTip2" type="Marker3D" parent="Traverse/Elevation01" unique_id=402137357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.017966665, 0.36147213, -6.2085953)
+
+[node name="VisualTip3" type="Marker3D" parent="Traverse/Elevation01" unique_id=972424557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7504668, 0.36147213, -6.2085953)
+
+[node name="Dated static casing silhouette" type="MeshInstance3D" parent="Traverse" unique_id=1187196552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -9.113686, 71)
+material_override = SubResource("StandardMaterial3D_bx2mc")
+mesh = SubResource("ArrayMesh_4lv2m")
+
+[node name="Casing edge relief" type="MeshInstance3D" parent="Traverse" unique_id=667691384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5045, 2.0100002, 0)
+material_override = SubResource("StandardMaterial3D_70vyi")
+mesh = SubResource("BoxMesh_pubgf")
+
+[node name="Casing edge relief2" type="MeshInstance3D" parent="Traverse" unique_id=1769400989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5045, 2.0100002, 0)
+material_override = SubResource("StandardMaterial3D_70vyi")
+mesh = SubResource("BoxMesh_6rj4p")

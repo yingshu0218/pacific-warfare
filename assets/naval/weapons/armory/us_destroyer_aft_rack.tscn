@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/articulation.gd" id="1_l7bw4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u3t3f"]
+albedo_color = Color(0.29803923, 0.33333334, 0.34901962, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6ojhs"]
+top_radius = 0.055
+bottom_radius = 0.055
+height = 3.0
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3lxn5"]
+top_radius = 0.055
+bottom_radius = 0.055
+height = 3.0
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d7lbr"]
+albedo_color = Color(0.14509805, 0.1764706, 0.19607843, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_dlt0t"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.7
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d73bg"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.7
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2pyhf"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.7
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rns6a"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.7
+radial_segments = 12
+
+[node name="us_destroyer_aft_rack" type="Node3D" unique_id=171557607]
+script = ExtResource("1_l7bw4")
+metadata/weapon_exterior_id = "us_destroyer_aft_rack"
+metadata/visual_status = "archive_art"
+
+[node name="Track" type="MeshInstance3D" parent="." unique_id=1193127587]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.38, 0.055000007, 0)
+material_override = SubResource("StandardMaterial3D_u3t3f")
+mesh = SubResource("CylinderMesh_6ojhs")
+
+[node name="Exterior001" type="MeshInstance3D" parent="." unique_id=1816023173]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.38, 0.055000007, 0)
+material_override = SubResource("StandardMaterial3D_u3t3f")
+mesh = SubResource("CylinderMesh_3lxn5")
+
+[node name="DepthCharge" type="MeshInstance3D" parent="." unique_id=1073870200]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.40500015, -1.0999985)
+material_override = SubResource("StandardMaterial3D_d7lbr")
+mesh = SubResource("CylinderMesh_dlt0t")
+
+[node name="Exterior003" type="MeshInstance3D" parent="." unique_id=2103471095]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.40500015, -0.40000153)
+material_override = SubResource("StandardMaterial3D_d7lbr")
+mesh = SubResource("CylinderMesh_d73bg")
+
+[node name="Exterior004" type="MeshInstance3D" parent="." unique_id=1196774354]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.40500015, 0.29999924)
+material_override = SubResource("StandardMaterial3D_d7lbr")
+mesh = SubResource("CylinderMesh_2pyhf")
+
+[node name="Exterior005" type="MeshInstance3D" parent="." unique_id=1120197561]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.40500015, 1)
+material_override = SubResource("StandardMaterial3D_d7lbr")
+mesh = SubResource("CylinderMesh_rns6a")

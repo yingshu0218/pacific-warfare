@@ -1,0 +1,69 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/articulation.gd" id="1_1x5jr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_28e4r"]
+albedo_color = Color(0.16078432, 0.21176471, 0.24313726, 1)
+roughness = 0.76
+
+[sub_resource type="BoxMesh" id="BoxMesh_irtyp"]
+size = Vector3(0.29, 0.29, 4.823458)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6qvew"]
+size = Vector3(0.29, 0.29, 4.823458)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g12oe"]
+size = Vector3(0.29, 0.29, 4.823458)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bshku"]
+albedo_color = Color(0.6431373, 0.6745098, 0.6745098, 1)
+roughness = 0.76
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ggi8m"]
+_surfaces = [{
+"aabb": AABB(-3.4, -1.3, -3.85, 6.8, 2.6, 7.7),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 96,
+"vertex_data": PackedByteArray("ZmYWwGZmpr9mZnbAZmYWQGZmpr9mZnbAKVwHQGZmpj+Pwl3AZmYWwGZmpr9mZnbAKVwHQGZmpj+Pwl3AKVwHwGZmpj+Pwl3AAAAAAGZmpr8AAAAAZmYWQGZmpr9mZnbAZmYWwGZmpr9mZnbAAAAAAGZmpj8AAAAAKVwHwGZmpj+Pwl3AKVwHQGZmpj+Pwl3AZmYWQGZmpr9mZnbAmplZQGZmpr8zMzPAC9dDQGZmpj+uRyHAZmYWQGZmpr9mZnbAC9dDQGZmpj+uRyHAKVwHQGZmpj+Pwl3AAAAAAGZmpr8AAAAAmplZQGZmpr8zMzPAZmYWQGZmpr9mZnbAAAAAAGZmpj8AAAAAKVwHQGZmpj+Pwl3AC9dDQGZmpj+uRyHAmplZQGZmpr8zMzPAmplZQGZmpr8zMzNAC9dDQGZmpj+uRyFAmplZQGZmpr8zMzPAC9dDQGZmpj+uRyFAC9dDQGZmpj+uRyHAAAAAAGZmpr8AAAAAmplZQGZmpr8zMzNAmplZQGZmpr8zMzPAAAAAAGZmpj8AAAAAC9dDQGZmpj+uRyHAC9dDQGZmpj+uRyFAmplZQGZmpr8zMzNAZmYWQGZmpr9mZnZAKVwHQGZmpj+Pwl1AmplZQGZmpr8zMzNAKVwHQGZmpj+Pwl1AC9dDQGZmpj+uRyFAAAAAAGZmpr8AAAAAZmYWQGZmpr9mZnZAmplZQGZmpr8zMzNAAAAAAGZmpj8AAAAAC9dDQGZmpj+uRyFAKVwHQGZmpj+Pwl1AZmYWQGZmpr9mZnZAZmYWwGZmpr9mZnZAKVwHwGZmpj+Pwl1AZmYWQGZmpr9mZnZAKVwHwGZmpj+Pwl1AKVwHQGZmpj+Pwl1AAAAAAGZmpr8AAAAAZmYWwGZmpr9mZnZAZmYWQGZmpr9mZnZAAAAAAGZmpj8AAAAAKVwHQGZmpj+Pwl1AKVwHwGZmpj+Pwl1AZmYWwGZmpr9mZnZAmplZwGZmpr8zMzNAC9dDwGZmpj+uRyFAZmYWwGZmpr9mZnZAC9dDwGZmpj+uRyFAKVwHwGZmpj+Pwl1AAAAAAGZmpr8AAAAAmplZwGZmpr8zMzNAZmYWwGZmpr9mZnZAAAAAAGZmpj8AAAAAKVwHwGZmpj+Pwl1AC9dDwGZmpj+uRyFAmplZwGZmpr8zMzNAmplZwGZmpr8zMzPAC9dDwGZmpj+uRyHAmplZwGZmpr8zMzNAC9dDwGZmpj+uRyHAC9dDwGZmpj+uRyFAAAAAAGZmpr8AAAAAmplZwGZmpr8zMzPAmplZwGZmpr8zMzNAAAAAAGZmpj8AAAAAC9dDwGZmpj+uRyFAC9dDwGZmpj+uRyHAmplZwGZmpr8zMzPAZmYWwGZmpr9mZnbAKVwHwGZmpj+Pwl3AmplZwGZmpr8zMzPAKVwHwGZmpj+Pwl3AC9dDwGZmpj+uRyHAAAAAAGZmpr8AAAAAZmYWwGZmpr9mZnbAmplZwGZmpr8zMzPAAAAAAGZmpj8AAAAAC9dDwGZmpj+uRyHAKVwHwGZmpj+Pwl3AfO///2ZtMoF87///Zm0ygXzv//9mbTKBfO///2ZtMoF87///Zm0ygXzv//9mbTKB/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/XPLQxvKwPKxc8tDG8rA8rFzy0MbysDysXPLQxvKwPKxc8tDG8rA8rFzy0MbysDys/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/MfHMjhd+Sccx8cyOF35JxzHxzI4XfknHMfHMjhd+Sccx8cyOF35JxzHxzI4XfknH/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/Lbmijb5TDbAtuaKNvlMNsC25oo2+Uw2wLbmijb5TDbAtuaKNvlMNsC25oo2+Uw2w/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3+BkJl9TIn/f4GQmX1Mif9/gZCZfUyJ/3+BkJl9TIn/f4GQmX1Mif9/gZCZfUyJ/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/0UaijUuj0qjRRqKNS6PSqNFGoo1Lo9Ko0UaijUuj0qjRRqKNS6PSqNFGoo1Lo9Ko/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/zQ7Mjhd+tLjNDsyOF360uM0OzI4XfrS4zQ7Mjhd+tLjNDsyOF360uM0OzI4XfrS4/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/og3Qxr5TEaaiDdDGvlMRpqIN0Ma+UxGmog3Qxr5TEaaiDdDGvlMRpqIN0Ma+UxGm/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[node name="us_cl55_6in_triple" type="Node3D" unique_id=177660154]
+script = ExtResource("1_1x5jr")
+metadata/weapon_exterior_id = "us_cl55_6in_triple"
+metadata/visual_status = "archive_art"
+
+[node name="Traverse" type="Node3D" parent="." unique_id=1675135217]
+
+[node name="Elevation01" type="Node3D" parent="Traverse" unique_id=1278293267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3900001, -3.3399963)
+
+[node name="Inert silhouette spar" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1967824928]
+transform = Transform3D(1, 0, 0, 0, -0.997211, 0.074634805, 0, -0.074634805, -0.997211, -1.38, 0.1800003, -2.4049988)
+material_override = SubResource("StandardMaterial3D_28e4r")
+mesh = SubResource("BoxMesh_irtyp")
+
+[node name="Inert silhouette spar2" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1123093542]
+transform = Transform3D(1, 0, 0, 0, -0.997211, 0.074634805, 0, -0.074634805, -0.997211, 0, 0.1800003, -2.4049988)
+material_override = SubResource("StandardMaterial3D_28e4r")
+mesh = SubResource("BoxMesh_6qvew")
+
+[node name="Inert silhouette spar3" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1409467017]
+transform = Transform3D(1, 0, 0, 0, -0.997211, 0.074634805, 0, -0.074634805, -0.997211, 1.38, 0.1800003, -2.4049988)
+material_override = SubResource("StandardMaterial3D_28e4r")
+mesh = SubResource("BoxMesh_g12oe")
+
+[node name="VisualTip" type="Marker3D" parent="Traverse/Elevation01" unique_id=1640434295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3799999, 0.3599968, -4.8099747)
+
+[node name="VisualTip2" type="Marker3D" parent="Traverse/Elevation01" unique_id=227903933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6556846e-09, 0.3599968, -4.8099747)
+
+[node name="VisualTip3" type="Marker3D" parent="Traverse/Elevation01" unique_id=1885097477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3799999, 0.3599968, -4.8099747)
+
+[node name="Large enclosed silhouette" type="MeshInstance3D" parent="Traverse" unique_id=915077977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+material_override = SubResource("StandardMaterial3D_bshku")
+mesh = SubResource("ArrayMesh_ggi8m")

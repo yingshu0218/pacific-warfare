@@ -1,0 +1,109 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/armory/articulation.gd" id="1_vwkrf"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dkotd"]
+albedo_color = Color(0.42745098, 0.4745098, 0.5019608, 1)
+roughness = 0.76
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6en8j"]
+top_radius = 0.22
+bottom_radius = 0.42
+height = 10.593168
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_p31sw"]
+top_radius = 0.22
+bottom_radius = 0.42
+height = 10.593168
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gvxck"]
+top_radius = 0.22
+bottom_radius = 0.42
+height = 10.593168
+radial_segments = 10
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ynqy3"]
+_surfaces = [{
+"aabb": AABB(-6.715, -1.8, -6.05, 13.43, 3.6, 12.1),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 96,
+"vertex_data": PackedByteArray("SOGewGZm5r+amcHASOGeQGZm5r+amcHAXLGAQGZm5j/m0JzASOGewGZm5r+amcHAXLGAQGZm5j/m0JzAXLGAwGZm5j/m0JzAAAAAAGZm5r8AAAAASOGeQGZm5r+amcHASOGewGZm5r+amcHAAAAAAGZm5j8AAAAAXLGAwGZm5j/m0JzAXLGAQGZm5j/m0JzASOGeQGZm5r+amcHASOHWQGZm5r+amYnAhQ2uQGZm5j956V7ASOGeQGZm5r+amcHAhQ2uQGZm5j956V7AXLGAQGZm5j/m0JzAAAAAAGZm5r8AAAAASOHWQGZm5r+amYnASOGeQGZm5r+amcHAAAAAAGZm5j8AAAAAXLGAQGZm5j/m0JzAhQ2uQGZm5j956V7ASOHWQGZm5r+amYnASOHWQGZm5r+amYlAhQ2uQGZm5j956V5ASOHWQGZm5r+amYnAhQ2uQGZm5j956V5AhQ2uQGZm5j956V7AAAAAAGZm5r8AAAAASOHWQGZm5r+amYlASOHWQGZm5r+amYnAAAAAAGZm5j8AAAAAhQ2uQGZm5j956V7AhQ2uQGZm5j956V5ASOHWQGZm5r+amYlASOGeQGZm5r+amcFAXLGAQGZm5j/m0JxASOHWQGZm5r+amYlAXLGAQGZm5j/m0JxAhQ2uQGZm5j956V5AAAAAAGZm5r8AAAAASOGeQGZm5r+amcFASOHWQGZm5r+amYlAAAAAAGZm5j8AAAAAhQ2uQGZm5j956V5AXLGAQGZm5j/m0JxASOGeQGZm5r+amcFASOGewGZm5r+amcFAXLGAwGZm5j/m0JxASOGeQGZm5r+amcFAXLGAwGZm5j/m0JxAXLGAQGZm5j/m0JxAAAAAAGZm5r8AAAAASOGewGZm5r+amcFASOGeQGZm5r+amcFAAAAAAGZm5j8AAAAAXLGAQGZm5j/m0JxAXLGAwGZm5j/m0JxASOGewGZm5r+amcFASOHWwGZm5r+amYlAhQ2uwGZm5j956V5ASOGewGZm5r+amcFAhQ2uwGZm5j956V5AXLGAwGZm5j/m0JxAAAAAAGZm5r8AAAAASOHWwGZm5r+amYlASOGewGZm5r+amcFAAAAAAGZm5j8AAAAAXLGAwGZm5j/m0JxAhQ2uwGZm5j956V5ASOHWwGZm5r+amYlASOHWwGZm5r+amYnAhQ2uwGZm5j956V7ASOHWwGZm5r+amYlAhQ2uwGZm5j956V7AhQ2uwGZm5j956V5AAAAAAGZm5r8AAAAASOHWwGZm5r+amYnASOHWwGZm5r+amYlAAAAAAGZm5j8AAAAAhQ2uwGZm5j956V5AhQ2uwGZm5j956V7ASOHWwGZm5r+amYnASOGewGZm5r+amcHAXLGAwGZm5j/m0JzASOHWwGZm5r+amYnAXLGAwGZm5j/m0JzAhQ2uwGZm5j956V7AAAAAAGZm5r8AAAAASOGewGZm5r+amcHASOHWwGZm5r+amYnAAAAAAGZm5j8AAAAAhQ2uwGZm5j956V7AXLGAwGZm5j/m0JzABOH//w9aloQE4f//D1qWhATh//8PWpaEBOH//w9aloQE4f//D1qWhATh//8PWpaE/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/K+NpzoS4IK4r42nOhLggrivjac6EuCCuK+NpzoS4IK4r42nOhLggrivjac6EuCCu/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/gN59oSJ1Us+A3n2hInVSz4DefaEidVLPgN59oSJ1Us+A3n2hInVSz4DefaEidVLP/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/lbHTnLFM+LeVsdOcsUz4t5Wx05yxTPi3lbHTnLFM+LeVsdOcsUz4t5Wx05yxTPi3/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3/6ntB295L/f/qe0Hb3kv9/+p7QdveS/3/6ntB295L/f/qe0Hb3kv9/+p7QdveS/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/aU7TnCeWiaVpTtOcJ5aJpWlO05wnlomlaU7TnCeWiaVpTtOcJ5aJpWlO05wnloml/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/fiF9oSJ1q7B+IX2hInWrsH4hfaEidauwfiF9oSJ1q7B+IX2hInWrsH4hfaEidauw/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/0xxpzrFMraHTHGnOsUytodMcac6xTK2h0xxpzrFMraHTHGnOsUytodMcac6xTK2h/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2102n"]
+albedo_color = Color(0.4117647, 0.46666667, 0.5137255, 1)
+roughness = 0.76
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_r5dj3"]
+_surfaces = [{
+"aabb": AABB(-2.9546, -0.065, -2.541, 5.9092, 0.13, 5.082),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 96,
+"vertex_data": PackedByteArray("pSwbwLgehb2+nyLApSwbQLgehb2+nyLApSwbQLgehT2+nyLApSwbwLgehb2+nyLApSwbQLgehT2+nyLApSwbwLgehT2+nyLAAAAAALgehb0AAAAApSwbQLgehb2+nyLApSwbwLgehb2+nyLAAAAAALgehT0AAAAApSwbwLgehT2+nyLApSwbQLgehT2+nyLApSwbQLgehb2+nyLAKxg9QLgehb05tADAKxg9QLgehT05tADApSwbQLgehb2+nyLAKxg9QLgehT05tADApSwbQLgehT2+nyLAAAAAALgehb0AAAAAKxg9QLgehb05tADApSwbQLgehb2+nyLAAAAAALgehT0AAAAApSwbQLgehT2+nyLAKxg9QLgehT05tADAKxg9QLgehb05tADAKxg9QLgehb05tABAKxg9QLgehT05tABAKxg9QLgehb05tADAKxg9QLgehT05tABAKxg9QLgehT05tADAAAAAALgehb0AAAAAKxg9QLgehb05tABAKxg9QLgehb05tADAAAAAALgehT0AAAAAKxg9QLgehT05tADAKxg9QLgehT05tABAKxg9QLgehb05tABApSwbQLgehb2+nyJApSwbQLgehT2+nyJAKxg9QLgehb05tABApSwbQLgehT2+nyJAKxg9QLgehT05tABAAAAAALgehb0AAAAApSwbQLgehb2+nyJAKxg9QLgehb05tABAAAAAALgehT0AAAAAKxg9QLgehT05tABApSwbQLgehT2+nyJApSwbQLgehb2+nyJApSwbwLgehb2+nyJApSwbwLgehT2+nyJApSwbQLgehb2+nyJApSwbwLgehT2+nyJApSwbQLgehT2+nyJAAAAAALgehb0AAAAApSwbwLgehb2+nyJApSwbQLgehb2+nyJAAAAAALgehT0AAAAApSwbQLgehT2+nyJApSwbwLgehT2+nyJApSwbwLgehb2+nyJAKxg9wLgehb05tABAKxg9wLgehT05tABApSwbwLgehb2+nyJAKxg9wLgehT05tABApSwbwLgehT2+nyJAAAAAALgehb0AAAAAKxg9wLgehb05tABApSwbwLgehb2+nyJAAAAAALgehT0AAAAApSwbwLgehT2+nyJAKxg9wLgehT05tABAKxg9wLgehb05tABAKxg9wLgehb05tADAKxg9wLgehT05tADAKxg9wLgehb05tABAKxg9wLgehT05tADAKxg9wLgehT05tABAAAAAALgehb0AAAAAKxg9wLgehb05tADAKxg9wLgehb05tABAAAAAALgehT0AAAAAKxg9wLgehT05tABAKxg9wLgehT05tADAKxg9wLgehb05tADApSwbwLgehb2+nyLApSwbwLgehT2+nyLAKxg9wLgehb05tADApSwbwLgehT2+nyLAKxg9wLgehT05tADAAAAAALgehb0AAAAApSwbwLgehb2+nyLAKxg9wLgehb05tADAAAAAALgehT0AAAAAKxg9wLgehT05tADApSwbwLgehT2+nyLA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/////v6qqqar///+/qqqpqv///7+qqqmq////v6qqqar///+/qqqpqv///7+qqqmq/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//7//f1RVqar/v/9/VFWpqv+//39UVamq/7//f1RVqar/v/9/VFWpqv+//39UVamq/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//z//f6qqqar/P/9/qqqpqv8//3+qqqmq/z//f6qqqar/P/9/qqqpqv8//3+qqqmq/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/AAD/v1RVqaoAAP+/VFWpqgAA/79UVamqAAD/v1RVqaoAAP+/VFWpqgAA/79UVamq/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_fg1jf"]
+size = Vector3(0.19, 1, 2.51)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fkyyi"]
+size = Vector3(0.19, 1, 2.51)
+
+[node name="us_bb55_16in45_triple" type="Node3D" unique_id=1488542961]
+script = ExtResource("1_vwkrf")
+metadata/weapon_exterior_id = "us_bb55_16in45_triple"
+metadata/visual_status = "archive_art"
+
+[node name="Traverse" type="Node3D" parent="." unique_id=1020295590]
+
+[node name="Elevation01" type="Node3D" parent="Traverse" unique_id=211314086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7000008, -4.6585007)
+
+[node name="Closed barrel silhouette" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1541268555]
+transform = Transform3D(1, 0, 0, 0, 0.1000644, 0.994981, 0, -0.994981, 0.1000644, -2.55, 0.52999973, -5.2700043)
+material_override = SubResource("StandardMaterial3D_dkotd")
+mesh = SubResource("CylinderMesh_6en8j")
+
+[node name="Closed barrel silhouette2" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=1161340523]
+transform = Transform3D(1, 0, 0, 0, 0.1000644, 0.994981, 0, -0.994981, 0.1000644, 0, 0.52999973, -5.2700043)
+material_override = SubResource("StandardMaterial3D_dkotd")
+mesh = SubResource("CylinderMesh_p31sw")
+
+[node name="Closed barrel silhouette3" type="MeshInstance3D" parent="Traverse/Elevation01" unique_id=2054543316]
+transform = Transform3D(1, 0, 0, 0, 0.1000644, 0.994981, 0, -0.994981, 0.1000644, 2.55, 0.52999973, -5.2700043)
+material_override = SubResource("StandardMaterial3D_dkotd")
+mesh = SubResource("CylinderMesh_gvxck")
+
+[node name="VisualTip" type="Marker3D" parent="Traverse/Elevation01" unique_id=1546145017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5500004, 0.95879745, -10.550194)
+
+[node name="VisualTip2" type="Marker3D" parent="Traverse/Elevation01" unique_id=1701385094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7029899e-09, 0.95879745, -10.550194)
+
+[node name="VisualTip3" type="Marker3D" parent="Traverse/Elevation01" unique_id=384324909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5500002, 0.95879745, -10.550194)
+
+[node name="External turret cover" type="MeshInstance3D" parent="Traverse" unique_id=534892865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8000002, 0)
+material_override = SubResource("StandardMaterial3D_dkotd")
+mesh = SubResource("ArrayMesh_ynqy3")
+
+[node name="Upper plate on inert cover" type="MeshInstance3D" parent="Traverse" unique_id=134281890]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6400003, 1.0400009)
+material_override = SubResource("StandardMaterial3D_2102n")
+mesh = SubResource("ArrayMesh_r5dj3")
+
+[node name="Turret-side inspection plate" type="MeshInstance3D" parent="Traverse" unique_id=1897454285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1, 1.3483324, 0.10000229)
+material_override = SubResource("StandardMaterial3D_2102n")
+mesh = SubResource("BoxMesh_fg1jf")
+
+[node name="Turret-side inspection plate2" type="MeshInstance3D" parent="Traverse" unique_id=2057003380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 1.3483324, 0.10000229)
+material_override = SubResource("StandardMaterial3D_2102n")
+mesh = SubResource("BoxMesh_fkyyi")
