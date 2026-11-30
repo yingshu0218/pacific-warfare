@@ -33,6 +33,10 @@ func _ready() -> void:
 		_carrier_canvas_insert()
 	elif variant == "jp_kaga_203mm_rebuilt":
 		_kaga_casemate_exterior()
+	elif variant == "jp_nagato_410mm_rebuilt":
+		_nagato_twin_exterior()
+	elif variant == "jp_nagato_140mm_rebuilt":
+		_nagato_waist_exterior()
 
 func _group(parent: Node3D, tag: String) -> Node3D:
 	var result := Node3D.new()
@@ -280,3 +284,80 @@ func _kaga_skin_point(surface: SurfaceTool, ring: Vector3, angle: float, row: in
 	var rise: float = clampf(float(row - 3) * .34, -.32, 1.7)
 	surface.set_normal(Vector3(sin(angle), rise, -cos(angle)).normalized())
 	surface.add_vertex(Vector3(sin(angle) * ring.y, ring.x, .015 - cos(angle) * ring.z))
+
+func _nagato_twin_exterior() -> void:
+	# Late Nagato display envelope: broad shoulder, sloped brow and clipped
+	# after corners. Proportions are visual, not a mechanical reconstruction.
+	var foot := PackedVector2Array([
+		Vector2(-1.21,-1.39), Vector2(1.21,-1.39), Vector2(1.55,-.99),
+		Vector2(1.64,-.32), Vector2(1.60,1.04), Vector2(1.22,1.39),
+		Vector2(-1.22,1.39), Vector2(-1.60,1.04), Vector2(-1.64,-.32), Vector2(-1.55,-.99)])
+	var shoulder := PackedVector2Array([
+		Vector2(-1.12,-1.43), Vector2(1.12,-1.43), Vector2(1.48,-1.01),
+		Vector2(1.54,-.28), Vector2(1.51,1.04), Vector2(1.18,1.35),
+		Vector2(-1.18,1.35), Vector2(-1.51,1.04), Vector2(-1.54,-.28), Vector2(-1.48,-1.01)])
+	var roof := PackedVector2Array([
+		Vector2(-.99,-.79), Vector2(.99,-.79), Vector2(1.29,-.60),
+		Vector2(1.42,-.22), Vector2(1.39,.99), Vector2(1.12,1.22),
+		Vector2(-1.12,1.22), Vector2(-1.39,.99), Vector2(-1.42,-.22), Vector2(-1.29,-.60)])
+	_round(self,Vector3(0,.082,0),1.42,.164,steel)
+	_round(train_axis,Vector3(0,.191,0),1.33,.07,light)
+	_nagato_shell(train_axis, [foot, shoulder, roof], [.21,.77,1.22], "SlopedTurretShell")
+	# Rear roof plate and understated exterior panelling are an art treatment.
+	_box(train_axis, Vector3(0,1.255,.76), Vector3(1.91,.07,.65), steel)
+	for side: float in [-1.0, 1.0]:
+		_box(train_axis, Vector3(side*1.555,.57,.35), Vector3(.085,.35,.57), steel)
+		_box(train_axis, Vector3(side*.80,.58,1.379), Vector3(.44,.37,.052), steel)
+	elevation_axis.position = Vector3(0,.76,-1.28)
+	_nagato_tubes([-.48,.48], .25, .117, -3.88)
+
+func _nagato_waist_exterior() -> void:
+	# Low, broad insert under the deck edge, intentionally unlike Kaga's
+	# tall domed cover. Surrounding hull remains owned by the eventual host.
+	_round(self,Vector3(0,.029,.035),.48,.058,steel).scale.z = .82
+	var hood := _round(train_axis,Vector3(0,.182,.032),.48,.270,light,.95)
+	hood.name = "WaistShell"
+	hood.scale.z = .82
+	_round(train_axis,Vector3(0,.363,.032),.456,.114,light,.85).scale.z = .82
+	_round(train_axis,Vector3(0,.435,.032),.3876,.03,light,.97).scale.z = .82
+	_box(train_axis,Vector3(0,.238,-.333),Vector3(.35,.195,.043),dark)
+	elevation_axis.position = Vector3(0,.24,-.34)
+	_nagato_tubes([0.0], .108, .053, -1.34)
+
+func _nagato_shell(parent: Node3D, outlines: Array[PackedVector2Array], heights: Array[float], tag: String) -> void:
+	var skin := SurfaceTool.new()
+	skin.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides: int = outlines[0].size()
+	var inside := Vector3(0, (heights[0]+heights[-1])*.5, 0)
+	for level: int in range(outlines.size()-1):
+		for i: int in range(sides):
+			var k := (i+1)%sides
+			var a := _point(outlines[level][i],heights[level])
+			var b := _point(outlines[level][k],heights[level])
+			var c := _point(outlines[level+1][i],heights[level+1])
+			var d := _point(outlines[level+1][k],heights[level+1])
+			var n := (c-a).cross(b-a) + (c-b).cross(d-b)
+			var reverse: bool = n.dot((a+b+c+d)*.25-inside) < 0.0
+			n = (-n if reverse else n).normalized()
+			for v: Vector3 in ([a,c,b,b,c,d] if reverse else [a,b,c,b,d,c]):
+				skin.set_normal(n)
+				skin.add_vertex(v)
+	for i: int in range(sides):
+		var k := (i+1)%sides
+		for level: int in [0,outlines.size()-1]:
+			_triangle(skin,Vector3(0,heights[level],0),_point(outlines[level][i],heights[level]),
+				_point(outlines[level][k],heights[level]),inside)
+	_part(parent,skin.commit(),Vector3.ZERO,light).name = tag
+
+func _nagato_tubes(offsets: Array[float], fabric: float, tube: float, end: float) -> void:
+	var canvas := light.duplicate() as StandardMaterial3D
+	canvas.albedo_color = Color("9d9d97")
+	for x: float in offsets:
+		var cover := SphereMesh.new()
+		cover.radius = fabric
+		cover.height = fabric*2.
+		var hood := _part(elevation_axis,cover,Vector3(x,0,-fabric*.58),canvas)
+		hood.scale = Vector3(.87,.82,1.36)
+		_rod(elevation_axis,Vector3(x,0,-fabric*.8),Vector3(x,0,end*.35),tube*1.34,steel,.78)
+		_rod(elevation_axis,Vector3(x,0,end*.35),Vector3(x,0,end),tube,light,.68)
+		_tip(Vector3(x,0,end))

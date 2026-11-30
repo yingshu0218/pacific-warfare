@@ -46,3 +46,8 @@
 - 独立外观登记为 `jp_kaga_203mm_rebuilt`，原裁切件继续只存在于参考档，实际舰体的装配索引没有改。
 - [海军历史与遗产司 NH 75484 舰尾档案照](https://www.history.navy.mil/content/history/nhhc/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-75000/NH-75484.html)用于判断舰尾外观语境；[Fujimi 成品模型舰尾斜视](https://stat.ameba.jp/user_images/20150428/18/fujimi-co/a8/d1/j/o0800053413289873326.jpg)用于辨认可见罩壳的大形。后者为模型参考，不宣称得到实舰细节、测绘或装配证据。仅制作游戏用圆顶罩壳、凹位和外露轮廓，不包括舰壁或实际操作结构。
 - 仅验收独立预览；不改舰船，也不开展换装、战斗或数据调整。
+
+## 长门独立外观重建
+- 新增长门 41 厘米双联与 14 厘米单装舷炮两件游戏展示模型；保留旧裁切记录，未更改舰船场景或实际展品索引。
+- [1945 年长门原照 80-G-374671](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g370000/g374671c.htm)可辨前部主炮大形；以 [1944 年构型的 Fujimi 成品示例](https://high-geared.com/ijn-battleship-nagato1944-fujimi700-finished/)的第 03、04、07 图辅助看斜前、斜后及舷侧外观。采用主炮壳的低宽轮廓、斜前脸、帆布套和舷侧单装的低位半圆外形；不据成品示例推定 1945 年舷炮数量、位置或细节，不复刻武器内部。
+- 用 Godot 原生独立资产库检查两件的斜前与斜后外观、预览姿态及互相独立的实例。展示模型已复核，舰上适配与整批质检没有完成。
