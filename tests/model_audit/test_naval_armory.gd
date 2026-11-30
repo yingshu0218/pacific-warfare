@@ -86,12 +86,15 @@ func _verify_exhibit_index(shelf: Node3D) -> void:
 		root.add_child(model)
 		var observed: Dictionary = {}
 		for part: Node in model.find_children("*","Node3D",true,false):
-			if str(part.scene_file_path).contains("/shared_exterior/"):
+			if str(part.scene_file_path).begins_with("res://assets/naval/weapons/shared_exterior/") \
+					or str(part.scene_file_path).begins_with("res://assets/naval/weapons/armory/"):
 				observed[part.scene_file_path.get_file().get_basename()] = true
+		var expected_native: int = 0
 		for id: String in exhibit.mounted:
 			var art: Dictionary = assets[id]
 			expect(art.status != "study", "No study is counted as installed: " + id)
 			if art.mode == "native":
+				expected_native += 1
 				expect(observed.has(id), "Real exhibit uses the independent scene: " + id)
 			elif art.mode == "socket":
 				var visual: Node3D = model.visual
@@ -101,8 +104,7 @@ func _verify_exhibit_index(shelf: Node3D) -> void:
 				var path := NodePath("ArchiveGunPivots/" + str(art.station))
 				expect(model.scene_file_path == art.source and model.has_node(path),
 					"Exhibit source has the verified station: " + id)
-		if not observed.is_empty():
-			expect(observed.size() == exhibit.mounted.size(), "All actually placed shared scenes indexed")
+		expect(observed.size() == expected_native, "All actually placed shared scenes indexed")
 		for alias: String in exhibit.aliases:
 			for reference: bool in [false, true]:
 				shelf.reference_view.button_pressed = reference

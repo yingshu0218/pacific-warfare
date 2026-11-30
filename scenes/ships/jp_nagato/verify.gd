@@ -38,6 +38,29 @@ func _run() -> void:
 		if by_role != {"main":4,"secondary":16,"dedicated_aa":6}:
 			problems.append("Wrong exhibit role split: " + str(by_role))
 		for rig: Node3D in rigs:
+			var asset := rig.train.get_node_or_null("RebuiltExterior") as Node3D
+			checks += 1
+			if rig.role == "dedicated_aa":
+				if asset != null: problems.append("%s unrelated asset swapped" % str(rig.name))
+				continue
+			var wanted := "jp_nagato_410mm_rebuilt.tscn" if rig.role == "main" else "jp_nagato_140mm_rebuilt.tscn"
+			var profiles: int = 2 if rig.role == "main" else 1
+			checks += 4
+			if asset == null or not asset.scene_file_path.ends_with(wanted):
+				problems.append("%s no vetted cosmetic resource" % str(rig.name))
+				continue
+			if rig.train.get_child_count() != 2 or asset.find_children("*", "MeshInstance3D", true, false).size() < 2:
+				problems.append("%s missing or duplicate housing" % str(rig.name))
+			if rig.pitch.get_child_count() != profiles * 4 or rig.display_muzzles().size() != profiles:
+				problems.append("%s missing or duplicate visible profiles" % str(rig.name))
+			if asset.find_children("*", "PhysicsBody3D", true, false).size() != 0:
+				problems.append("%s unexpected physics object" % str(rig.name))
+		checks += 4
+		for obsolete: String in ["Faceted major display enclosure", "Flat major display roof",
+				"Inset curved decorative shield", "Closed broadside silhouette"]:
+			if ship.find_child(obsolete,true,false) != null:
+				problems.append("Obsolete rendered part remains: " + obsolete)
+		for rig: Node3D in rigs:
 			var housing: Node3D = rig.train.get_children().filter(func(n: Node) -> bool: return n != rig.pitch)[0]
 			var spar: Node3D = rig.pitch.get_child(0)
 			var idle_hull := ship.global_transform

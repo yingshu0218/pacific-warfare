@@ -1,6 +1,8 @@
 extends "res://scenes/ships/visual_study/archival_cruiser_art.gd"
 ## October 1944 archive exterior. Units are Godot art coordinates only.
 const GUN := preload("res://scripts/presentation/models/archive_gun_rig.gd")
+const MAIN_ART := preload("res://assets/naval/weapons/armory/jp_nagato_410mm_rebuilt.tscn")
+const CASEMATE_ART := preload("res://assets/naval/weapons/armory/jp_nagato_140mm_rebuilt.tscn")
 var gray: StandardMaterial3D
 var wood: StandardMaterial3D
 var light: StandardMaterial3D
@@ -314,15 +316,12 @@ func _build_casemates() -> void:
 			_box("Recessed casemate aperture",p+front*1.42,Vector3(.15,1.55,2.48),glass)
 			_spar("Casemate brow",p+Vector3(side*1.54,.88,-1.23),p+Vector3(side*1.54,.88,1.23),.18,_steel)
 			_box("Embedded gallery shelf",p+Vector3(side*.70,-.89,0),Vector3(1.76,.39,3.35),_steel)
-			var pivot: Vector3 = p+front*1.40
-			var start: int = _group.get_child_count()
-			_disc("Inset curved decorative shield",pivot,.64,.39,front,gray)
-			var moving: Array = _group.get_children().slice(start)
-			start = _group.get_child_count()
-			_disc("Closed broadside silhouette",pivot+front*1.53,.14,3.16,front,_steel)
-			var outline: Array = _group.get_children().slice(start)
-			GUN.attach(self,"Casemate%s%02d" % ["S" if side>0 else "P",i+1],
-				"secondary",pivot,pivot,front,moving,outline)
+			# Center the game-art insert slightly high in the aperture to keep
+			# its visible profile clear of the existing decorative deck rail.
+			var pivot: Vector3 = p+front*1.40+Vector3.UP*.42
+			_mount_cosmetic("Casemate%s%02d" % ["S" if side>0 else "P",i+1],
+				"secondary",pivot,front,CASEMATE_ART,Vector3(1.65,2.1,1.85),true)
+
 
 func _funnel() -> void:
 	var shell := SurfaceTool.new()
@@ -410,6 +409,9 @@ func _display_mount(id: String,role: String,p: Vector3,size: Vector3,rise: float
 	if size.x < 4.:
 		_pipe("Waist gallery ledge",p+Vector3.DOWN*.14,.24,1.39,1.39,1.,_upper)
 	_pipe("Stationary collar",p+Vector3.UP*rise*.5,rise,size.x*.42,size.x*.40,1.,gray)
+	if role == "main":
+		_mount_cosmetic(id,role,p+Vector3.UP*rise,front,MAIN_ART,Vector3(3.22,2.55,3.20),false)
+		return
 	var shape_start: int = _group.get_child_count()
 	var c := GCase.new()
 	c.center = p+Vector3.UP*(rise+size.y*.5)
@@ -417,15 +419,8 @@ func _display_mount(id: String,role: String,p: Vector3,size: Vector3,rise: float
 	c.height = size.y
 	c.length = size.z
 	c.front = front
-	if size.x > 4.:
-		_showcase_main_case(c)
-	else:
-		_case_shape(c)
+	_case_shape(c)
 	var side := Vector3(front.z,0,-front.x)
-	if size.x > 4.:
-		for j: float in [-1.,1.]:
-			_box("Low roof hatch",c.center+Vector3(j*size.x*.21,size.y*.508,size.z*.17),
-				Vector3(size.x*.115,.09,size.z*.15),_steel)
 	var body: Array = _group.get_children().slice(shape_start)
 	var barrel_start: int = _group.get_child_count()
 	var pivot := c.center + front*size.z*.24
@@ -441,34 +436,28 @@ func _display_mount(id: String,role: String,p: Vector3,size: Vector3,rise: float
 	var barrel: Array = _group.get_children().slice(barrel_start)
 	GUN.attach(self,id,role,p+Vector3.UP*rise,pivot,front,body,barrel)
 
-func _showcase_main_case(c: GCase) -> void:
-	var side := Vector3(c.front.z,0,-c.front.x)
-	var shell := SurfaceTool.new()
-	var top := SurfaceTool.new()
-	for surface: SurfaceTool in [shell,top]:
-		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-		surface.set_smooth_group(-1)
-	var lower := PackedVector2Array([Vector2(-.38,-.52),Vector2(.38,-.52),Vector2(.50,-.37),
-		Vector2(.50,.32),Vector2(.37,.52),Vector2(-.37,.52),Vector2(-.50,.32),Vector2(-.50,-.37)])
-	var upper := PackedVector2Array([Vector2(-.35,-.49),Vector2(.35,-.49),Vector2(.43,-.34),
-		Vector2(.45,.09),Vector2(.32,.26),Vector2(-.32,.26),Vector2(-.45,.09),Vector2(-.43,-.34)])
-	for i: int in range(lower.size()):
-		var j: int = (i+1)%lower.size()
-		var a: Vector3 = c.center+side*lower[i].x*c.width+c.front*lower[i].y*c.length-Vector3.UP*c.height*.50
-		var b: Vector3 = c.center+side*lower[j].x*c.width+c.front*lower[j].y*c.length-Vector3.UP*c.height*.50
-		var d: Vector3 = c.center+side*upper[i].x*c.width+c.front*upper[i].y*c.length+Vector3.UP*c.height*.50
-		var e: Vector3 = c.center+side*upper[j].x*c.width+c.front*upper[j].y*c.length+Vector3.UP*c.height*.50
-		_quad(shell,a,b,e,d,(a+b)*.5-c.center)
-		_tri(top,c.center+Vector3.UP*c.height*.5,d,e,Vector3.UP)
-		_tri(shell,c.center-Vector3.UP*c.height*.5,a,b,Vector3.DOWN)
-	_commit("Faceted major display enclosure",shell,_steel)
-	_commit("Flat major display roof",top,_steel)
-	for sign_dir: float in [-1.,1.]:
-		var p: Vector3 = c.center+side*sign_dir*c.width*.447+Vector3.UP*c.height*.22
-		_box("Low side sight recess",p-c.front*c.length*.10,Vector3(.12,.25,.82),glass)
-		_box("Side sight rain rim",p-c.front*c.length*.10+Vector3.UP*.19,Vector3(.17,.13,.96),_upper)
-		_spar("Casing lower edge",p-Vector3.UP*c.height*.61+c.front*c.length*.23,
-			p-Vector3.UP*c.height*.61-c.front*c.length*.36,.14,gray)
+func _mount_cosmetic(id: String,role: String,seat: Vector3,front: Vector3,
+		scene: PackedScene,presentation_scale: Vector3,recessed: bool) -> void:
+	# Use the existing gallery station and preview controller. Nothing here feeds gameplay.
+	var rig: Node3D = GUN.attach(self,id,role,seat,seat,front,[],[],true)
+	if rig == null:
+		return
+	var art: Node3D = scene.instantiate() as Node3D
+	art.name = "RebuiltExterior"
+	art.scale = presentation_scale
+	rig.train.add_child(art)
+	if recessed:
+		# Seat the insert against the host art's fixed aperture, not on a separate platform.
+		art.position = -art.elevation_axis.position * presentation_scale
+	var preview: Node3D = art.elevation_axis
+	rig.pitch.position = rig.train.to_local(preview.global_position)
+	rig.neutral_train_to_pitch = rig.pitch.position
+	for part: Node in preview.get_children():
+		part.reparent(rig.pitch,true)
+		if part is Marker3D:
+			rig.preview_tips.append(part)
+	preview.free()
+	rig.set_meta("rebuilt_exterior", art.scene_file_path)
 
 func _deck_seams() -> void:
 	var seams := SurfaceTool.new()
