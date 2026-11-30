@@ -19,10 +19,12 @@ func _run() -> void:
 	var mounted_shapes: int = 0
 	var hull_edges: Dictionary = {}
 	var silhouette := PackedVector3Array()
-	var fittings := model.get_node("Deck and aircraft silhouette") as Node3D
-	for node: Node in fittings.get_children():
+	# The gallery poses the existing display silhouettes under their pivots.
+	var pivots := model.get_node("ArchiveGunPivots") as Node3D
+	for node: Node in pivots.find_children("*","MeshInstance3D",true,false):
 		if str(node.name).begins_with("Closed twin-silhouette casing"):
 			mounted_shapes += 1
+	valid = _aircraft_display_has_clearance(model) and valid
 	for item: Node in model.find_children("*","MeshInstance3D",true,false):
 		var node := item as MeshInstance3D
 		var faces: PackedVector3Array = node.mesh.get_faces()
@@ -84,3 +86,39 @@ func _edge(a: Vector3, b: Vector3) -> String:
 	var p: String = str(a.snapped(Vector3.ONE*0.0001))
 	var q: String = str(b.snapped(Vector3.ONE*0.0001))
 	return p+"|"+q if p<q else q+"|"+p
+
+
+func _aircraft_display_has_clearance(model: Node3D) -> bool:
+	var tray := model.get_node("Visible aircraft platform") as Node3D
+	var aircraft := model.get_node("Parked aircraft silhouette") as Node3D
+	var casing := model.find_child("After casing",true,false) as MeshInstance3D
+	var lookout := model.find_child("After lookout",true,false) as MeshInstance3D
+	var panel := tray.get_node("AircraftTray") as MeshInstance3D
+	var center_float := aircraft.find_child("Stationary aircraft float",true,false) as MeshInstance3D
+	if casing == null or lookout == null or center_float == null:
+		return false
+	var platform: AABB = _span(panel)
+	var roof: AABB = _span(casing)
+	var float_box: AABB = _span(center_float)
+	if absf(platform.position.y-roof.end.y) > .02:
+		return false
+	if not (platform.position.z > roof.position.z and platform.end.z < _span(lookout).position.z):
+		return false
+	var pads: int = 0
+	for part: Node in tray.get_children():
+		if not str(part.name).begins_with("CradleContact"):
+			continue
+		pads += 1
+		var box: AABB = _span(part as MeshInstance3D)
+		if absf(box.end.y-float_box.position.y) > .012 or box.position.z < float_box.position.z 				or box.end.z > float_box.end.z:
+			return false
+	if pads != 2:
+		return false
+	for part: Node in aircraft.get_children():
+		var box: AABB = _span(part as MeshInstance3D)
+		if box.intersects(roof) or box.intersects(_span(lookout)) or box.end.z > platform.end.z:
+			return false
+	return true
+
+func _span(mesh: MeshInstance3D) -> AABB:
+	return mesh.global_transform * mesh.mesh.get_aabb()

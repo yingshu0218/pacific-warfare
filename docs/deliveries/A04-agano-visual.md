@@ -5,3 +5,10 @@
 - [美国海军造舰资料](https://www.history.navy.mil/research/library/online-reading-room/title-list-alphabetically/j/japanese-naval-shipbuilding.html) 用于舰名／舰级背景；[NPS 同级舰考古报告](https://www.npshistory.com/series/archeology/scrc/37/chap3.htm) 中平甲板、艏舷弧和球艏描述仅作同级外轮廓交叉参考，较晚的酒匂号照片不作为同舰配置来源。
 - 模型名义外廓约束 174.100 × 15.200 m、设计水线下 5.630 m。照片斜视、黑白，不是尺度／涂装测绘。遮蔽部分、小件和水下形状以及颜色是工作估值。停放机不指定型号，装备是纯静态外部视觉，未接正式观战或任何操作。
 - 入口 `res://scenes/ships/agano_1942/agano_viewer.tscn`，按 1–4 检视斜视、舷侧、俯视、全船（无水面）。以 `godot --headless --path . --script tests/model_audit/test_agano_rebuilt.gd` 复测；追加 `-- /tmp/agano.glb` 导出实际网格。Godot 4.7.2 实测 10,232 三角面，主体船体开边/非流形边为 0，四镜头全部顶点在框内。离线图来源于实际 Godot 网格，不是实时游戏截图。
+
+## 后部航空展示区贴合复查
+
+同机位的原版近景显示，停放机的浮筒和下部轮廓与既有甲板室几何相交。将停放机的静态托架移至模型原有甲板室上方的空位，加入薄台面、低轨和两处接触垫，断开的浮筒支撑重新接到机身轮廓。保留后桅、舱室和原设计的整体位置；不增加运动功能。这个落位只对游戏模型几何负责，不能用于推断佐世保照片里不清楚的具体落位或机型。
+
+没有加入其他独立展件：现有模型的中段与两舷有艇架、舱室和后部作业区，不用没有同舰位置证据的通用件覆盖这些形状。该次变更没有触及舰船数据与战斗配置。
+专项验证以现有展厅节点层级计数，并检查托架与浮筒两处接触、可见台面、以及停放机相对相邻两个舱室的外包络。复拍：`godot --path . --script res://tools/capture_agano_deck.gd -- /现有输出目录`。

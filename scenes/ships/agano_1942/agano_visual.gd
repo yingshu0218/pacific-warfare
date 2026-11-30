@@ -156,8 +156,6 @@ func _deck_layout() -> void:
 		_octagon("Duty launch",boat+Vector3.UP*0.57,2.04,0.82,6.83,0.68,_steel,0.87)
 		_octagon("Canvas cover",boat+Vector3.UP*0.99,1.66,0.18,5.53,0.62,_canvas)
 		_spar("Duty launch davit",boat+Vector3(side*-0.68,-0.45,1.73),boat+Vector3(side*0.63,1.63,2.05),0.153,_upper)
-		var rail_x: float = side*0.48
-		_spar("After deck track relief",Vector3(rail_x,7.87,17.5),Vector3(rail_x,7.92,41.3),0.084,_steel)
 		_octagon("After side platform",Vector3(side*5.16,7.71,31.2),2.40,0.76,3.73,0.61,_steel)
 	_spar("After lifting boom exterior",Vector3(0,13.0,33.0),Vector3(-5.52,11.1,40.5),0.22,_steel)
 	_spar("After lifting line",Vector3(0,17.2,33.20),Vector3(-5.49,11.1,40.5),0.076,_dark)
@@ -166,7 +164,23 @@ func _deck_layout() -> void:
 
 func _floatplane() -> void:
 	# A parked aircraft outline is visible in the period image; no type assigned.
-	var p := Vector3(0.5,8.12,29.82)
+	var previous_layer := _group
+	_group = _layer("Visible aircraft platform")
+	# Use the visible roof of the existing game casing, rather than the buried deck below.
+	var platform_z: float = 28.1
+	var top: float = 8.71
+	var tray_top: float = top + .12
+	_octagon("AircraftTray",Vector3(0,top+.055,platform_z),7.7,.13,6.35,.42,_deck)
+	for side: float in [-1.0,1.0]:
+		_box("TrayEdge", Vector3(side*3.69,tray_top+.035,platform_z),Vector3(.10,.072,5.65),_steel)
+		_box("DisplayTrack", Vector3(side*.44,tray_top+.038,platform_z),Vector3(.082,.078,5.76),_dark)
+	var rail_top: float = tray_top + .077
+	for z_off: float in [-1.55,1.55]:
+		_octagon("CradleSaddle",Vector3(0,rail_top+.073,platform_z+z_off),1.2,.15,.48,.105,_steel)
+		_box("CradleContact",Vector3(0,rail_top+.173,platform_z+z_off),Vector3(.45,.05,.36),_dark)
+	var cradle_top: float = rail_top + .198
+	_group = _layer("Parked aircraft silhouette")
+	var p := Vector3(0,cradle_top-.015,platform_z)
 	_octagon("Stationary aircraft float",p+Vector3(0,0.31,0),0.53,0.59,5.29,0.25,_steel,0.90)
 	_octagon("Stationary aircraft body",p+Vector3(0,1.68,0),0.75,0.72,5.40,0.36,_steel,0.89)
 	_octagon("Stationary aircraft wing outline",p+Vector3(0,1.79,-0.38),7.08,0.15,1.57,0.50,_upper,0.95)
@@ -176,7 +190,10 @@ func _floatplane() -> void:
 	for side: float in [-1.0,1.0]:
 		_octagon("Stationary aircraft outrigger",p+Vector3(side*2.35,0.94,-0.29),0.41,0.37,1.77,0.18,_steel)
 		_spar("Stationary aircraft outline stay",p+Vector3(side*2.35,0.98,-0.26),p+Vector3(side*2.24,1.73,-0.30),0.068,_steel)
-		_spar("Stationary aircraft float strut",p+Vector3(0,0.49,side*0.89),p+Vector3(0,1.65,side*0.58),0.119,_steel)
+		for dz: float in [-.83,.68]:
+			_spar("Stationary aircraft float stay",p+Vector3(side*.18,.48,dz+.12),
+				p+Vector3(side*.25,1.47,dz),.07,_steel)
+	_group = previous_layer
 
 
 func _rails() -> void:
