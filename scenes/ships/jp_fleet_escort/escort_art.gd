@@ -2,6 +2,7 @@ extends "res://scenes/ships/visual_study/archival_cruiser_art.gd"
 ## Photo-oriented exterior game asset, with inert gallery display poses.
 const GUN := preload("res://scripts/presentation/models/archive_gun_rig.gd")
 const FIT := preload("res://scripts/presentation/models/fitted_archive_exterior.gd")
+const AKIZUKI_DECK_COVER := preload("res://assets/naval/weapons/deck_display/jp_display_deck_quad_cover.tscn")
 const AKIZUKI_MAIN := preload("res://assets/naval/weapons/armory/jp_type98_100mm_twin_enclosed.tscn")
 @export var cruiser := true
 
@@ -154,13 +155,34 @@ func _build_akizuki() -> void:
 	_signal_mast(24.9,7.02,16.71,2.01,1.35)
 	_spar("Slender signal line",Vector3(0,22.8,-10.7),Vector3(0,16,25.6),.031,cap)
 	for sig: float in [-1.,1.]:
-		_display_mount("WaistDisplay%d" % (1 if sig>0 else 2),"dedicated_aa",Vector3(sig*3.71,6.1,7.3),Vector3(1.58,.82,1.58),.34,Vector3(sig,0,0),2)
+		_display_mount("WaistDisplay%d" % (1 if sig>0 else 2),"dedicated_aa",Vector3(sig*3.71,_deck_height(7.3),7.3),Vector3(1.58,.82,1.58),.46,Vector3(sig,0,0),2)
 	_group = _layer("Work boats and central weather cover")
-	_octagon("Midship low closed box",Vector3(0,5.21,10.5),4.23,1.52,3.61,.85,gray)
+	_add_akizuki_deck_cover()
 	for sig: float in [-1.,1.]:
 		_boat(Vector3(sig*4.25,7.90,-2.9),1.68,5.42)
 		_spar("Boat davit",Vector3(sig*4.65,5.5,-5),Vector3(sig*5.11,9.,-5),.21,_steel)
 		_spar("Boat davit",Vector3(sig*4.65,5.5,-.82),Vector3(sig*5.11,9.,-.82),.21,_steel)
+
+func _add_akizuki_deck_cover() -> void:
+	# Coordinates describe the existing game deck. This is a sealed exterior prop, not historical fit data.
+	var z: float = 8.15
+	var near: float = _deck_height(z - 1.15)
+	var far: float = _deck_height(z + 1.15)
+	var shoe_top: float = maxf(near,far) + .06
+	var shoe_bottom: float = minf(near,far) - .01
+	_octagon("AkizukiDeckShoe", Vector3(0,(shoe_top+shoe_bottom)*.5,z), 2.1,
+		shoe_top-shoe_bottom,2.3,.25,gray)
+	var prop := AKIZUKI_DECK_COVER.instantiate() as Node3D
+	prop.name = "AkizukiSealedDeckCover"
+	prop.position = Vector3(0,shoe_top,z)
+	prop.scale = Vector3(.90,1.14,1.14)
+	_group.add_child(prop)
+	for node: Node in prop.find_children("*","MeshInstance3D",true,false):
+		var m := node as MeshInstance3D
+		var mat := m.material_override.duplicate() as StandardMaterial3D
+		mat.albedo_color = mat.albedo_color.lerp(_steel.albedo_color,.45).darkened(.09)
+		m.material_override = mat
+
 
 func _signal_mast(z: float,foot: float,top: float,yard: float,spread: float) -> void:
 	var tip := Vector3(0,top,z+.65)

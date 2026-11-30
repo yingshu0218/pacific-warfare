@@ -24,6 +24,13 @@ func _run() -> void:
 			problems.append(id + " wrong rig count")
 		if ship.find_children("*","MeshInstance3D",true,false).size() < 200:
 			problems.append(id + " exterior missing")
+		if id == "akizuki":
+			checks += 8
+			problems.append_array(_check_akizuki_deck(ship, pivots))
+		else:
+			checks += 1
+			if not ship.find_children("AkizukiSealedDeckCover","Node3D",true,false).is_empty():
+				problems.append("Tone must not inherit the Akizuki deck art")
 		for rig: Node3D in rigs:
 			var housing: Node3D = rig.train.get_children().filter(func(n: Node) -> bool: return n != rig.pitch)[0]
 			var spar: Node3D = rig.pitch.get_child(0)
@@ -50,3 +57,46 @@ func _run() -> void:
 		push_error(msg)
 	print("JP_ESCORT checks=",checks," failures=",problems.size())
 	quit(1 if not problems.is_empty() else 0)
+
+
+func _check_akizuki_deck(ship: Node3D, pivots: Node) -> Array[String]:
+	var issues: Array[String] = []
+	var prop := ship.find_child("AkizukiSealedDeckCover",true,false) as Node3D
+	var shoe := ship.find_child("AkizukiDeckShoe",true,false) as MeshInstance3D
+	if prop == null or shoe == null:
+		issues.append("Akizuki visual deck shoe or cover missing")
+		return issues
+	if not prop.get_meta("display_only",false) or not prop.scene_file_path.ends_with("/jp_display_deck_quad_cover.tscn"):
+		issues.append("Akizuki should use the shared inert gallery exterior")
+	var bounds := _visual_bounds(prop)
+	var slab: AABB = shoe.global_transform * shoe.mesh.get_aabb()
+	if absf(bounds.position.y - slab.end.y) > .02 or slab.position.y > ship._deck_height(slab.end.z):
+		issues.append("Akizuki cover or foundation is not in contact with the game deck")
+	for i: int in [1,2]:
+		var rig := pivots.get_node("WaistDisplay%d" % i) as Node3D
+		var local_at: Vector3 = ship.to_local(rig.global_position)
+		if not is_equal_approx(local_at.y - .46, ship._deck_height(local_at.z)):
+			issues.append("Akizuki waist display is not seated on the weather deck")
+		if bounds.intersects(_visual_bounds(rig)):
+			issues.append("Deck cover overlaps a neighboring display at rest")
+		var clears_cover := true
+		for yaw: float in [-.35, .35]:
+			for pitch: float in [0.0, .23]:
+				rig.pose(yaw,pitch)
+				clears_cover = clears_cover and not bounds.intersects(_visual_bounds(rig))
+		rig.pose(0,0)
+		if not clears_cover:
+			issues.append("Deck cover overlaps the neighboring gallery pose")
+	return issues
+
+func _visual_bounds(prop: Node3D) -> AABB:
+	var started := false
+	var box := AABB()
+	for node: Node in prop.find_children("*","MeshInstance3D",true,false):
+		var inst := node as MeshInstance3D
+		if inst.mesh == null:
+			continue
+		var at: AABB = inst.global_transform * inst.mesh.get_aabb()
+		box = box.merge(at) if started else at
+		started = true
+	return box
