@@ -90,12 +90,24 @@ func _destroyer_exterior() -> void:
 		_tip(Vector3(x,0,-1.71))
 
 func _deck_shield_exterior() -> void:
-	# Generic opaque late-war deck-equipment silhouette. No openings, tubes,
-	# stations, functional pivots or identifiable launcher hardware are modeled.
-	_round(self,Vector3(0,.085,0),.71,.17,steel).scale.z = 1.45
-	_silhouette(train_axis,[
-		_outline(.75,-.99,1.04,.18,.26),
-		_outline(.72,-.98,1.01,.17,.25),
-		_outline(.57,-.55,.75,.15,.21)
-	], [.17,.55,.74])
-	_box(train_axis,Vector3(0,.748,.37),Vector3(.64,.025,.34),steel)
+	# Fictional weatherproof deck dressing. Solid silhouette and cosmetic
+	# seams only: not a weapon, and not associated with a host station.
+	_box(self, Vector3(0., .058, 0.), Vector3(1.29, .116, 1.82), steel)
+	_silhouette(self, [
+		_outline(.62, -.90, .90, .13, .13),
+		_outline(.70, -.96, .96, .19, .19),
+		_outline(.63, -.89, .89, .20, .20),
+		_outline(.39, -.69, .69, .18, .18)
+	], [.093, .29, .43, .66])
+	for z: float in [-.40, .40]:
+		_box(self, Vector3(0., .668, z), Vector3(.69, .025, .058), steel)
+		for side: float in [-1., 1.]:
+			var tab := BoxMesh.new()
+			tab.size = Vector3(.29, .032, .06)
+			var strap := _part(self, tab, Vector3(side * .472, .585, z), steel)
+			strap.rotation.z = -side * .77
+	for side: float in [-1., 1.]:
+		_box(self, Vector3(side * .694, .284, 0.), Vector3(.036, .115, .25), steel)
+	# A scenery prop doesn't expose the armory pose controls.
+	remove_child(train_axis)
+	train_axis.free()

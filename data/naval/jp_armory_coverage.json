@@ -172,5 +172,35 @@
       "source": "https://www.fujimimokei.com/item/items/4968728433974/sp/",
       "note": "利根1944年10月资料支持单装大类，复用现有独立外观；不认作游戏1942舰桥双联旧件，不提供位置。"
     }
+  ],
+  "game_display_choices": [
+    {
+      "reference": "jp_tone_waist_twin_gallery",
+      "asset": "jp_type89_a1_kai1_tone_late",
+      "title": "利根舷侧｜1944 独立外观",
+      "use": "confirmed_late_art",
+      "note": "展厅采用已做的 1944 年外观。它不是 1942 旧展位的替代件。"
+    },
+    {
+      "reference": "jp_tone_bridge_twin_gallery",
+      "asset": "jp_type96_25mm_twin_rebuilt",
+      "title": "利根舰桥轻炮｜通用双联对照",
+      "use": "generic_comparison",
+      "note": "展示通用双联的游戏外观。利根 1942 年桥侧子型仍未确认，不将此件归入本舰配置。"
+    },
+    {
+      "reference": "jp_shokaku_type96_smoke",
+      "asset": "jp_type96_carrier_low_smoke_shield",
+      "title": "翔鹤小炮罩｜通用低罩对照",
+      "use": "generic_comparison",
+      "note": "展示航母三联低罩的游戏外观，具体翔鹤罩型未确认，不将此件归入本舰配置。"
+    },
+    {
+      "reference": "jp_destroyer_deck_tubes_shielded",
+      "asset": "jp_destroyer_deck_shield_rebuilt",
+      "title": "驱逐舰甲板｜封闭装饰罩",
+      "use": "scenery_only",
+      "note": "只作为封闭的甲板装饰。无可动装置，不替代旧展件或任何武装。"
+    }
   ]
 }

@@ -14,6 +14,7 @@ func run_test() -> void:
 	_verify_jp_coverage(shelf)
 	_verify_kaga_rebuild(shelf)
 	_verify_kongo_exterior(shelf)
+	_verify_jp_display_choices(shelf)
 	for i: int in range(shelf.catalog.size()):
 		var row: Dictionary = shelf.catalog[i]
 		var id: String = row.id
@@ -202,3 +203,38 @@ func _verify_kongo_exterior(shelf: Node3D) -> void:
 	for ship: Dictionary in actual:
 		expect(not id in ship.mounted, "New standalone art does not change host configuration")
 	shelf.search.text_changed.emit("")
+
+
+func _verify_jp_display_choices(shelf: Node3D) -> void:
+	var registry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/naval/jp_armory_coverage.json"))
+	var original: Dictionary = {}
+	for row: Dictionary in registry.archive_review:
+		if row.review != "standalone_available":
+			original[row.reference] = row.asset
+	shelf.search.text = "not a model"
+	shelf._filter(shelf.search.text)
+	shelf.jp_review_view.button_pressed = true
+	expect(shelf.search.text.is_empty() and shelf.results.size() == 4 and shelf.list.item_count == 4,
+		"Review switch opens the four game choices without inheriting stale search")
+	var seen: Dictionary = {}
+	for index: int in shelf.results:
+		var art: Dictionary = shelf.catalog[index]
+		var choice: Dictionary = shelf.jp_review.get(art.id, {})
+		expect(not choice.is_empty() and shelf.is_rebuilt(art), "Only original standalone art enters the game review")
+		expect(original.get(choice.reference) == art.id and not seen.has(choice.reference),
+			"Each unresolved historical record has one explicit game choice")
+		expect(not choice.has("mounted") and not choice.has("station"), "Review choice cannot assert mounting")
+		seen[choice.reference] = true
+		expect(shelf.select_asset(index) and shelf.status.text.contains(choice.note),
+			"User can select the game model and read the exact status")
+		if choice.use == "scenery_only":
+			expect(not shelf.yaw.editable and not shelf.pitch.editable and shelf.current.visible_tips.is_empty(),
+				"Decorative case has no weapon axes or visual tips")
+	expect(seen.size() == original.size(), "No missing or silently promoted historical records")
+	shelf._filter("翔鹤")
+	expect(shelf.results.size() == 1 and shelf.catalog[shelf.results[0]].id == "jp_type96_carrier_low_smoke_shield",
+		"Review search matches the case label")
+	shelf.reference_view.button_pressed = true
+	expect(not shelf.jp_review_view.button_pressed, "Legacy reference view and game review are exclusive")
+	shelf.reference_view.button_pressed = false
+	shelf._filter("")

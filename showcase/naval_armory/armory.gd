@@ -2,10 +2,12 @@ extends Node3D
 ## Standalone browse-and-pose scene, not part of a ship or a battle.
 const CATALOG := "res://data/naval/armory_catalog.json"
 const EXHIBITS := "res://data/naval/armory_exhibits.json"
+const JP_REVIEW := "res://data/naval/jp_armory_coverage.json"
 const FONT := preload("res://assets/fonts/NotoSansCJKsc-Regular.otf")
 const GROUPS := {"main":"主炮","secondary":"副炮","dual":"两用炮","aa":"防空炮","deck_equipment":"甲板武装外观"}
 var catalog: Array[Dictionary] = []
 var exhibit_sets: Dictionary = {}
+var jp_review: Dictionary = {}
 var results: Array[int] = []
 var current: Node3D
 var current_index: int = -1
@@ -14,6 +16,7 @@ var model_frame: Node3D
 var list: ItemList
 var search: LineEdit
 var reference_view: CheckButton
+var jp_review_view: CheckButton
 var count_label: Label
 var status: Label
 var yaw: HSlider
@@ -29,6 +32,10 @@ func _ready() -> void:
 		for exhibit: Dictionary in exhibits:
 			for alias: String in exhibit.aliases:
 				exhibit_sets[alias.to_lower()] = exhibit.mounted
+	var review: Variant = JSON.parse_string(FileAccess.get_file_as_string(JP_REVIEW))
+	if review is Dictionary:
+		for choice: Dictionary in review.get("game_display_choices", []):
+			jp_review[choice.asset] = choice
 	model_frame = Node3D.new()
 	model_frame.name = "StandalonePreview"
 	add_child(model_frame)
@@ -91,8 +98,13 @@ func _build_ui() -> void:
 	reference_view = CheckButton.new()
 	reference_view.text = "切到旧件参考档"
 	reference_view.tooltip_text = "裁切件与研究候选只用于比对，不得换装"
-	reference_view.toggled.connect(func(_enabled: bool) -> void: _filter(search.text))
+	reference_view.toggled.connect(_set_reference_view)
 	column.add_child(reference_view)
+	jp_review_view = CheckButton.new()
+	jp_review_view.text = "日军独立外观 · 收尾对照"
+	jp_review_view.tooltip_text = "只看本批复用外观和装饰；不等于换装验收"
+	jp_review_view.toggled.connect(_set_jp_review_view)
+	column.add_child(jp_review_view)
 	count_label = Label.new()
 	column.add_child(count_label)
 	search = LineEdit.new()
@@ -110,6 +122,19 @@ func _build_ui() -> void:
 	column.add_child(status)
 	yaw = _slider(column,"预览回转",-28,28)
 	pitch = _slider(column,"预览俯仰",-3,20)
+
+func _set_reference_view(enabled: bool) -> void:
+	if enabled:
+		jp_review_view.set_pressed_no_signal(false)
+	_filter(search.text)
+
+
+func _set_jp_review_view(enabled: bool) -> void:
+	if enabled:
+		reference_view.set_pressed_no_signal(false)
+		search.clear()
+	_filter(search.text)
+
 
 func _slider(parent: VBoxContainer, name_: String, least: float, most: float) -> HSlider:
 	var label := Label.new()
@@ -136,17 +161,20 @@ func _filter(value: String) -> void:
 		var row: Dictionary = catalog[i]
 		if is_rebuilt(row) == reference_view.button_pressed:
 			continue
-		if mounted is Array:
+		var choice: Dictionary = jp_review.get(row.id, {})
+		if jp_review_view.button_pressed and choice.is_empty():
+			continue
+		if mounted is Array and not jp_review_view.button_pressed:
 			if row.id not in mounted:
 				continue
-		elif not query.is_empty() and not ("%s %s %s" % [row.id,row.label,GROUPS[row.category]]).to_lower().contains(query):
+		elif not query.is_empty() and not ("%s %s %s %s" % [row.id,row.label,GROUPS[row.category],choice.get("title","")]).to_lower().contains(query):
 			continue
 		results.append(i)
-		list.add_item(str(row.label))
+		list.add_item(str(choice.title) if jp_review_view.button_pressed else str(row.label))
 		if i == current_index:
 			list.select(list.item_count-1)
 	count_label.text = ("%s · %d 件" % [
-		"参考档｜禁止换装" if reference_view.button_pressed else "重建外观｜未做换装验收",
+		"收尾对照｜不改舰上配置" if jp_review_view.button_pressed else ("参考档｜禁止换装" if reference_view.button_pressed else "重建外观｜未做换装验收"),
 		results.size()])
 	if not results.has(current_index):
 		if results.is_empty():
@@ -160,6 +188,8 @@ func _filter(value: String) -> void:
 		else:
 			select_asset(results[0])
 			list.select(0)
+	else:
+		_update_status(catalog[current_index])
 
 func select_asset(index: int) -> bool:
 	if index < 0 or index >= catalog.size():
@@ -175,8 +205,7 @@ func select_asset(index: int) -> bool:
 	current = packed.instantiate() as Node3D
 	model_frame.add_child(current)
 	current_index = index
-	var note: String = "重建外观，未做换装验收" if is_rebuilt(row) else ("研究候选，不得换装" if row.status == "study" else "旧件，只作比对，不得换装")
-	status.text = "%s\n%s · %s" % [str(row.label),str(GROUPS[row.category]),note]
+	_update_status(row)
 	var span := _bounds(current)
 	var center: Vector3 = span.get_center()
 	var largest: float = maxf(.20,span.size.length())
@@ -192,8 +221,19 @@ func select_asset(index: int) -> bool:
 	pitch.editable = train != null and int(row.tips)>0
 	return true
 
+func _update_status(row: Dictionary) -> void:
+	var choice: Dictionary = jp_review.get(row.id, {})
+	if jp_review_view.button_pressed and not choice.is_empty():
+		status.text = "%s\n%s" % [choice.title, choice.note]
+		return
+	var note: String = "重建外观，未做换装验收" if is_rebuilt(row) else ("研究候选，不得换装" if row.status == "study" else "旧件，只作比对，不得换装")
+	if choice.get("use") == "scenery_only":
+		note = "纯装饰，不可作为武装换装"
+	status.text = "%s\n%s · %s" % [str(row.label), str(GROUPS[row.category]), note]
+
+
 func _pose(_value: float) -> void:
-	if current == null:
+	if current == null or current.get_node_or_null("Traverse") == null:
 		return
 	if current.has_method("preview_pose"):
 		current.preview_pose(deg_to_rad(yaw.value),deg_to_rad(pitch.value))
