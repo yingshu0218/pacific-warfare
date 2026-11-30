@@ -8,6 +8,7 @@ const IOWA_SCENE: PackedScene = preload("res://assets/naval/models/us_iowa_1944/
 @export_enum("jp_yamato_1944_04", "us_iowa_bb61_1944_12_28") var model_id: String = "jp_yamato_1944_04"
 
 @export var use_archive_sister_shell: bool = false
+@export var use_yamato_final_gallery_fit: bool = false
 
 var archive_refit_preview: bool = false
 
@@ -27,13 +28,15 @@ func _ready() -> void:
 
 func _build_yamato() -> void:
 	var factory: Script = YAMATO_BUILDER
-	if use_archive_sister_shell:
+	if use_yamato_final_gallery_fit:
+		factory = load("res://scenes/ships/yamato_class_archive/yamato_final_gallery_builder.gd") as Script
+	elif use_archive_sister_shell:
 		factory = load("res://scenes/ships/yamato_class_archive/yamato_gallery_builder.gd") as Script
 	_builder = factory.new() as Node3D
 	_builder.name = "YamatoModelBuilder"
 	add_child(_builder)
 	model_root = _builder.build_ship() as Node3D
-	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/yamato_1944_mounts.json"))
+	var layout: Dictionary = _builder.mount_layout_data()
 	var profiles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/weapon_profiles.json"))
 	for entry: Dictionary in _builder.weapons:
 		var mount: WeaponMount = entry.pivot as WeaponMount

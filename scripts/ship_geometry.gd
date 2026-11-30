@@ -583,8 +583,11 @@ func mount(pos: Vector3, heading: float, small: bool, count: int, secondary: boo
 	weapon.rotation.y = heading
 	weapons.append({"pivot": weapon,"foundation":foundation,"station_id":station_id})
 
+func mount_layout_data() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/yamato_1944_mounts.json"))
+
 func load_mount_layout() -> void:
-	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/yamato_1944_mounts.json"))
+	var layout: Dictionary = mount_layout_data()
 	for entry: Dictionary in layout.mounts:
 		var coordinates: Array = entry.position
 		var pos: Vector3 = Vector3(coordinates[0],coordinates[1],coordinates[2])

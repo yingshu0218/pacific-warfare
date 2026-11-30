@@ -66,7 +66,7 @@ func _run() -> void:
 	var sample3: Vector2 = camera.unproject_position(Vector3(150.0,0.0,850.0))
 	var sample4: Vector2 = camera.unproject_position(Vector3(250.0,0.0,850.0))
 	_check(is_equal_approx(sample.distance_to(sample2),sample3.distance_to(sample4)),"100 m scale differs across chart")
-	_check(_at_least_matches(by_id,["jp_yamato_1944_04","jpnew_musashi"]),"Yamato-class longitudinal parity")
+	_check(_at_least_matches(by_id,["jp_yamato_1945_04","jpnew_musashi"]),"Yamato-class longitudinal parity")
 	if not save_to.is_empty():
 		var file: FileAccess = FileAccess.open(save_to.path_join(REPORT),FileAccess.WRITE)
 		_check(file!=null,"Cannot write report")

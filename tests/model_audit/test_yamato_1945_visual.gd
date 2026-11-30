@@ -1,0 +1,39 @@
+extends "res://tests/fixtures/combat_test.gd"
+
+const CATALOGUE := "res://data/visual_catalogs/all_exteriors.json"
+const SCENE_1944 := preload("res://scenes/ships/yamato_class_archive/yamato_gallery_1944.tscn")
+const SCENE_1945 := preload("res://scenes/ships/yamato_class_archive/yamato_gallery_1945.tscn")
+
+func run_test() -> void:
+	var earlier := SCENE_1944.instantiate() as CapitalShipAdapter
+	var final_fit := SCENE_1945.instantiate() as CapitalShipAdapter
+	root.add_child(earlier)
+	root.add_child(final_fit)
+	var hull := final_fit.model_root.get_node_or_null("Hull") as Node3D
+	expect(hull != null, "The late fit retains a distinct full hull")
+	expect(final_fit.model_root.get_meta("configuration_date") == "1945-04", "1945 scene carries a matching configuration")
+	expect(not earlier.model_root.has_meta("configuration_date"), "1944 study retains the original scene")
+	expect(earlier.mount_sockets().size() == 39 and final_fit.mount_sockets().size() == 31, "Early single mounts remain only in the old scene; the final scene uses separate decorative art")
+	var n: int = 0
+	for section: Node in hull.get_children():
+		if not str(section.name).begins_with("FinalDeckCups"):
+			continue
+		for item: Node3D in section.get_children():
+			expect(absf(item.position.y - final_fit._builder.deck_surface_height(item.position.z)) < 0.001, "%s seats on its deck section" % item.name)
+			expect(absf(item.position.x) < final_fit._builder.hull_width(item.position.z), "%s has an inboard attachment" % item.name)
+			n += 1
+	expect(n == 22, "Both sides and afterdeck have the late visual treatment")
+	for id: String in ["main_02", "main_03"]:
+		var turret: Node3D = final_fit.mount_visuals[id].train_axis
+		var fitting: Node3D = turret.get_node_or_null("FinalRoofFittings") as Node3D
+		expect(fitting != null and fitting.get_child_count() == 2, "%s has a roof pair" % id)
+		var start: Vector3 = (fitting.get_child(0) as Node3D).global_position
+		expect(final_fit.apply_weapon_state(id, {"train_rad":0.18,"elevation_rad":0.12}), "%s keeps its inherited visual rig" % id)
+		expect(not start.is_equal_approx((fitting.get_child(0) as Node3D).global_position), "%s detail follows the turret art, not the base or elevation pivot" % id)
+	var catalogue: Array = JSON.parse_string(FileAccess.get_file_as_string(CATALOGUE))
+	var final_rows: Array = catalogue.filter(func(row: Dictionary) -> bool: return row.label == "大和号")
+	expect(final_rows.size() == 1 and final_rows[0].scene == SCENE_1945.resource_path and ConfigurationLabel.format_year(final_rows[0].date) == "配置年份：1945 年", "Archive scene and label switch together")
+	expect(final_fit.find_children("*", "CollisionObject3D", true, false).is_empty(), "The exhibit does not add physical colliders")
+	final_fit.free()
+	earlier.free()
+	finish("Yamato 1945 exterior")
