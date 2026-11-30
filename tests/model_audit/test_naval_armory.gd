@@ -11,6 +11,7 @@ func run_test() -> void:
 	var paths: Dictionary = {}
 	var novel: int = 0
 	_verify_quality_gate(shelf)
+	_verify_kaga_rebuild(shelf)
 	for i: int in range(shelf.catalog.size()):
 		var row: Dictionary = shelf.catalog[i]
 		var id: String = row.id
@@ -146,3 +147,15 @@ func _verify_quality_gate(shelf: Node3D) -> void:
 				"Old model has reference status and cannot preview through the rebuilt view")
 	shelf.search.text_changed.emit("")
 
+
+
+func _verify_kaga_rebuild(shelf: Node3D) -> void:
+	shelf.search.text_changed.emit("jp_kaga_203mm_rebuilt")
+	expect(shelf.results.size() == 1 and shelf.current != null, "Kaga rebuilt art opens in rebuilt view")
+	if shelf.current != null:
+		expect(shelf.current.has_node("RecessedFascia") and shelf.current.has_node("DarkRecess"),
+			"Kaga has separate exterior surround and shaded recess")
+		expect(shelf.current.get_node("RecessedFascia").mesh is ArrayMesh, "Kaga fascia is independent mesh")
+	shelf.search.text_changed.emit("jp_kaga_203mm_casemate")
+	expect(shelf.results.is_empty() and shelf.current == null, "Kaga original remains reference-only")
+	shelf.search.text_changed.emit("")

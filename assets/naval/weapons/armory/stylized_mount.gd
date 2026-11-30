@@ -31,6 +31,8 @@ func _ready() -> void:
 		_us_carrier_pedestal(true)
 	elif variant == "jp_carrier_203mm_canvas_casemate":
 		_carrier_canvas_insert()
+	elif variant == "jp_kaga_203mm_rebuilt":
+		_kaga_casemate_exterior()
 
 func _group(parent: Node3D, tag: String) -> Node3D:
 	var result := Node3D.new()
@@ -232,3 +234,49 @@ func _carrier_canvas_insert() -> void:
 	canvas.scale.x = .91
 	_rod(elevation_axis,Vector3(0,0,-.52),Vector3(0,0,-2.74),.104,light,.77)
 	_tip(Vector3(0,0,-2.74))
+
+func _kaga_casemate_exterior() -> void:
+	# Stylized display insert from the Fujimi finished model's stern quarter.
+	# Only visible silhouettes: domed cover, its narrow opening and the short
+	# transition into the silhouette. None of these meshes are hull structure.
+	var skin := SurfaceTool.new()
+	skin.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings: Array[Vector3] = [
+		Vector3(.00, .41, .34), Vector3(.085, .50, .38), Vector3(.16, .50, .39),
+		Vector3(.62, .48, .38), Vector3(.72, .445, .35), Vector3(.84, .36, .29),
+		Vector3(.92, .24, .20), Vector3(.976, .11, .095), Vector3(.99, .001, .001)]
+	const SLICES: int = 60
+	for row: int in range(rings.size() - 1):
+		var lo: Vector3 = rings[row]
+		var hi: Vector3 = rings[row + 1]
+		for i: int in range(SLICES):
+			# The narrow slot at the front does not cut through the roof or sill.
+			if row == 2 and (i < 4 or i >= SLICES - 4):
+				continue
+			var a: float = TAU * float(i) / SLICES
+			var b: float = TAU * float(i + 1) / SLICES
+			_kaga_skin_point(skin, lo, a, row)
+			_kaga_skin_point(skin, lo, b, row)
+			_kaga_skin_point(skin, hi, a, row + 1)
+			_kaga_skin_point(skin, hi, a, row + 1)
+			_kaga_skin_point(skin, lo, b, row)
+			_kaga_skin_point(skin, hi, b, row + 1)
+	var fascia := light.duplicate() as StandardMaterial3D
+	fascia.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_part(self, skin.commit(), Vector3.ZERO, fascia).name = "RecessedFascia"
+	_round(self, Vector3(0, .015, .02), .42, .03, steel).scale.z = .83
+	# A shaded solid backdrop reads as an exterior recess at exhibition scale.
+	var backing := _round(self, Vector3(0, .395, .02), .36, .51, dark)
+	backing.scale.z = .76
+	backing.name = "DarkRecess"
+	elevation_axis.position = Vector3(0, .405, -.33)
+	var cuff := _round(elevation_axis, Vector3(0, 0, -.105), .132, .25, steel, .69)
+	cuff.rotation.x = -PI * .5
+	cuff.name = "ExteriorCollar"
+	_rod(elevation_axis, Vector3(0, 0, -.13), Vector3(0, 0, -1.68), .095, light, .62)
+	_tip(Vector3(0, 0, -1.68))
+
+func _kaga_skin_point(surface: SurfaceTool, ring: Vector3, angle: float, row: int) -> void:
+	var rise: float = clampf(float(row - 3) * .34, -.32, 1.7)
+	surface.set_normal(Vector3(sin(angle), rise, -cos(angle)).normalized())
+	surface.add_vertex(Vector3(sin(angle) * ring.y, ring.x, .015 - cos(angle) * ring.z))
