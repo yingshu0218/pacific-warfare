@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ships/yukikaze/yukikaze.tscn" id="1"]
+[ext_resource type="Script" path="res://showcase/archive_gallery/ships/yukikaze_exterior.gd" id="2"]
+
+[node name="YukikazeArchive" instance=ExtResource("1")]
+
+[node name="ArchiveExteriorSwap" type="Node" parent="."]
+script = ExtResource("2")

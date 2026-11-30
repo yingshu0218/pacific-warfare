@@ -1,5 +1,6 @@
 extends SceneTree
 const GALLERY := preload("res://showcase/archive_gallery/viewer.tscn")
+const STOCK_YUKIKAZE := preload("res://scenes/ships/yukikaze/yukikaze.tscn")
 const EMPTY: Array[String] = ["enterprise","independence","casablanca","akagi","zuiho","taiyo",
 	"saratoga","hornet","usfleet_yorktown","usfleet_lexington","usfleet_wasp"]
 var errors: int = 0
@@ -37,6 +38,8 @@ func _run() -> void:
 				_check(rig.train.get_child_count() == 2 and int(part.barrels) == 2,
 					"No duplicated legacy shell; two display profiles")
 			_check(count == (5 if entry.id == "takao" else 4), "All original exhibit slots retained")
+		if entry.id == "jp_yukikaze_1942_06":
+			_check_yukikaze(gallery.model, rows)
 		if entry.id == "jpnew_musashi":
 			_check(rows.size()==29, "Musashi October art exposes every modeled display station")
 		_check(rows.is_empty() == (str(entry.id) in EMPTY), str(entry.id) + " correct gun availability")
@@ -94,11 +97,38 @@ func _run() -> void:
 		_check(rows[1].pose == Vector2.ZERO and first_pose.length() > .001, "Gallery edit changes one selection")
 		panel._select(0)
 		_check((rows[0].pose as Vector2).is_equal_approx(first_pose) and is_equal_approx(deg_to_rad(panel.pitch.value),first_pose.y), "Gallery recalls the previous station pose")
-	_check(ready_ships == 28 and archive_guns == 212, "All existing gun-bearing models are represented")
+	_check(ready_ships == 28 and archive_guns == 217, "All existing gun-bearing models are represented")
 	print("ARCHIVE_GUN_RIG checks=",checks," failures=",errors," ships=",ready_ships," static_ships=",static_ships," articulated_archive_stations=",archive_guns," total_mounts=",total_mounts," total_barrels=",total_barrels)
 	gallery.free()
 	await process_frame
 	quit(0 if errors == 0 else 1)
+
+func _check_yukikaze(exhibit: Node3D, rows: Array[Dictionary]) -> void:
+	var stock: Node3D = STOCK_YUKIKAZE.instantiate()
+	root.add_child(stock)
+	_check(rows.size() == 5 and not stock.has_node("ArchiveGunPivots"),
+		"Yukikaze has its own gallery scene with all five existing seats")
+	_check(exhibit.equipment.scene_file_path == stock.equipment.scene_file_path,
+		"Unrelated deck scenery stays on the original asset")
+	for row: Dictionary in rows:
+		var id: String = row.id
+		var is_light := id.begins_with("aa_")
+		var expected := "jp_type96_25mm_twin_rebuilt" if is_light else "jp_type3_127mm_c_twin_rebuilt"
+		var rig: Node3D = row.rig
+		var old_mount: Dictionary = exhibit.mount_visuals[id]
+		var stock_mount: Dictionary = stock.mount_visuals[id]
+		var art: Node3D = rig.get_node("Traverse/RebuiltExterior")
+		_check(art.scene_file_path.get_file().get_basename() == expected
+			and row.role == ("dedicated_aa" if is_light else "main") and row.barrels == 2,
+			"Yukikaze has the correct independent artwork and display tips")
+		_check(not old_mount.weapon.is_visible_in_tree() and stock_mount.weapon.is_visible_in_tree(),
+			"Only the archive hides the original visual")
+		_check(rig.global_position.is_equal_approx((stock_mount.seat as Node3D).global_position),
+			"Original exhibition seat remains in the same place")
+		_check(rig.yaw_limit_rad <= deg_to_rad(35.0) and rig.pitch_max_rad <= deg_to_rad(25.0),
+			"Yukikaze travel is limited to the small visual preview")
+	stock.free()
+
 
 func _check(ok: bool, message: String) -> void:
 	checks += 1
