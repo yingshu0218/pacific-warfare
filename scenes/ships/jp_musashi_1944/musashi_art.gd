@@ -12,6 +12,7 @@ var rim: StandardMaterial3D
 var glass: StandardMaterial3D
 var seam: StandardMaterial3D
 var canvas: StandardMaterial3D
+var legacy_rail_outline: Array[Vector4] = []
 
 func _ready() -> void:
 	_hull_side = _paint("5d656b")
@@ -26,9 +27,9 @@ func _ready() -> void:
 	canvas = _paint("7a7464")
 	_group = _layer("Musashi continuous sheer")
 	_hull()
-	_aft_steel_finish("Aft aircraft handling steel deck",AFT_STEEL_Z,.05,.035,_paint("5e676c"))
+	_aft_steel_finish("Aft aircraft handling steel deck",AFT_STEEL_Z,0.0,.035,_paint("5e676c"))
 	_group = _layer("Forecastle planking and fittings")
-	_weather_rails(.84,4.0)
+	_weather_rails(.84,4.0,legacy_rail_outline)
 	_draw_planks()
 	_bow_and_anchors()
 	_build_bridge()
@@ -49,7 +50,15 @@ func _stations() -> Array[Vector4]:
 		# and the run from the low waist into the forward rise for this exhibit.
 		var shoulder: float = smoothstep(-131.5,-126.,row.x) * (1.0-smoothstep(-124.,-105.,row.x))
 		var rise: float = smoothstep(-129.,-120.,row.x) * (1.0-smoothstep(-114.,-71.,row.x))
-		stations.append(Vector4(row.x,row.y*(1.0+.16*shoulder),row.z+.24*rise,row.w))
+		legacy_rail_outline.append(Vector4(row.x,row.y*(1.0+.16*shoulder),row.z+.24*rise,row.w))
+		# Retain the low stem in the dated Brunei silhouette and soften the shoulder.
+		shoulder = smoothstep(-131.5,-125.5,row.x) * (1.0-smoothstep(-121.,-98.,row.x))
+		rise = smoothstep(-131.5,-122.,row.x) * (1.0-smoothstep(-112.,-72.,row.x))
+		var fraction := row.x / _half_length()
+		var aft_blend := smoothstep(.54,.68,fraction) * (1.0-smoothstep(.94,1.0,fraction))
+		row.y *= 1.0 + .087 * shoulder
+		row.z = lerpf(row.z + .18 * rise, 6.42, .70 * aft_blend)
+		stations.append(row)
 	return stations
 
 func _draw_planks() -> void:
@@ -183,8 +192,12 @@ func _build_bridge() -> void:
 			_box("Bridge wing glazing",Vector3(side*7.06,30.53,z),Vector3(.16,.55,.60),glass)
 		for level: float in [22.8,27.6,32.25]:
 			var x: float = side*(11.32 if level<25. else 8.08)
-			_deck_rail(Vector3(x,level,-27.),Vector3(x,level,-21.6),3)
-		_spar("Bridge diagonal stabilizer",Vector3(side*7.68,15.93,-17.),Vector3(side*4.6,32.7,-21.),.58,_steel)
+			if level > 32.0:
+				_deck_rail(Vector3(side * 6.93, 32.33, -29.3), Vector3(side * 6.93, 32.33, -24.8), 3)
+			else:
+				_deck_rail(Vector3(x,level,-27.),Vector3(x,level,-21.6),3)
+		var brace_top := Vector3(side*5.3,27.8,-22.15)
+		_spar("Bridge diagonal stabilizer",Vector3(side*7.68,15.93,-17.),brace_top,.58,_steel)
 		_spar("Signal board yard",Vector3(0,37.46,-24.08),Vector3(side*10.4,37.46,-23.18),.13,_dark)
 		var radar_at := Vector3(side*6.42,34.03,-28.17)
 		_spar("Raised Type 22 antenna bridge bracket",radar_at-Vector3(side*1.45,.46,0),radar_at,.14,_steel)
@@ -202,13 +215,15 @@ func _build_waist() -> void:
 	_octagon("Funnel base fairing",Vector3(0,16.15,21.4),13.2,5.1,18.3,2.7,_steel,.91)
 	# The visible rear rake separates this silhouette from Nagato's upright stack.
 	var base := Vector3(0,17.1,17.0)
-	var top := Vector3(0,37.35,23.2)
+	var top := Vector3(0,34.62,23.2)
 	var axis: Vector3 = (top-base).normalized()
 	var funnel := _pipe("Canted single funnel shell",base.lerp(top,.46),base.distance_to(top)*.95,5.18,4.25,1.38,_steel)
 	funnel.quaternion=Quaternion(Vector3.UP,axis)
-	var lip := _pipe("Dark flared funnel crown",top,1.58,4.83,4.59,1.32,_dark)
+	var shell := funnel.mesh as CylinderMesh
+	var lip_center := funnel.transform * Vector3(0, shell.height * .5, 0) + axis * .755
+	var lip := _pipe("Dark flared funnel crown",lip_center,1.58,4.83,4.59,1.32,_dark)
 	lip.quaternion=funnel.quaternion
-	var shade := _pipe("Dark oval funnel inset",top+axis*.79,.05,3.92,3.92,1.26,glass)
+	var shade := _pipe("Dark oval funnel inset",lip_center+axis*.79,.05,3.92,3.92,1.26,glass)
 	shade.quaternion=funnel.quaternion
 	for side: float in [-1.,1.]:
 		_joined_outer_deck(side)
@@ -221,13 +236,21 @@ func _build_waist() -> void:
 			_octagon("Integrated inner casing return",root,6.34,row.y-casing_y,6.12,2.02,_steel,.76)
 			_gallery("Rounded inboard high-angle seat",Vector3(side*deck_x,row.y-.20,row.x),
 				5.34,.40,5.33,_hull_side)
-		for z: float in [9.1,19.4,29.9]:
-			var a := Vector3(side*4.1,18.8,z+2.)
-			var b := Vector3(side*4.4,32.8,z+4.5)
+		for index: int in range(3):
+			var curve := -.62 + float(index) * .48
+			var a := _funnel_wall_point(funnel, side, .17, curve)
+			var b := _funnel_wall_point(funnel, side, .75, curve)
 			_spar("External ship service riser",a,b,.21,_dark)
 		_gallery("Round upper lookout shelter",Vector3(side*5.57,20.92,17.7),3.85,2.18,4.04,_steel)
 		_disc("Closed searchlight face",Vector3(side*6.58,22.59,17.7),.69,.82,Vector3(side,0,0),rim)
-		_duty_boat(Vector3(side*9.37,15.32,36.9),side,.91)
+		var boat_seat := _deck_height(36.9) + .26
+		_duty_boat(Vector3(side*9.37,boat_seat,36.9),side,.91)
+
+func _funnel_wall_point(funnel: MeshInstance3D, side: float, height: float, angle: float) -> Vector3:
+	var profile := funnel.mesh as CylinderMesh
+	var radius := lerpf(profile.bottom_radius, profile.top_radius, height) * 1.003
+	return funnel.transform * Vector3(side * radius * cos(angle),
+		profile.height * (height - .5), radius * sin(angle))
 
 func _build_aft() -> void:
 	_group = _layer("Aft observation tower and handling deck")
@@ -235,9 +258,9 @@ func _build_aft() -> void:
 	_gallery("Rounded aft observation level",Vector3(0,20.27,30.9),10.89,3.74,10.46,_steel)
 	_octagon("Aft lookout terrace",Vector3(0,22.62,30.9),13.65,.57,12.22,2.28,_upper)
 	_gallery("Aft compact optical casing",Vector3(0,25.77,31.4),8.0,4.0,7.17,_steel)
-	_mast_silhouette(36.,17.91,44.9,9.1,4.4)
+	_mast_silhouette(36.,17.91,41.10,9.1,4.4)
 	# October-specific aft mast silhouette, built as a decorative aerial.
-	var aerial := Vector3(-1.22,38.0,38.0)
+	var aerial := Vector3(-1.22,35.15,38.0)
 	for x: float in [-1.02,1.02]:
 		_spar("Type 13 aft aerial upright",aerial+Vector3(x,-2.7,0),aerial+Vector3(x,2.4,0),.105,_steel)
 	for y: float in [-2.3,-1.4,-.45,.5,1.45,2.32]:
@@ -259,15 +282,16 @@ func _build_aft() -> void:
 			for offset: float in [-.37,.37]:
 				var ax: float = side*(lerpf(2.65,8.0,inverse_lerp(76.,126.,z))+offset)
 				var bx: float = side*(lerpf(2.65,8.0,inverse_lerp(76.,126.,next))+offset)
-				_spar("Splayed aircraft handling rail",Vector3(ax,_deck_height(z)+.11,z),
-					Vector3(bx,_deck_height(next)+.11,next),.071,_dark)
+				_spar("Splayed aircraft handling rail",Vector3(ax,_deck_height(z)+.060,z),
+					Vector3(bx,_deck_height(next)+.060,next),.071,_dark)
 			var center: float = side*lerpf(2.65,8.0,inverse_lerp(76.,126.,z))
 			_spar("Flush handling rail tie",Vector3(center-.63,_deck_height(z)+.067,z),
 				Vector3(center+.63,_deck_height(z)+.067,z),.067,rim)
 		for z: float in [83.,101.,114.]:
 			var q := Vector3(side*minf(10.2,_beam_at(z)*.73),_deck_height(z)+.16,z)
 			_octagon("Recessed aft service cover",q,2.80,.39,3.0,.52,_upper)
-		var launch := Vector3(side*8.0,_deck_height(116.)+.96,116.)
+		var visual_support_x := minf(8.0,_beam_at(116.)*.70)
+		var launch := Vector3(side * visual_support_x,_deck_height(116.)+.96,116.)
 		_spar("Outboard aircraft handling beam",launch+Vector3(0,-.4,-4.9),launch+Vector3(side*.7,.2,7.1),.35,_steel)
 		_spar("Handling beam support",launch-Vector3.UP*.98,launch,.23,_steel)
 	for z: float in [88.5,104.8]:
@@ -353,6 +377,7 @@ func _joined_outer_deck(side: float) -> void:
 	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var lo: float = OUTER_STATIONS.front()-3.0
 	var hi: float = OUTER_STATIONS.back()+3.0
+	var skirt_return := .71
 	for i: int in range(56):
 		var za: float = lerpf(lo,hi,float(i)/56.)
 		var zb: float = lerpf(lo,hi,float(i+1)/56.)
@@ -361,14 +386,14 @@ func _joined_outer_deck(side: float) -> void:
 		var c := Vector3(side*6.25,OUTER_DECK_Y,za)
 		var d := Vector3(side*6.25,OUTER_DECK_Y,zb)
 		_quad(shell,a,b,d,c,Vector3.UP)
-		_quad(shell,a,b,Vector3(b.x-side*.36,_deck_height(b.z)-.13,b.z),
-			Vector3(a.x-side*.36,_deck_height(a.z)-.13,a.z),Vector3(side,0,0))
+		_quad(shell,a,b,Vector3(b.x-side*skirt_return,_deck_height(b.z)-.13,b.z),
+			Vector3(a.x-side*skirt_return,_deck_height(a.z)-.13,a.z),Vector3(side,0,0))
 		if i == 0:
 			_quad(shell,a,c,Vector3(c.x,_deck_height(za)-.13,za),
-				Vector3(a.x-side*.36,_deck_height(za)-.13,za),Vector3.FORWARD)
+				Vector3(a.x-side*skirt_return,_deck_height(za)-.13,za),Vector3.FORWARD)
 		elif i == 55:
 			_quad(shell,b,d,Vector3(d.x,_deck_height(zb)-.13,zb),
-				Vector3(b.x-side*.36,_deck_height(zb)-.13,zb),Vector3.BACK)
+				Vector3(b.x-side*skirt_return,_deck_height(zb)-.13,zb),Vector3.BACK)
 	_commit("Continuous low outboard gallery port" if side<0 else "Continuous low outboard gallery starboard",shell,_steel)
 	# Modest recessed vertical detail on the visible skirt, not stand-alone columns.
 	for z: float in [9.0,23.8]:

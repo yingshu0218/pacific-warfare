@@ -24,6 +24,7 @@ func _run() -> void:
 		"Do not show doubled gallery shell")
 	_check(yamato.find_child("Bridge",true,false)!=null and musashi.find_child("Tall armored bridge and observation galleries",true,false)!=null,
 		"Do not replace the separate 1944 tower treatments")
+	var shared_deck_end: float = musashi._half_length() * 0.52
 	for part_name: String in ["Hull plating","Continuous weather deck"]:
 		var one := musashi.find_child(part_name,true,false) as MeshInstance3D
 		var two := yamato.find_child(part_name,true,false) as MeshInstance3D
@@ -34,13 +35,17 @@ func _run() -> void:
 		_check(not m.is_empty() and m.size()==y.size(),"Equal "+part_name+" sampling")
 		var run_is_shared: bool = m.size() == y.size()
 		for i: int in range(mini(m.size(), y.size())):
-			# Musashi's approved shoulder and forward deck lift are local overlays.
+			# Musashi's bow and lowered aft weather deck are distinct exterior passes.
 			if y[i].z < -71.0:
 				continue
-			if not (one.global_transform*m[i]).is_equal_approx(two.global_transform*y[i]):
+			var actual: Vector3 = one.global_transform * m[i]
+			var reference: Vector3 = two.global_transform * y[i]
+			var shares_plan: bool = is_equal_approx(actual.x, reference.x) and is_equal_approx(actual.z, reference.z)
+			var shares_middle: bool = y[i].z > shared_deck_end or is_equal_approx(actual.y, reference.y)
+			if not shares_plan or not shares_middle:
 				run_is_shared = false
 				break
-		_check(run_is_shared,"Shared "+part_name+" aft of the local shoulder/sheer edits")
+		_check(run_is_shared,"Shared "+part_name+" plan and unchanged midbody elevations")
 	var gallery_hull := yamato.find_child("Hull",true,false)
 	_check(gallery_hull!=null and _legacy_submerged_vertices(gallery_hull)==0,
 		"No disconnected submerged legacy props in the gallery sister shell")
@@ -64,9 +69,17 @@ func _run() -> void:
 		_check(sister.find_child("Inset steel forecastle finish",true,false)!=null,"Show steel / wood boundary at the bow")
 	var yard: Node = yamato.find_child("SharedArchiveHull",true,false)
 	if yard != null:
-		for z: float in [-66.,-45.,0.,54.,95.,129.]:
+		for z: float in [-66.,-45.,0.,54.]:
 			_check(is_equal_approx(yard._beam_at(z),musashi._beam_at(z)) and
-				is_equal_approx(yard._deck_height(z),musashi._deck_height(z)),"Shared outline ordinate drift outside the bow")
+				is_equal_approx(yard._deck_height(z),musashi._deck_height(z)),"Shared midbody outline")
+		for z: float in [95.,129.]:
+			_check(is_equal_approx(yard._beam_at(z),musashi._beam_at(z)),
+				"Musashi's aft deck revision retains the shared plan breadth")
+		_check(musashi._deck_height(95.) < musashi._deck_height(54.),
+			"Musashi retains the lower aft working deck")
+		_check(absf(musashi._deck_height(95.) - musashi._deck_height(115.)) <
+			absf(yard._deck_height(95.) - yard._deck_height(115.)),
+			"Musashi's aft working deck has the reviewed flatter run")
 		_check(is_equal_approx(yard._half_length(),musashi._half_length()) and
 			is_equal_approx(yard._draft(),musashi._draft()),"Class dimensions stay shared")
 		_check(musashi._beam_at(-126.) > yard._beam_at(-126.) and

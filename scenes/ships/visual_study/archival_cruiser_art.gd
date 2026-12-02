@@ -104,7 +104,7 @@ func _case_shape(c: GCase) -> void:
 	_commit("Dated static casing silhouette",geom,_upper)
 
 
-func _weather_rails(height: float,space: float) -> void:
+func _weather_rails(height: float,space: float, original_spacing: Array[Vector4] = []) -> void:
 	var rows: Array[Vector4] = _stations()
 	for side: float in [-1.0,1.0]:
 		for i: int in range(2,rows.size()-2):
@@ -114,7 +114,13 @@ func _weather_rails(height: float,space: float) -> void:
 			var q := Vector3(side*(b.y-0.21),b.z,b.x)
 			for ratio: float in [0.43,1.0]:
 				_spar("Weather deck rail",p+Vector3.UP*height*ratio,q+Vector3.UP*height*ratio,0.083,_upper)
-			var count: int = ceili(p.distance_to(q)/space)
+			var span := p.distance_to(q)
+			if not original_spacing.is_empty():
+				var legacy_a: Vector4 = original_spacing[i]
+				var legacy_b: Vector4 = original_spacing[i + 1]
+				span = Vector3(legacy_a.y, legacy_a.z, legacy_a.x).distance_to(
+					Vector3(legacy_b.y, legacy_b.z, legacy_b.x))
+			var count: int = ceili(span/space)
 			for j: int in range(count):
 				var foot: Vector3 = p.lerp(q,float(j)/float(count))
 				_spar("Rail stanchion",foot,foot+Vector3.UP*height,0.076,_steel)
