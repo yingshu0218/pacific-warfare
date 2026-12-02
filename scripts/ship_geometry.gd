@@ -758,7 +758,13 @@ func underwater_appendages() -> void:
 	rudder_foil(Vector3(0,-5.7,121),46,7.1,0.5)
 	rudder_foil(Vector3(0,-6.8,106),17,5.0,0.35)
 
+func _uses_reviewed_exterior() -> bool:
+	return false
+
 func build_ship() -> Node3D:
+	var revised := _uses_reviewed_exterior()
+	var aft_mast_scale := 0.74 if revised else 1.0
+	var aft_mast_shape := _display_scale_about(Vector3(1, aft_mast_scale, 1), Vector3(0, 11, 35))
 	var hull_first: int = get_child_count()
 	hull()
 	underwater_appendages()
@@ -775,7 +781,9 @@ func build_ship() -> Node3D:
 	load_mount_layout()
 	var shelter_first: int = get_child_count()
 	shelter_deck()
-	_build_dated_battery_decks()
+	_build_dated_battery_decks(revised)
+	if revised:
+		_sculpt_display_aprons()
 	_group_new_parts(shelter_first, "SuperstructureDecks")
 	var bridge_first: int = get_child_count()
 	# Continuous bridge core with irregular projecting observation decks.
@@ -797,11 +805,19 @@ func build_ship() -> Node3D:
 			bridge_platform(upper_y,upper_width,upper_depth,float(upper.thickness),upper_center_z)
 
 		for side: int in [-1,1]:
+			var first_rail_part := get_child_count()
 			var front_z: float = center_z-depth/2
 			var rear_z: float = center_z+depth/2
 			rod(Vector3(side*width/2,y+0.2,front_z),Vector3(side*width/2,y+1.1,front_z),0.035,steel)
 			bridge_side_rail(side*width/2,y+1.1,front_z,rear_z,bridge_z_offset)
-	cylinder(Vector3(0,35.5,-15),1.9,1.7,steel)
+			if revised:
+				_seat_bridge_rails(first_rail_part, float(side), width, depth, center_z, y)
+	if revised:
+		# Keep the observation ledges and glazing with the broad exterior tower.
+		_transform_display_parts(bridge_first,
+			_display_scale_about(Vector3(1.065, 1, 1.045), Vector3(0, 11.5, -15)))
+	var crown_base := Vector3(0, 34.45 if revised else 35.5, -15)
+	cylinder(crown_base, 1.9, 3.45 if revised else 1.7, steel)
 	rod(Vector3(-7.5,35.9,-15),Vector3(7.5,35.9,-15),0.42,steel)
 	for side: int in [-1,1]:
 		ellipsoid(Vector3(side*7.4,35.9,-15),Vector3(1.1,1.35,1.8),steel)
@@ -826,9 +842,13 @@ func build_ship() -> Node3D:
 	_group_new_parts(bridge_first, "Bridge")
 	var funnel_first: int = get_child_count()
 	for side: int in [-1,1]:
-		rod(Vector3(side*10,35,35),Vector3(side*5,34,5),0.018,dark)
-		rod(Vector3(side*10,35,35),Vector3(side*8,10,90),0.018,dark)
-		rod(Vector3(0,37,35),Vector3(side*13,9,55),0.02,dark)
+		var yard_contact := Vector3(side*10, 35.33 if revised else 35.0, 35)
+		var bridge_contact := Vector3(side*1.74,34.7,2.0) if revised else Vector3(side*5,34,5)
+		rod(aft_mast_shape * yard_contact, bridge_contact, 0.018, dark)
+		var after_link_height := deck_height(90) + 0.035 if revised else 10.0
+		rod(aft_mast_shape * yard_contact, Vector3(side*8,after_link_height,90), 0.018, dark)
+		rod(aft_mast_shape * Vector3(0,37,35),Vector3(side*13,9,55),0.02,dark)
+	var funnel_form_first := get_child_count()
 	funnel_body()
 	var funnel_data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/funnel_geometry.json"))
 	var cap_thickness: float = float(funnel_data.cap_thickness)
@@ -837,6 +857,9 @@ func build_ship() -> Node3D:
 	var cap: MeshInstance3D = cylinder(Vector3(0,float(funnel_data.top_ring_y)+cap_thickness/2,float(funnel_data.top_center_z)),1.0,cap_thickness,dark)
 	cap.scale = Vector3(top_radius_x,1,top_radius_z)
 	cap.rotation.x = float(funnel_data.tilt_radians)
+	if revised:
+		var ring_center := Vector3(0, float(funnel_data.top_ring_y), float(funnel_data.top_center_z))
+		cap.position = ring_center + cap.basis.y.normalized() * (cap_thickness / 2.0 - 0.035)
 	# Shared funnel-top lattice from Tamiya 78030 printed p13 step24.
 	# Layout is proportioned from the diagram, not a dimensioned original drawing.
 	var lattice_margin: float = float(funnel_data.lattice_margin_ratio)
@@ -850,6 +873,10 @@ func build_ship() -> Node3D:
 		var half_chord: float = top_radius_z*lattice_margin*sqrt(1-pow(x/(top_radius_x*lattice_margin),2))
 		rod(cap.transform*Vector3(x/top_radius_x,lattice_y,-half_chord/top_radius_z),cap.transform*Vector3(x/top_radius_x,lattice_y,half_chord/top_radius_z),0.07,steel)
 
+	if revised:
+		var stack_foot := Vector3(0, float(funnel_data.bottom_y), float(funnel_data.bottom_center_z))
+		_transform_display_parts(funnel_form_first,
+			_display_scale_about(Vector3(1.06, 0.90, 1.07), stack_foot))
 	_group_new_parts(funnel_first, "FunnelAndRigging")
 	var equipment_first: int = get_child_count()
 	for side: int in [-1,1]:
@@ -879,6 +906,7 @@ func build_ship() -> Node3D:
 	_group_new_parts(aft_first, "AftBridge")
 	var aft_equipment_first: int = get_child_count()
 	for side: int in [-1,1]:
+		var mast_first := get_child_count()
 		rod(Vector3(side*5,11,38),Vector3(0,37,35),0.38,steel)
 		rod(Vector3(0,37,35),Vector3(side*12,35,35),0.2,steel)
 		rod(Vector3(side*0.7,37,34.3),Vector3(side*0.7,41,34.3),0.045,steel)
@@ -886,9 +914,12 @@ func build_ship() -> Node3D:
 		# Separate port/starboard ladder arrays (Skulski/Draminski printed p25).
 		for row: int in range(9):
 			rod(Vector3(side*0.7,37+row*0.5,34.3),Vector3(side*0.7,37+row*0.5,35.7),0.03,steel)
+		if revised:
+			_transform_display_parts(mast_first, aft_mast_shape)
 		# Stern catapult trusses and handling rails.
 		var catapult_first: int = get_child_count()
-		var base: Vector3 = Vector3(side*10.125,deck_height(114.7)+0.5,114.7)
+		var display_base_x := minf(10.125, hull_width(114.7) - 2.03) if revised else 10.125
+		var base: Vector3 = Vector3(side * display_base_x, deck_height(114.7) + 0.5, 114.7)
 		cylinder(base,1.8,1.0,steel)
 		var catapult_length: float = 19.5 # Skulski/Draminski, printed p25.
 		var half_length: float = catapult_length/2
@@ -910,12 +941,14 @@ func build_ship() -> Node3D:
 		for rail_x: float in [side*4,side*4+0.8]:
 			for segment: int in range(10):
 				var rail_z: float = 88+segment*3.0
-				rod(Vector3(rail_x,deck_height(rail_z)+0.1,rail_z),Vector3(rail_x,deck_height(rail_z+3)+0.1,rail_z+3),0.07,steel)
+				var rail_lift := 0.048 if revised else 0.1
+				rod(Vector3(rail_x,deck_height(rail_z)+rail_lift,rail_z),Vector3(rail_x,deck_height(rail_z+3)+rail_lift,rail_z+3),0.07,steel)
 
 	for z: float in [-110,-100,95,110]:
 		for x: float in [-5,5]: cylinder(Vector3(x,deck_height(z)+0.4,z),0.7,0.8,steel)
-	seaplane(Vector3(-7,deck_height(112)+0.65,112))
-	seaplane(Vector3(7,deck_height(93)+0.65,93))
+	var parked_lift := 0.425 if revised else 0.65
+	seaplane(Vector3(-7,deck_height(112)+parked_lift,112))
+	seaplane(Vector3(7,deck_height(93)+parked_lift,93))
 	var crane_first: int = get_child_count()
 	# 20m boom length: Skulski/Draminski printed p25; display angle remains estimated.
 	cylinder(Vector3(0,10,111),1.3,5,steel)
@@ -1064,12 +1097,66 @@ func _group_new_parts(first_index: int, module_name: String) -> Node3D:
 	module_roots[module_name] = module
 	return module
 
-func _build_dated_battery_decks() -> void:
+func _display_scale_about(scale_: Vector3, anchor: Vector3) -> Transform3D:
+	var exterior_basis := Basis.from_scale(scale_)
+	return Transform3D(exterior_basis, anchor - exterior_basis * anchor)
+
+func _transform_display_parts(first: int, adjustment: Transform3D) -> void:
+	for part: Node3D in get_children().slice(first):
+		part.transform = adjustment * part.transform
+
+func _seat_bridge_rails(first: int, side: float, width: float, depth: float, center_z: float, landing_y: float) -> void:
+	for part: MeshInstance3D in get_children().slice(first):
+		var old_rod := part.mesh as CylinderMesh
+		if old_rod == null:
+			continue
+		var half_axis: Vector3 = part.basis.y.normalized() * old_rod.height * 0.5
+		var start := part.position - half_axis
+		var finish := part.position + half_axis
+		var horizontal := absf(start.y - finish.y) < 0.08
+		if not horizontal:
+			if start.y < finish.y:
+				start.y = landing_y + 0.10
+			else:
+				finish.y = landing_y + 0.10
+		var segments := clampi(ceili(absf(finish.z - start.z) / 0.65), 1, 20)
+		var rail := SurfaceTool.new()
+		rail.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var tube := old_rod.duplicate() as CylinderMesh
+		for index: int in range(segments):
+			var a := _ledge_arc_point(start.lerp(finish, float(index) / segments), side, width, depth, center_z)
+			var b := _ledge_arc_point(start.lerp(finish, float(index + 1) / segments), side, width, depth, center_z)
+			var axis := b - a
+			tube.height = axis.length()
+			rail.append_from(tube, 0, Transform3D(Basis(Quaternion(Vector3.UP, axis.normalized())), (a + b) * 0.5))
+		part.mesh = rail.commit()
+		part.transform = Transform3D.IDENTITY
+
+func _ledge_arc_point(point: Vector3, side: float, width: float, depth: float, center_z: float) -> Vector3:
+	var along := 0.90 * clampf((point.z - center_z) / (depth * 0.5), -1.0, 1.0)
+	var edge := width * 0.5 * sqrt(1.0 - along * along) * lerpf(0.94, 1.0, (along + 1.0) * 0.5)
+	return Vector3(side * maxf(0.08, edge - 0.10), point.y, center_z + along * depth * 0.5)
+
+func _sculpt_display_aprons() -> void:
+	# Exterior deck joins under the existing bridge and funnel.
+	var forward: Array[Array] = [
+		rounded_bridge_section(6.75, -6.8, 9.9, 11.45),
+		rounded_bridge_section(5.35, -5.25, 8.5, 13.20),
+	]
+	section_loft(forward, Vector3(0, 12.4, 1.70))
+	var central: Array[Array] = [
+		rounded_bridge_section(5.68, 13.1, 29.0, 11.45),
+		rounded_bridge_section(4.96, 13.85, 28.15, 12.70),
+	]
+	section_loft(central, Vector3(0, 12.0, 21.12))
+
+func _build_dated_battery_decks(revised: bool = false) -> void:
 	# Source: Tamiya 78030 p14/29 common structural shells; 1944 plan retains stations.
 	# A continuous shaped upper battery house carries the inner Type89 row.
 	for side: int in [-1,1]:
 		var before: int = get_child_count()
-		var outline: Array[Array] = [bridge_section(2.6,5.0,36.0,11.45),bridge_section(2.4,6.0,35.5,15.5)]
+		var wall_width := 2.82 if revised else 2.6
+		var outline: Array[Array] = [bridge_section(wall_width,5.0,36.0,11.36 if revised else 11.45),bridge_section(2.4,6.0,35.5,15.5)]
 		section_loft(outline,Vector3(0,13.5,20))
 		for part: MeshInstance3D in get_children().slice(before):
 			part.position.x += side*7.8

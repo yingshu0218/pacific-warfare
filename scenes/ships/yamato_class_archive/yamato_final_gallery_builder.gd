@@ -13,6 +13,9 @@ func _init() -> void:
 	exterior.free()
 	exterior = FINAL_HULL.new()
 
+func _uses_reviewed_exterior() -> bool:
+	return true
+
 func _fore_main_display_positions() -> Dictionary:
 	# Register the two forward silhouettes to their relative positions in the
 	# April profile rather than inheriting the shifted 1944 sister-study art.
