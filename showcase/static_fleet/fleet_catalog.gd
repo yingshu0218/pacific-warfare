@@ -16,6 +16,7 @@ const KNOWN_US_IDS: Array[String] = [
 	"baltimore", "alaska", "bb38", "sandiego", "saratoga", "de413", "hornet",
 ]
 const CARRIER_IDS: Array[String] = [
+	"jp_soryu_1939",
 	"jp_shokaku_1941_08_23", "us_essex_cv9_1944_04_15", "enterprise", "independence",
 	"casablanca", "akagi", "zuiho", "taiyo", "saratoga", "hornet",
 	"usfleet_yorktown", "usfleet_lexington", "usfleet_wasp", "jpnew_kaga", "jpnew_hiryu"
