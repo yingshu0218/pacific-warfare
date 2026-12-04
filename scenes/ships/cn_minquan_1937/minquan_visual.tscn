@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ships/cn_minquan_1937/minquan.glb" id="1_hull"]
+
+[node name="MinQuan1937Exterior" type="Node3D"]
+
+[node name="Exterior" parent="." instance=ExtResource("1_hull")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
