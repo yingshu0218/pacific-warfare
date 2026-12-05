@@ -14,3 +14,9 @@ Godot 4.7.2：389 个有效网格，船壳包络 207.70 × 21.70 m（归档模�
 [NH 69735 原照](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-69000/NH-69735.html)的重点是靠近摄影机一段可见的支撑式桅架和踏步平台，不能用裁切照验收全舰。此次维持原舰姿态和船壳，补后部三脚式轮廓、两阶走台及可见斜撑的美术近似。[AI 局部三面示意](ai-kiel-mast-study.jpg)只辅助辨形，未采用隐藏面和额外横桁。
 
 [Godot 四视图](godot-kiel-mast-review.jpg)：423 网格，原船壳包络不变；底座落在舱顶，两层平台和支腿通过静态装配复核。统一展厅 60 艘、1,871 项零失败。尚未覆盖的全舰头尾、舷侧和装备不作定稿。
+
+## 后甲板静态武装外观补装
+
+按 [NH 69735 的基尔后部近照](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-69000/NH-69735.html) 加入两座前高后低的静态炮塔外观，复用希佩尔的独立美术部件，但落座依据欧根亲王号自身甲板。照片未覆盖舰艏，这次没有据同级舰直接补装前部，也未接入战斗逻辑。
+
+[共用外观示意](../de_hipper_norway_archive/ai-cruiser-deck-prop-study.jpg)不是档案证据；[Godot 四视](godot-aft-static-fit.jpg)。两座逐件检查未与上层建筑、既有部件或彼此相交。
