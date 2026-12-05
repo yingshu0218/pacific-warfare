@@ -19,3 +19,31 @@ func _build_nuernberg() -> void:
 		var inner := wp + Vector3(side * 3.80, -1.78, -.60)
 		var outer := wp + Vector3(side * 5.08, -.14, -2.40)
 		_spar("Lower bridge outboard support", inner, outer, .23, _steel)
+
+func _ready() -> void:
+	super._ready()
+	_place_inert_deck_silhouettes()
+
+func _place_inert_deck_silhouettes() -> void:
+	# The near-period imagery is a shape reference, not an equipment inventory.
+	var scene := preload("res://assets/naval/weapons/shared_exterior/de/light_cruiser_triple_display.tscn")
+	_group = _layer("ArchiveDeckDisplays")
+	var slots: Array[Vector2] = [Vector2(-56.5,.23),Vector2(32.4,1.98),Vector2(58.5,.23)]
+	var hatches := get_node("WeatherFittings")
+	for i: int in range(slots.size()):
+		var z := slots[i].x
+		var rise := slots[i].y
+		var y := _deck_height(z)
+		var base := _pipe("Display pedestal",Vector3(0., y+(rise-.24)*.5,z),
+			rise+.24,2.38,2.39,1.,_steel)
+		base.name = "Pedestal%d" % i
+		var art := scene.instantiate() as Node3D
+		art.name = "StaticHullFitting%d" % i
+		art.position = Vector3(0., y+rise, z)
+		if i >= 1:
+			art.rotation.y = PI
+		_group.add_child(art)
+		for c: Node in hatches.get_children():
+			if c is MeshInstance3D and str(c.name).to_lower().contains("hatch") and absf(c.position.z - z)<3.8:
+				hatches.remove_child(c)
+				c.queue_free()
