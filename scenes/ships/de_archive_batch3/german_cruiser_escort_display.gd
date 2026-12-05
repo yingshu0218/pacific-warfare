@@ -295,6 +295,17 @@ func _build_z33() -> void:
 	_boats(3.87, 16.03, after, Vector2(1.73, 5.33))
 	_vents(3.05, -4.19, roof)
 
+	# Visible forward outline in photo 56711, not the obscured after deck.
+	_group = _layer("Z33ForedeckDisplay")
+	var fitting_z: float = -40.10
+	var seat_height: float = _deck_height(fitting_z)
+	_pipe("Foredeck adapter", Vector3(0,seat_height + 0.06,fitting_z),
+		0.53, 2.28, 2.23, 1.0, _steel)
+	var shell := preload("res://assets/naval/static_exterior/de/covered_foredeck_display.tscn").instantiate() as Node3D
+	shell.name = &"Z33 visible foredeck shell"
+	shell.position = Vector3(0,seat_height + 0.23,fitting_z)
+	_group.add_child(shell)
+
 
 func _build_t35() -> void:
 	_group = _layer("Deckhouses")
