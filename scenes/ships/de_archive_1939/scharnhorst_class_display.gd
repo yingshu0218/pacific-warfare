@@ -53,17 +53,20 @@ func _ready() -> void:
 	var funnel_z: float = _funnel_position()
 	var deckhouse_y: float = _deck_height(bridge_z) - 0.15
 	var roof_y: float = deckhouse_y + 5.0
-	_group = _layer("Deckhouses")
-	_octagon("Center deckhouse", Vector3(0.0, deckhouse_y + 2.4, _deckhouse_position(bridge_z)),
-		20.9, 4.8, 63.0, 2.5, _steel, 0.93)
-	_octagon("Deckhouse weather edge", Vector3(0.0, roof_y - 0.17, _deckhouse_position(bridge_z)),
-		20.3, 0.56, 60.3, 2.35, _upper)
+	_build_center_house(bridge_z, deckhouse_y, roof_y)
 	_build_bridge(bridge_z, roof_y)
 	_build_funnel(funnel_z, roof_y)
 	_build_masts(bridge_z, roof_y)
 	_add_deck_fittings(funnel_z, roof_y)
 	_add_rails()
 
+
+func _build_center_house(bridge_z: float, deckhouse_y: float, roof_y: float) -> void:
+	_group = _layer("Deckhouses")
+	_octagon("Center deckhouse", Vector3(0.0, deckhouse_y + 2.4, _deckhouse_position(bridge_z)),
+		20.9, 4.8, 63.0, 2.5, _steel, 0.93)
+	_octagon("Deckhouse weather edge", Vector3(0.0, roof_y - 0.17, _deckhouse_position(bridge_z)),
+		20.3, 0.56, 60.3, 2.35, _upper)
 
 func _bridge_position() -> float:
 	return -8.0 if layout == 0 else -12.0
