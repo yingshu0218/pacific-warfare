@@ -3,6 +3,8 @@ extends "res://scenes/ships/visual_study/ship_exterior_geometry.gd"
 
 const CENTERLINE_DISPLAY := preload("res://assets/naval/weapons/shared_exterior/de/centerline_twin_display.tscn")
 
+const COVERED_LAUNCH := preload("res://assets/naval/deck_fittings/covered_launch.tscn")
+
 const CAPITAL_HULL: Array[Vector4] = [
 	Vector4(-125.5, 0.12, 10.65, 0.04), Vector4(-122.0, 1.38, 10.25, 0.26),
 	Vector4(-117.0, 3.24, 9.76, 1.18), Vector4(-109.5, 5.92, 9.18, 3.75),
@@ -17,7 +19,6 @@ const CAPITAL_HULL: Array[Vector4] = [
 ]
 var _trim: StandardMaterial3D
 var _glass: StandardMaterial3D
-var _canvas: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -29,7 +30,6 @@ func _ready() -> void:
 	_dark = _paint("#29373e")
 	_trim = _paint("#778d98")
 	_glass = _paint("#192c31")
-	_canvas = _paint("#a39d8d")
 
 	_group = _layer("Hull")
 	_hull()
@@ -211,13 +211,12 @@ func _boats(x: float, roof: float, z: float, width: float, length: float) -> voi
 		var p := Vector3(side * x, roof, z)
 		_box("Boat shelf", Vector3(side * (x - width * 0.32), roof - 0.11, z),
 			Vector3(width * 1.66, 0.44, length * 1.08), _steel)
-		for offset: float in [-0.26, 0.26]:
-			_octagon("Boat cradle", p + Vector3(0.0, 0.28, length * offset),
-				width, 0.50, width * 0.54, width * 0.17, _steel, 0.87)
-		_octagon("Boat shell", p + Vector3.UP * 0.70,
-			width, 0.69, length, width * 0.34, _canvas, 1.10)
-		_octagon("Boat cover", p + Vector3.UP * 1.05,
-			width * 1.045, 0.18, length * 1.04, width * 0.36, _deck, 0.93)
+		var launch = COVERED_LAUNCH.instantiate()
+		launch.display_width = width
+		launch.display_length = length
+		launch.position = p + Vector3.DOWN * 0.04
+		launch.name = ("PortLaunch" if side < 0.0 else "StarboardLaunch") + ("Forward" if z < 0.0 else "Aft")
+		_group.add_child(launch)
 
 
 func _build_weather_fittings() -> void:

@@ -16,3 +16,10 @@
 - 一套共享场景，俾斯麦实例化四次；只绘制外壳与实心视觉轮廓，无动作、战斗数据、碰撞体或内部结构。两组高位底座由舰体场景控制，不给资产绑定舰位。船壳和上层建筑不变；仅挪开与甲板展示占位冲突的通用舱盖。
 - `bismarck-centerline-godot.jpg` 为实际渲染。Godot 4.7.2 检查：4 个共享实例、2 个高位底座；对相邻实例、舰桥、甲板室、围栏及现有甲板小件的包围盒检查无交叠；439 个有效网格，展厅 60/60 加载，德国组 12 艘。
 - 未完成：侧舷装备、其他版本位差、跨舰适配实测。本轮不是整舰外装定稿，也没有修改其他舰艇。
+
+## 侧舷工作艇迭代
+
+- [德国联邦档案 Bild 193-07-4-17](https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_193-07-4-17,_Schlachtschiff_Bismarck.jpg) 右舷近照可辨识艇壳弧形、明暗分带和托架外形。档案网页列 1940 年，照片署名条为 1940/1941，只用于外观造型；不据此确认 1940 年 8 月的位置、艇种总数或左右布置。另查同阶段 [NH 85749](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-85000/NH-85749.html)，艏视无法确认艇位。
+- `covered-launch-ai.jpg` 仅为 AI 概念参考，取艇底弧线、色带和倾斜托架；顶盖、材料颜色、车轮、舷窗都不是历史证据。未照搬轮式托架。AI 图参考：Bundesarchiv, Bild 193-07-4-17 / [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en)；此参考图以相同许可提供。
+- 以可复用的独立工作艇场景替换四块旧方形占位，保留原有展厅安装位置和尺寸档位；实际颜色、左舷同型、细部和位置尚待同版本史料确认。不改舰体、舰桥或已做的炮塔；未补侧舷武装。
+- `covered-launch-godot.jpg` 为两舷 Godot 实际截图。4 个共享场景均接触各自托板且实例之间不重叠；原中线外观检查通过，整舰 479 个有效网格，展厅 60/60 加载，德国组 12 艘。
