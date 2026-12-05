@@ -22,3 +22,8 @@ Godot 4.7.2：414 个有效网格，船壳包络 186.40 × 21.82 m（归档模�
 
 [Godot 四视](godot-fore-aft-port-fit.jpg)。前后静态炮塔与左舷新增外观的落座和邻近件间隙检查通过。累计展厅 60 艘，1,896 项检查零失败。
 [AI 局部外形草案](ai-montevideo-deck-props.jpg)仅用于护盾轮廓，不用下半图推断艉部点位。
+
+## 右舷静态护盾外装续装
+[美国海军档案 NH 59659](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59659.html) 的右舷舰桥近照可区分两个相邻的有棱角护盾外廓；[NH 59662](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59662.html) 提供该侧的局部相对甲板关系。复用现有独立护盾美术资产，但不照镜复制左舷的模型节点：右舷布置取舰桥近旁，不借照片倒推实舰坐标。各展件属静态外观，不确定的型号、完整数量与其他区域仍待核。原有 AI 三视只作造型示意，不是新增证据。
+
+[Godot 右舷远近截图](godot-starboard-shield-fit.jpg)：两件底座落在主甲板，未与附近可见网格穿插；既有左舷、舰首舰艉及全舰展厅回归通过。没有改变游戏行为。

@@ -10,6 +10,7 @@ func _ready() -> void:
 	_build_forward_display()
 	_build_aft_display()
 	_build_port_shield_art()
+	_build_starboard_shield_art()
 
 func _build_graf_spee() -> void:
 	super._build_graf_spee()
@@ -94,4 +95,17 @@ func _build_port_shield_art() -> void:
 		var place := Vector3(-8.98, _deck_height(z) -.03, z)
 		var art := scene.instantiate() as Node3D
 		art.position = place
+		_group.add_child(art)
+
+func _build_starboard_shield_art() -> void:
+	var scene := preload("res://assets/naval/weapons/shared_exterior/de/small_shielded_deck_display.tscn")
+	_group = _layer("MontevideoStarboardShieldDisplays")
+	# NH 59659 records two separately visible angular shields by the tower;
+	# NH 59662 corroborates the near side and deck level. Staging points
+	# below are estimates in the exhibit mesh, not archival measurements.
+	for z: float in [-21.8, -12.9]:
+		var art := scene.instantiate() as Node3D
+		art.name = "ForwardShieldAppearance" if z < -20 else "SecondShieldAppearance"
+		art.position = Vector3(8.99, _deck_height(z) -.03, z)
+		art.rotation.y = -.34
 		_group.add_child(art)
