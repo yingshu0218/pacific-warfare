@@ -5,6 +5,8 @@ const CENTERLINE_DISPLAY := preload("res://assets/naval/weapons/shared_exterior/
 
 const COVERED_LAUNCH := preload("res://assets/naval/deck_fittings/covered_launch.tscn")
 
+const STOWED_ANCHOR := preload("res://assets/naval/deck_fittings/stowed_anchor.tscn")
+
 const CAPITAL_HULL: Array[Vector4] = [
 	Vector4(-125.5, 0.12, 10.65, 0.04), Vector4(-122.0, 1.38, 10.25, 0.26),
 	Vector4(-117.0, 3.24, 9.76, 1.18), Vector4(-109.5, 5.92, 9.18, 3.75),
@@ -34,6 +36,7 @@ func _ready() -> void:
 	_group = _layer("Hull")
 	_hull()
 	_build_portlights()
+	_build_bow_anchors()
 	_build_bismarck()
 	_build_weather_fittings()
 	_build_weather_rails()
@@ -265,6 +268,25 @@ func _section_at(z: float, side: float) -> PackedVector3Array:
 		if z <= b.x:
 			return _section(a.lerp(b, inverse_lerp(a.x, b.x, z)), side)
 	return _section(stations[-1], side)
+
+
+func _build_bow_anchors() -> void:
+	var bow := _layer("BowAnchors")
+	# Display placement estimated from the two archive views, not measurements.
+	var z := -101.0
+	for side: float in [-1.0, 1.0]:
+		var section := _section_at(z, side)
+		var p := section[4].lerp(section[5], .72)
+		var next := _section_at(z + .5, side)
+		var along := next[4].lerp(next[5], .72) - p
+		var up := (section[5] - section[4]).normalized()
+		var outward := up.cross(along).normalized()
+		if outward.x * side < 0.0:
+			outward *= -1.0
+		var anchor := STOWED_ANCHOR.instantiate() as Node3D
+		anchor.name = "PortStowedAnchor" if side < 0.0 else "StarboardStowedAnchor"
+		anchor.transform = Transform3D(Basis(up.cross(outward).normalized(), up, outward), p)
+		bow.add_child(anchor)
 
 
 func _build_portlights() -> void:

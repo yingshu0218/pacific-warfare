@@ -23,3 +23,10 @@
 - `covered-launch-ai.jpg` 仅为 AI 概念参考，取艇底弧线、色带和倾斜托架；顶盖、材料颜色、车轮、舷窗都不是历史证据。未照搬轮式托架。AI 图参考：Bundesarchiv, Bild 193-07-4-17 / [CC BY-SA 3.0 DE](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en)；此参考图以相同许可提供。
 - 以可复用的独立工作艇场景替换四块旧方形占位，保留原有展厅安装位置和尺寸档位；实际颜色、左舷同型、细部和位置尚待同版本史料确认。不改舰体、舰桥或已做的炮塔；未补侧舷武装。
 - `covered-launch-godot.jpg` 为两舷 Godot 实际截图。4 个共享场景均接触各自托板且实例之间不重叠；原中线外观检查通过，整舰 479 个有效网格，展厅 60/60 加载，德国组 12 艘。
+
+## 舰艏外观迭代
+
+- 对照约 1940 年 8 月的美国海军历史档案 [NH 85749 艏视](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h85000/h85749.jpg) 及 [NH 59671 斜侧视](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h59000/h59671.jpg)，可识别靠近舰艏、贴外板收纳的左右两具锚。照片不用于测绘；不补舰艏中央和艉部未核准的构件。
+- `stowed-anchor-ai.jpg` 是由档案照生成的外形概念图；其孔口细节、倒角、颜色不是史料。实际造型为游戏展厅静态版，孔口以暗色表现，不改船壳几何。
+- 新增一个独立的共享锚具场景，按两侧局部船板方向贴合。工作艇、炮塔、上层建筑和船壳均保留。侧舷武装未变更。
+- `stowed-anchor-godot.jpg` 为实际 Godot 艏视及两舷近照。两具锚使用同一资源，局部坐标与船壳验证通过；工作艇和中线展示回归通过。
