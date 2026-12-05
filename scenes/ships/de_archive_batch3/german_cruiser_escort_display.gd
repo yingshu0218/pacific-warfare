@@ -255,9 +255,28 @@ func _build_z33() -> void:
 	var aft_cabin: float = _deckhouse("Raised after cabin", 29.3, Vector3(6.88, 2.35, 16.5))
 	_group = _layer("Bridge")
 	_tower("Z33 split-level bridge foundation", -22.9, roof, Vector3(8.07, 4.86, 10.85), 0.90)
-	_bridge("Wide forward bridge deck", -23.54, roof + 4.70, Vector3(9.85, 1.96, 8.79))
+	var bridge_y: float = roof + 4.70
+	_bridge("Wide forward bridge deck", -23.54, bridge_y, Vector3(9.85, 1.96, 8.79))
+	# Record 56711 shows a broad, solid face below the central glazing.
+	# Dimensions are display approximations, not measured historical plans.
+	_box("Z33 solid bridge frontage", Vector3(0.0, bridge_y - 0.26, -27.65),
+		Vector3(7.10, 0.98, 0.44), _steel)
+	_box("Z33 bridge fascia cap", Vector3(0.0, bridge_y + 0.25, -27.65),
+		Vector3(7.20, 0.12, 0.52), _upper)
 	_octagon("Upper navigation shelter", Vector3(0.0, roof + 7.67, -21.3),
 		4.49, 1.82, 5.20, 0.73, _steel, 0.91)
+	_box("Z33 bridge number backing", Vector3(0.0, roof + 7.56, -23.87),
+		Vector3(1.56, 1.02, 0.15), _dark)
+	var number := Label3D.new()
+	number.name = &"Z33 white bridge number"
+	number.text = "33"
+	number.font_size = 100
+	number.pixel_size = 0.009
+	number.outline_size = 0
+	number.modulate = Color("#e6e5db")
+	number.position = Vector3(0.0, roof + 7.56, -23.96)
+	number.rotation.y = PI
+	_group.add_child(number)
 
 	_group = _layer("Funnels")
 	_funnel("Tall forward funnel", -9.06, roof, 8.57, 1.84, 1.30, 0.92)
@@ -266,6 +285,10 @@ func _build_z33() -> void:
 	var top := Vector3(0.0, roof + 8.49, -21.3)
 	_mast("High forward signal mast", top, 16.32, 3.8, 0.37)
 	_mast_braces(top, 5.87, 1.32, 0.37, 0.14)
+	var crown := top + Vector3(0.0, 13.94, 0.31)
+	_octagon("Z33 mast lookout platform", crown, 2.64, 0.20, 1.86, 0.34, _steel)
+	_octagon("Z33 mast lookout rim", crown + Vector3(0.0, 0.23, 0.0),
+		2.32, 0.35, 1.68, 0.31, _upper)
 	_mast("After cabin pole", Vector3(0.0, aft_cabin - 0.09, 29.3), 10.69, 2.7, 0.51)
 	_group = _layer("ServiceDeck")
 	_boats(4.55, -7.79, roof, Vector2(1.92, 6.19))
