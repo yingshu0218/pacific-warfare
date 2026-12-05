@@ -22,6 +22,7 @@ const CARRIER_IDS: Array[String] = [
 	"usfleet_yorktown", "usfleet_lexington", "usfleet_wasp", "jpnew_kaga", "jpnew_hiryu"
 ]
 const CAPITAL_IDS: Array[String] = [
+	"de_gneisenau_1939_1940",
 	"de_scharnhorst_1939_autumn",
 	"de_bismarck_1940", "de_tirpitz_1941",
 	"jp_yamato_1944_04", "jp_yamato_1945_04", "us_iowa_bb61_1944_12_28", "south_dakota", "kongo", "bb38",

@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/de_archive_1939/scharnhorst_class_display.gd" id="1_exterior"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="Gneisenau1939To1940" type="Node3D"]
+script = ExtResource("1_exterior")
+layout = 1
+metadata/archive_period = "1939–1940"
+metadata/primary_photo = "DVM 10 Bild-23-63-21"
+
+metadata/archive_static_visual = true
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")
