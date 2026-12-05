@@ -36,7 +36,34 @@ func _test() -> void:
 	for m: MeshInstance3D in art.get_children():
 		if _aabb(m).intersects(_aabb(deckhouse)):
 			return _fail("art overlap")
-	print("GRAF_SPEE_OK anchors=2 seated=true tower_walk=true forward_static_clear=true")
+	var after := ship.get_node("MontevideoAftExterior/AftStaticSilhouette") as Node3D
+	var after_seat := ship.get_node("MontevideoAftExterior/Aft display seat") as MeshInstance3D
+	var aft_house := ship.get_node("OrdinaryDeckhouses/Lower aft deckhouse") as MeshInstance3D
+	if after.get_child_count()!=9 or absf(after.position.y - _aabb(after_seat).end.y) > .01:
+		return _fail("aft seating")
+	for m: MeshInstance3D in after.get_children():
+		for n: MeshInstance3D in art.get_children():
+			if _aabb(m).intersects(_aabb(n)):
+				return _fail("two groups overlap")
+		if _aabb(m).intersects(_aabb(aft_house)):
+			return _fail("aft overlap")
+		for n: MeshInstance3D in ship.find_children("*","MeshInstance3D",true,false):
+			if n.get_parent().name == &"Hull" or after.get_parent().is_ancestor_of(n): continue
+			if _aabb(m).intersects(_aabb(n)): return _fail("aft collides with "+str(n.name))
+	var shields := ship.get_node("MontevideoPortShieldDisplays")
+	if shields.get_child_count()!=2:
+		return _fail("port exterior count")
+	for shield: Node3D in shields.get_children():
+		var p := shield.position
+		var shell: PackedVector3Array = ship.call("_section_at",p.z,-1.)
+		if p.x >= 0. or absf(p.x)+.86 >= absf(shell[5].x) or absf(p.y - float(ship.call("_deck_height",p.z))) > .04:
+			return _fail("shield visual deck edge")
+		for geom: MeshInstance3D in shield.get_children():
+			for sub: MeshInstance3D in ship.find_children("*","MeshInstance3D",true,false):
+				if shields.is_ancestor_of(sub) or sub.get_parent().name == &"Hull": continue
+				if _aabb(geom).intersects(_aabb(sub)):
+					return _fail("shield intersects " + str(sub.name))
+	print("GRAF_SPEE_OK anchors=2 seated=true tower_walk=true fore_and_aft_static_clear=true port_shields=2")
 	quit()
 
 func _aabb(mesh: MeshInstance3D) -> AABB:

@@ -15,3 +15,10 @@ Godot 4.7.2：414 个有效网格，船壳包络 186.40 × 21.82 m（归档模�
 
 - [档案照片生成的三面示意](ai-montevideo-detail-study.jpg)不是精确工程图，背面和俯视只作美术参考；俯面多画的外装未采用。
 - [Godot 实拍](godot-montevideo-fittings.jpg)：453 网格，船壳包络不变；两舷锚贴合实际船壳，舰桥平台有支撑，前部静态件不与中部舱体相交。全展厅 60 艘、1,871 项检查，零失败。
+
+## 甲板静态外观续装
+
+以 [NH 59656](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h59000/h59656.jpg) 核对艉部大外形，复用同舰舰艏的独立美术件并重新落座。按 [NH 59661](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59661.html) 补两件可辨的左舷护盾炮外观；只确认可见侧，不镜像假设另一舷，也不把静态件认作完整武装表。没有改动战斗配置。
+
+[Godot 四视](godot-fore-aft-port-fit.jpg)。前后静态炮塔与左舷新增外观的落座和邻近件间隙检查通过。累计展厅 60 艘，1,896 项检查零失败。
+[AI 局部外形草案](ai-montevideo-deck-props.jpg)仅用于护盾轮廓，不用下半图推断艉部点位。

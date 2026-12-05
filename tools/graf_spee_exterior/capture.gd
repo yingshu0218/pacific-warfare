@@ -53,7 +53,8 @@ func _render() -> void:
 		["side",Vector3(direction*349,15,0),Vector3(0,15,0),width],
 		["top",Vector3(0,350,.01),Vector3(0,0,0),width],
 		["bridge",Vector3(direction*104,49,-50),Vector3(0,18,-16),width*.38],
-		["aft",Vector3(direction*120,50,158),Vector3(0,14,24),width*.52]
+		["aft",Vector3(direction*120,50,158),Vector3(0,14,24),width*.52],
+		["port_fittings",Vector3(-65,31,34),Vector3(-6,7,18),43.0]
 	]:
 		p.visible = shot[0] != "side"
 		c.position = shot[1]

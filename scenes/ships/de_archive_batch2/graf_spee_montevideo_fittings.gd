@@ -8,6 +8,8 @@ func _ready() -> void:
 	super._ready()
 	_build_anchor_exteriors()
 	_build_forward_display()
+	_build_aft_display()
+	_build_port_shield_art()
 
 func _build_graf_spee() -> void:
 	super._build_graf_spee()
@@ -62,3 +64,34 @@ func _build_forward_display() -> void:
 			if str(child.name).begins_with("Flush hatch"):
 				deck_fittings.remove_child(child)
 				child.queue_free()
+
+func _build_aft_display() -> void:
+	_group = _layer("MontevideoAftExterior")
+	# NH 59656 confirms the aft silhouette. Reuse the same solid art used forward.
+	var z := 63.0
+	var y := _deck_height(z)
+	var seat := _pipe("Aft display seat", Vector3(0., y + .02, z),
+		.48, 3.48, 3.5, 1., _steel)
+	var art := DISPLAY_ART.instantiate() as Node3D
+	art.name = "AftStaticSilhouette"
+	art.position = seat.position + Vector3.UP * .24
+	art.scale = Vector3(.89, .93, .93)
+	art.rotation.y = PI
+	_group.add_child(art)
+	var deck_fittings := get_node("WeatherFittings")
+	for child: Node in deck_fittings.get_children():
+		if child is MeshInstance3D and absf(child.position.x) < .05 and absf(child.position.z - z) < 4.1:
+			if str(child.name).begins_with("Flush hatch"):
+				deck_fittings.remove_child(child)
+				child.queue_free()
+
+func _build_port_shield_art() -> void:
+	var scene := preload("res://assets/naval/weapons/shared_exterior/de/small_shielded_deck_display.tscn")
+	_group = _layer("MontevideoPortShieldDisplays")
+	# NH 59661 shows two neighboring shield shapes; these are visually estimated
+	# points on this game model, not an actual vessel's measured dimensions.
+	for z: float in [10.6, 26.4]:
+		var place := Vector3(-8.98, _deck_height(z) -.03, z)
+		var art := scene.instantiate() as Node3D
+		art.position = place
+		_group.add_child(art)
