@@ -44,6 +44,7 @@ func _ready() -> void:
 	super._ready()
 	_build_port_service_outline()
 	_build_forward_displays()
+	_build_aft_display()
 
 func _build_port_service_outline() -> void:
 	_group = _layer("PortServiceFittings")
@@ -102,3 +103,23 @@ func _build_forward_displays() -> void:
 		prop.position = Vector3(0., y + rise, z)
 		prop.scale = Vector3(1.13, 1.16, 1.10)
 		_group.add_child(prop)
+
+func _build_aft_display() -> void:
+	# DVM 10 Bild-23-63-21 shows the low aft centerline silhouette.
+	# This is a fixed museum prop; the placement is in model space.
+	_group = _layer("AftExteriorDisplay")
+	var z := 76.0
+	var y := _deck_height(z)
+	_pipe("Static aft pedestal",Vector3(0., y-.005, z),.49,4.27,4.14,1.,_steel)
+	var prop := CENTERLINE_DISPLAY.instantiate() as Node3D
+	prop.name = "AftHousing"
+	prop.position = Vector3(0., y+.24, z)
+	prop.scale = Vector3(1.13,1.16,1.10)
+	prop.rotation.y = PI
+	_group.add_child(prop)
+	var deck_fittings := get_node("DeckFittings")
+	for child: Node in deck_fittings.get_children():
+		if child is MeshInstance3D and absf(child.position.x)<.05 and absf(child.position.z-z)<3.:
+			if str(child.name).to_lower().contains("hatch"):
+				deck_fittings.remove_child(child)
+				child.queue_free()

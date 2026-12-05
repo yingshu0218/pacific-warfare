@@ -17,3 +17,7 @@ Godot 4.7.2：321 个有效网格，船壳包络 235.00 × 31.00 m（归档模�
 - [AI 三面参考](ai-refit-landmark-study.jpg)只用于统一轮廓审美；原照未覆盖的俯面、背舷及漏画的艏部外装均不能当作历史依据。
 - [Godot 四视截图](godot-refit-review.jpg)：侧面、俯面、舰桥、左舷后部。432 个网格，包络仍为 235.00 × 31.00 m；510 个栏杆点复验通过，左舷外装及两个前部造型的落座与可见间隙检查通过。运行 `godot --headless --script tools/gneisenau_exterior/verify.gd` 验证。
 - 目前是主要轮廓与可证外装的复核版。舰尾及侧舷其余装备仍待核，未将本舰或整批标为定稿。
+
+## 艉部静态外观续装
+
+以 [DVM 10 Bild-23-63-21 左舷档案照](https://www.bild.bundesarchiv.de/dba/de/search/?query=DVM+10+Bild-23-63-21) 对照艉部低轮廓，补独立中线炮塔外观，复用同舰艏部美术件。原照只能辨认大形；位置按展厅模型估计，不等同实船测绘，未添加开火、瞄准或其他行为。[Godot 四视](godot-aft-display-fit.jpg)；底座落座及邻近件间隙检查通过。舷侧外装仍未定。

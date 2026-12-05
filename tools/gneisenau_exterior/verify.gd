@@ -51,6 +51,17 @@ func _verify() -> void:
 		extents.append(extent)
 	if extents[0].intersects(extents[1]):
 		return _fail("overlapping exterior silhouettes")
+	var layer_aft := ship.get_node("AftExteriorDisplay")
+	var housing := layer_aft.get_node("AftHousing") as Node3D
+	var pedestal := layer_aft.get_node("Static aft pedestal") as MeshInstance3D
+	var seat := _bounds(pedestal)
+	if housing.get_child_count()!=9 or absf(housing.position.y-seat.end.y)>.01 or seat.position.y>=float(ship.call("_deck_height",housing.position.z)):
+		return _fail("aft display seating")
+	for geom: MeshInstance3D in housing.get_children():
+		for existing: MeshInstance3D in ship.find_children("*","MeshInstance3D",true,false):
+			if layer_aft.is_ancestor_of(existing) or existing.get_parent().name == &"Hull": continue
+			if _bounds(geom).intersects(_bounds(existing)) or seat.intersects(_bounds(existing)):
+				return _fail("aft prop intersects "+str(existing.name))
 	var samples := 0
 	for rail: MeshInstance3D in ship.get_node("WeatherDeckRailings").get_children():
 		if not str(rail.name).begins_with("Rail handline"):
@@ -60,7 +71,7 @@ func _verify() -> void:
 			if absf(sample.y - float(ship.call("_deck_height", sample.z)) - 1.03) > .004:
 				return _fail("rail offset")
 			samples += 1
-	print("GNEISENAU_OK landmarks=pass sitting=pass boat_handling_clearance=pass static_forward=2 rail_samples=%d sister=pass" % samples)
+	print("GNEISENAU_OK landmarks=pass sitting=pass boat_handling_clearance=pass static_forward=2 static_aft=1 rail_samples=%d sister=pass" % samples)
 	quit()
 
 func _bounds(mesh: MeshInstance3D) -> AABB:
