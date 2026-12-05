@@ -30,6 +30,7 @@ func _ready() -> void:
 	super._ready()
 	_build_aft_display_art()
 	_build_forward_display_art()
+	_build_kiel_side_art()
 
 func _build_aft_display_art() -> void:
 	var scene := preload("res://assets/naval/weapons/shared_exterior/de/cruiser_twin_display.tscn")
@@ -67,3 +68,34 @@ func _build_forward_display_art() -> void:
 		art.set_meta("display_only", true)
 		art.position = Vector3(0.0, y + slot.y, slot.x)
 		_group.add_child(art)
+
+
+func _build_kiel_side_art() -> void:
+	var twin := preload("res://assets/naval/weapons/shared_exterior/de/low_twin_silhouette.tscn")
+	_group = _layer("KielSideExteriorArt")
+	# Positions fit the existing gallery mesh; these are not surveyed ship locations.
+	var port_z := 17.6
+	var port_top := _deck_height(port_z) + 2.40
+	_box("Port deck edge shelf", Vector3(-8.52, port_top - 0.22, port_z),
+		Vector3(2.44, 0.44, 3.9), _steel)
+	var fitting := twin.instantiate() as Node3D
+	fitting.name = "PortLowTwinExterior"
+	fitting.position = Vector3(-8.94, port_top - 0.03, port_z)
+	fitting.rotation.y = PI * 0.5
+	_group.add_child(fitting)
+
+	var house := get_node("Deckhouses/Long after deckhouse") as MeshInstance3D
+	var roof := house.position.y + house.get_aabb().size.y * 0.5
+	var hood := Vector3(-5.11, roof, 32.45)
+	_pipe("Port round hood footing", hood + Vector3.UP * 0.35, 0.82, 1.32, 1.41, 1.0, _steel)
+	_pipe("Port round hood shadow", hood + Vector3.UP * 0.86, 0.27, 1.41, 1.35, 1.0, _dark)
+	var cap := SphereMesh.new()
+	cap.radius = 1.40
+	cap.height = 1.86
+	cap.is_hemisphere = true
+	cap.material = _upper
+	var cap_mesh := MeshInstance3D.new()
+	cap_mesh.name = "Port round hood cap"
+	cap_mesh.mesh = cap
+	cap_mesh.position = hood + Vector3.UP * 0.90
+	_group.add_child(cap_mesh)
