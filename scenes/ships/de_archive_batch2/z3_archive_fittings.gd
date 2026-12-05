@@ -21,3 +21,24 @@ func _build_max_schultz() -> void:
 	var c := _pipe("Rounded after cap crown",aft.position + Vector3(0.,.36,0.),
 		.63,1.35,.92,1.22,_dark)
 	c.rotation.x = -.10
+
+func _ready() -> void:
+	super._ready()
+	_place_visible_bow_prop()
+
+func _place_visible_bow_prop() -> void:
+	var scene := preload("res://assets/naval/weapons/shared_exterior/de/z3_bow_shield_display.tscn")
+	_group = _layer("Z3ArchiveBowDisplay")
+	var z := -31.4
+	var y := _deck_height(z)
+	var base := _pipe("Display pedestal",Vector3(0.,y+.006,z),.25,1.13,1.10,1.,_steel)
+	base.name = "Pedestal0"
+	var art := scene.instantiate() as Node3D
+	art.name = "StaticHullFitting0"
+	art.position = Vector3(0.,base.position.y+.125,z)
+	_group.add_child(art)
+	var deck_fittings := get_node("WeatherFittings")
+	for child: Node in deck_fittings.get_children():
+		if child is MeshInstance3D and str(child.name).to_lower().contains("hatch") and absf(child.position.z - z)<2.7:
+			deck_fittings.remove_child(child)
+			child.queue_free()

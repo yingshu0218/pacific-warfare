@@ -15,3 +15,10 @@ Godot 4.7.2：397 个有效网格，船壳包络 119.00 × 10.92 m（归档模�
 
 [Godot 四视图](godot-mast-review.jpg)：404 网格，119.00 × 10.92 m 的原模型包络保持；斜撑、后烟囱帽装配验证通过。整展厅 60 艘、1,871 项零失败。
 \n[重做的 AI 剪影](ai-mast-refit-study.jpg)保留双烟囱，仅作粗轮廓示意。
+
+## 艏部静态外观装配
+
+[联邦档案 DVM 10 Bild-23-63-42](https://www.bild.bundesarchiv.de/dba/de/search/?query=DVM+10+Bild-23-63-42) 的右舷照片可辨艏甲板上一门低位护盾炮的外轮廓。按照片做独立、封闭的静态形体，基座按模型甲板落座；档案不支持舰尾、背舷小件定稿，没有凭同级旗舰补满。无行为或战斗参数。
+
+[Godot 四视](godot-bow-shield-fit.jpg)；新增件落座，未与既有甲板外装相交。
+[AI 局部护盾剪影](ai-bow-shield-study.jpg)只作美术参考。
