@@ -45,7 +45,7 @@ func _check() -> void:
 		root.add_child(fleet)
 		await fleet.fleet_ready
 		var found := false
-		if not fleet.show_group("de") or fleet.country_ranges["de"].count != 1: return _fail("German gallery group")
+		if not fleet.show_group("de") or int(fleet.country_ranges["de"].count) != cat.ships().filter(func(e: Dictionary) -> bool: return e.display_country == "de").size(): return _fail("German gallery group")
 		fleet.show_group("all")
 		for e: Dictionary in fleet.measured:
 			if e.id==ID: found = absf(e.hull_length_m-251.0)<.08
