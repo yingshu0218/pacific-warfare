@@ -14,3 +14,10 @@ Godot 4.7.2：372 个有效网格，船壳包络 174.00 × 15.24 m（归档模�
 按 [NH 80983 航拍档案](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h80000/h80983c.htm) 调整前桥与双烟囱的纵向关系，并让后桅靠近第二根烟囱；保留原船壳和基本甲板。比例来自游戏侧影比对，不将斜照当正投影测量。
 
 [AI 三面图](ai-raf-profile-study.jpg)只作轮廓示意，隐蔽部位与远照不清的甲板件不作为依据。[Godot 四视](godot-raf-profile-review.jpg)显示 375 网格，前后烟囱落座、后桅相对位置通过检查；展厅 60 艘、1,871 项零失败。装备和小件仍不作整舰定稿。
+
+## 甲板静态外观装配
+
+[1939 年 3 月斜照 NH 80983](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-80000/NH-80983.html) 用于全舰轮廓，通过[同舰其他档案照 NH 98267、NH 98268](https://ibiblio.org/hyperwar/OnlineLibrary/photos/sh-fornv/germany/gersh-k/koln.htm) 辅证护罩轮廓和艉部错位关系。NH 98267 是更早期后视图，未沿用其中的甲板细件。不用照片推断实际尺寸、工程数据或当日全部配置。
+
+展厅补一艏两艉，艉部前一座偏左，后一座偏右；外观为独立、封闭静态美术件。逐件检查落座、对侧关系及与周边外装的间隙；[Godot 四视](godot-offset-deck-fit.jpg)。其他小件仍未定，未加入行为。
+[AI 护罩体块示意](ai-light-housing-study.jpg)只作美术参考，点位以档案判断及游戏模型落座为准。

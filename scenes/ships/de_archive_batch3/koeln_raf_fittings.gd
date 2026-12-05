@@ -24,3 +24,31 @@ func _build_koeln() -> void:
 	_boats(5.13,-17.5,front,Vector2(2.15,7.41))
 	_boats(4.95,5.9,rear,Vector2(1.91,6.79))
 	_vents(3.56,-24.,front)
+
+func _ready() -> void:
+	super._ready()
+	_place_archive_displays()
+
+func _place_archive_displays() -> void:
+	var scene := preload("res://assets/naval/weapons/shared_exterior/de/light_cruiser_triple_display.tscn")
+	_group = _layer("ArchiveDeckDisplays")
+	# Relative side offsets are visible in NH 98267; these are Godot art positions.
+	var offsets: Array[Vector3] = [Vector3(0.,.22,-52.),
+		Vector3(-1.36,2.15,40.5),Vector3(1.38,.22,57.4)]
+	var hatches := get_node("WeatherFittings")
+	for i: int in range(offsets.size()):
+		var p := offsets[i]
+		var y := _deck_height(p.z)
+		var base := _pipe("Display pedestal",Vector3(p.x,y+(p.y-.26)*.5,p.z),
+			p.y+.26,2.36,2.40,1.,_steel)
+		base.name = "Pedestal%d" % i
+		var art := scene.instantiate() as Node3D
+		art.name = "StaticHullFitting%d" % i
+		art.position = Vector3(p.x,y+p.y,p.z)
+		if i >= 1:
+			art.rotation.y = PI
+		_group.add_child(art)
+		for c: Node in hatches.get_children():
+			if c is MeshInstance3D and str(c.name).to_lower().contains("hatch") and absf(c.position.z - p.z)<3.7:
+				hatches.remove_child(c)
+				c.queue_free()
