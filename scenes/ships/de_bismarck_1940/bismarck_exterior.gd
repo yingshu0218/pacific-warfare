@@ -1,6 +1,8 @@
 extends "res://scenes/ships/visual_study/ship_exterior_geometry.gd"
 ## Static gallery silhouettes in display units, based on the selected photographs.
 
+const CENTERLINE_DISPLAY := preload("res://assets/naval/weapons/shared_exterior/de/centerline_twin_display.tscn")
+
 const CAPITAL_HULL: Array[Vector4] = [
 	Vector4(-125.5, 0.12, 10.65, 0.04), Vector4(-122.0, 1.38, 10.25, 0.26),
 	Vector4(-117.0, 3.24, 9.76, 1.18), Vector4(-109.5, 5.92, 9.18, 3.75),
@@ -35,6 +37,30 @@ func _ready() -> void:
 	_build_bismarck()
 	_build_weather_fittings()
 	_build_weather_rails()
+	_build_centerline_displays()
+
+
+func _build_centerline_displays() -> void:
+	var mounts := _layer("CenterlineExteriorDisplays")
+	# Composition values in model coordinates, not historical measurements.
+	for placement: Dictionary in [
+		{"label": "ForwardLower", "z": -74.0, "rise": 0.0, "aft": false},
+		{"label": "ForwardUpper", "z": -49.0, "rise": 3.10, "aft": false},
+		{"label": "AftUpper", "z": 55.0, "rise": 3.10, "aft": true},
+		{"label": "AftLower", "z": 81.0, "rise": 0.0, "aft": true},
+	]:
+		var z: float = placement.z
+		var rise: float = placement.rise
+		var deck := _deck_height(z)
+		var unit: Node3D = CENTERLINE_DISPLAY.instantiate()
+		unit.name = placement.label
+		unit.position = Vector3(0.0, deck - 0.08 + rise, z)
+		unit.rotation.y = PI if placement.aft else 0.0
+		if rise > 0.0:
+			_group = mounts
+			_pipe(placement.label + " plinth", Vector3(0, deck + rise * 0.5 - 0.10, z),
+				rise + 0.12, 5.85, 5.85, 1.0, _steel)
+		mounts.add_child(unit)
 
 
 func _stations() -> Array[Vector4]:
@@ -198,7 +224,7 @@ func _build_weather_fittings() -> void:
 	_group = _layer("WeatherFittings")
 	var half_length: float = _half_length()
 	var scale_ratio: float = half_length / 125.5
-	for fraction: float in [-0.70, -0.57, -0.46, 0.52, 0.66, 0.82]:
+	for fraction: float in [-0.78, 0.82]:
 		var z: float = half_length * fraction
 		var y: float = _deck_height(z)
 		var width: float = 4.5 * scale_ratio

@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://assets/naval/weapons/shared_exterior/de/centerline_twin_display.gd" id="1_visual"]
+
+[node name="CenterlineTwinDisplay" type="Node3D"]
+script = ExtResource("1_visual")
+metadata/display_only = true
