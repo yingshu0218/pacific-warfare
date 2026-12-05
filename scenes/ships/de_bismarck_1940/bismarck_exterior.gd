@@ -3,6 +3,8 @@ extends "res://scenes/ships/visual_study/ship_exterior_geometry.gd"
 
 const CENTERLINE_DISPLAY := preload("res://assets/naval/weapons/shared_exterior/de/centerline_twin_display.tscn")
 
+const BEVELED_SIDE_HOUSING := preload("res://assets/naval/weapons/shared_exterior/de/beveled_side_housing.tscn")
+
 const COVERED_LAUNCH := preload("res://assets/naval/deck_fittings/covered_launch.tscn")
 
 const STOWED_ANCHOR := preload("res://assets/naval/deck_fittings/stowed_anchor.tscn")
@@ -41,6 +43,17 @@ func _ready() -> void:
 	_build_weather_fittings()
 	_build_weather_rails()
 	_build_centerline_displays()
+	_build_side_housing()
+
+
+func _build_side_housing() -> void:
+	var group := _layer("SideExteriorHousing")
+	var fitting := BEVELED_SIDE_HOUSING.instantiate() as Node3D
+	var stage_z := -30.8
+	fitting.name = "StarboardForwardHousing"
+	# Artwork placement only; exact position and identity are not established by the photos.
+	fitting.position = Vector3(14.15, _deck_height(stage_z) - 0.03, stage_z)
+	group.add_child(fitting)
 
 
 func _build_centerline_displays() -> void:

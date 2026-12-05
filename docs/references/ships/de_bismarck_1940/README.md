@@ -30,3 +30,9 @@
 - `stowed-anchor-ai.jpg` 是由档案照生成的外形概念图；其孔口细节、倒角、颜色不是史料。实际造型为游戏展厅静态版，孔口以暗色表现，不改船壳几何。
 - 新增一个独立的共享锚具场景，按两侧局部船板方向贴合。工作艇、炮塔、上层建筑和船壳均保留。侧舷武装未变更。
 - `stowed-anchor-godot.jpg` 为实际 Godot 艏视及两舷近照。两具锚使用同一资源，局部坐标与船壳验证通过；工作艇和中线展示回归通过。
+
+## 右舷前段低护罩外观
+
+- 同阶段主证 [NH 59671](https://www.history.navy.mil/content/history/nhhc/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59671.html) 用于识别右舷前段的低矮外轮廓；[NH 85749](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-85000/NH-85749.html) 为同阶段艏部体量辅助。[德国联邦档案 DVM 10 Bild-23-63-41](https://commons.wikimedia.org/wiki/File:Bundesarchiv_DVM_10_Bild-23-63-41,_Schlachtschiff_%22Bismarck%22.jpg) 的试航照只辅助判断外形，不据此把试航配置移植到初成舰。
+- 只补一个独立、封闭的静态外壳。外廓取照片能辨认的大形，落点为本模型里的美术位置；这不是按实船测量复原，也不计为已核实的某型装备或完整配置。不猜背舷、遮挡区、炮管及其他侧舷部件。
+- [Godot 展厅实拍](starboard-housing-godot.jpg) 上为整舰、下为局部。护罩贴甲板、与邻近模型无穿插，1,248 项局部包围盒检查通过；舰壳和现有外装未动。中线部件、工作艇及艏锚回归检查通过。
