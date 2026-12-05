@@ -45,3 +45,32 @@ func _add_lower_bridge_returns() -> void:
 		_spar("Bridge wing bracket", inner, outer, .31, _steel)
 		_spar("Bridge wing rear bracket", inner + Vector3(0.,0.,3.85),
 			outer + Vector3(0.,0.,3.85), .29, _steel)
+
+
+func _ready() -> void:
+	super._ready()
+	_build_centerline_art()
+
+
+func _build_centerline_art() -> void:
+	var scene := preload("res://assets/naval/weapons/shared_exterior/de/cruiser_twin_display.tscn")
+	_group = _layer("NorwayCenterlineDisplays")
+	var slots: Array[Vector2] = [Vector2(-61.,.26),Vector2(-43.8,2.63),Vector2(45.9,2.64),Vector2(63.,.26)]
+	var hatches := get_node("WeatherFittings")
+	for i: int in range(slots.size()):
+		var z := slots[i].x
+		var height := slots[i].y
+		var y := _deck_height(z)
+		var pedestal := _pipe("Pedestal",Vector3(0.,y+(height-.26)*.5,z),
+			height+.26,3.56,3.49,1.,_steel)
+		pedestal.name = "Pedestal%d" % i
+		var art := scene.instantiate() as Node3D
+		art.name = "StaticHullFitting%d" % i
+		art.position = Vector3(0.,y+height,z)
+		if i >= 2:
+			art.rotation.y = PI
+		_group.add_child(art)
+		for c: Node in hatches.get_children():
+			if c is MeshInstance3D and str(c.name).to_lower().contains("hatch") and absf(c.position.x)<.06 and absf(c.position.z - z)<4.0:
+				hatches.remove_child(c)
+				c.queue_free()

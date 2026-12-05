@@ -16,3 +16,9 @@ Godot 4.7.2：384 个有效网格，船壳包络 205.00 × 21.80 m（归档模�
 - [AI 三面图](ai-norway-profile-study.jpg)基于单张历史照片；俯面与隐蔽部位只能辅助辨形，不作点位证据。
 - [Godot 四视图](godot-norway-fittings.jpg)：396 网格、船壳 205.00 × 21.80 m，帽沿落座、后舱与桥翼支撑通过检查。60 艘全展厅加载，1,871 项零失败。
 - 年份、背舷及甲板装备未证，未作整舰定稿。
+
+## 中线静态武装外观补装
+
+按 [NH 71399 侧影](https://www.history.navy.mil/content/history/nhhc/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-71000/NH-71399.html) 补前后两对中线炮塔外观，靠中部的两座各自抬高。装配件为独立的封闭美术网格，旧模型中与静态基座重叠的通用舱盖移除。小型舷侧外装未定，不按 AI 图猜补；未加入开火、瞄准、碰撞体或战斗配置。
+
+[AI 造型示意](ai-cruiser-deck-prop-study.jpg)只用于外形辨识。[Godot 实机安装图](godot-centerline-fit.jpg)；四座落座及逐件间隙检查通过。运行 `godot --headless --script tools/hipper_exterior/verify_static_fit.gd` 复查。
