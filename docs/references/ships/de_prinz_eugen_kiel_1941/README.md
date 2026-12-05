@@ -20,3 +20,9 @@ Godot 4.7.2：389 个有效网格，船壳包络 207.70 × 21.70 m（归档模�
 按 [NH 69735 的基尔后部近照](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-69000/NH-69735.html) 加入两座前高后低的静态炮塔外观，复用希佩尔的独立美术部件，但落座依据欧根亲王号自身甲板。照片未覆盖舰艏，这次没有据同级舰直接补装前部，也未接入战斗逻辑。
 
 [共用外观示意](../de_hipper_norway_archive/ai-cruiser-deck-prop-study.jpg)不是档案证据；[Godot 四视](godot-aft-static-fit.jpg)。两座逐件检查未与上层建筑、既有部件或彼此相交。
+
+## 前甲板静态外观补装
+
+- [1941 年春波罗的海艏斜照，公开演示文档第 4 页](https://ipesp.org/wp-content/uploads/2023/06/D1_01_Sholes.pdf#page=4) 清晰显示舰艏两座前低后高的外部轮廓。作为同舰邻近阶段证据，仅用于前甲板大形；不把照片涂装、炮身姿态或侧舷小件移植到本场景。原基尔艉照仍是本版本的主要参考。
+- 延续艉部所用的独立静态资产，另以本舰前甲板确定两个美术落点。两座以静态外壳表达，不含功能或内部结构，也不以图像测算真实安装尺寸。两艘同级舰不是同一舰体；未替换欧根亲王号船体。
+- [Godot 截图](godot-forward-static-fit.jpg)。前甲板两处落座、邻件和前后组间隙共 5,616 项局部检查通过。侧舷及其他小件仍待同阶段资料，不作已齐结论。

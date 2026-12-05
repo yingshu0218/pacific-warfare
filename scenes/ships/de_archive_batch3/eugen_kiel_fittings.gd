@@ -29,6 +29,7 @@ func _build_prinz_eugen() -> void:
 func _ready() -> void:
 	super._ready()
 	_build_aft_display_art()
+	_build_forward_display_art()
 
 func _build_aft_display_art() -> void:
 	var scene := preload("res://assets/naval/weapons/shared_exterior/de/cruiser_twin_display.tscn")
@@ -51,3 +52,18 @@ func _build_aft_display_art() -> void:
 			if c is MeshInstance3D and str(c.name).to_lower().contains("hatch") and absf(c.position.x)<.06 and absf(c.position.z - z)<4.:
 				hatches.remove_child(c)
 				c.queue_free()
+
+
+func _build_forward_display_art() -> void:
+	var scene := preload("res://assets/naval/weapons/shared_exterior/de/cruiser_twin_display.tscn")
+	_group = _layer("KielForwardDisplays")
+	# Gallery composition in model space, not real mounting measurements.
+	for slot: Vector2 in [Vector2(-64.0, 0.22), Vector2(-44.2, 2.60)]:
+		var y := _deck_height(slot.x)
+		_pipe("Static deck foot", Vector3(0.0, y + (slot.y - 0.19) * 0.5, slot.x),
+			slot.y + 0.35, 3.56, 3.49, 1.0, _steel)
+		var art := scene.instantiate() as Node3D
+		art.name = "BowLowerDisplay" if slot.y < 1.0 else "BowRaisedDisplay"
+		art.set_meta("display_only", true)
+		art.position = Vector3(0.0, y + slot.y, slot.x)
+		_group.add_child(art)
