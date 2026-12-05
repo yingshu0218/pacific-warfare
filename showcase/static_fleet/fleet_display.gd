@@ -241,6 +241,10 @@ func show_group(country: String) -> bool:
 	if country != "all" and not country_ranges.has(country):
 		return false
 	side_filter = country
+	for entry: Dictionary in entries:
+		var model: Node3D = _visuals.get_node_or_null(NodePath(str(entry.id))) as Node3D
+		if model != null:
+			model.visible = country == "all" or entry.display_country == country
 	_frame_chart()
 	return true
 

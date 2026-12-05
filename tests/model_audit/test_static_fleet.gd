@@ -59,6 +59,14 @@ func _run() -> void:
 	_check(display.find_children("*","AudioStreamPlayer3D",true,false).is_empty(),"Static display must have no audio playback")
 	for node: Node in static_root.find_children("*","Node3D",true,false):
 		_check(node.get_script()==null,"Snapshot contains a non-inert node: "+str(node.name))
+	if display.country_ranges.has("de"):
+		_check(display.show_group("de"), "German exhibit filter accepts a loaded group")
+		for item: Dictionary in original:
+			var exhibit: Node3D = static_root.get_node(str(item.id)) as Node3D
+			_check(exhibit.visible == (item.display_country == "de"), "Country filter visibility: "+str(item.id))
+		_check(display.show_group("all"), "Restore all exhibits after filtering")
+		for exhibit: Node3D in static_root.get_children():
+			_check(exhibit.visible, "Restore exhibit: "+str(exhibit.name))
 	var camera: Camera3D = display.chart_camera()
 	_check(camera.projection==Camera3D.PROJECTION_ORTHOGONAL,"Size comparison must be orthographic")
 	var sample: Vector2 = camera.unproject_position(Vector3(50.0,0.0,100.0))
