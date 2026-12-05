@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/de_bismarck_1940/bismarck_exterior.gd" id="1_exterior"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="BismarckEarly1940" type="Node3D"]
+script = ExtResource("1_exterior")
+metadata/archive_period = "约1940年8月，初成舰照"
+metadata/primary_photo = "NH 59671"
+metadata/archive_static_visual = true
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

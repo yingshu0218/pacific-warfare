@@ -3,13 +3,13 @@ extends RefCounted
 
 const CATALOG := "res://data/visual_catalogs/all_exteriors.json"
 const TYPES: Array[String] = ["carrier", "battleship", "cruiser", "escort", "other"]
-const COUNTRIES: Array[String] = ["us", "jp", "other"]
+const COUNTRIES: Array[String] = ["us", "jp", "de", "other"]
 const TYPE_NAMES := {
 	"carrier": "航空母舰", "battleship": "战列舰",
 	"cruiser": "巡洋舰", "escort": "驱逐舰 / 护航舰", "other": "待分类"
 }
-const COUNTRY_NAMES := {"us": "美国舰艇", "jp": "日本舰艇", "other": "其他舰艇"}
-const COUNTRY_EN := {"us": "UNITED STATES", "jp": "JAPAN", "other": "OTHER"}
+const COUNTRY_NAMES := {"us": "美国舰艇", "jp": "日本舰艇", "de": "德国舰艇", "other": "其他舰艇"}
+const COUNTRY_EN := {"us": "UNITED STATES", "jp": "JAPAN", "de": "GERMANY", "other": "OTHER"}
 const JP_IDS: Array[String] = ["akagi", "zuiho", "taiyo", "takao", "kongo", "agano"]
 const KNOWN_US_IDS: Array[String] = [
 	"enterprise", "independence", "casablanca", "cleveland", "south_dakota",
@@ -22,6 +22,7 @@ const CARRIER_IDS: Array[String] = [
 	"usfleet_yorktown", "usfleet_lexington", "usfleet_wasp", "jpnew_kaga", "jpnew_hiryu"
 ]
 const CAPITAL_IDS: Array[String] = [
+	"de_bismarck_1940",
 	"jp_yamato_1944_04", "jp_yamato_1945_04", "us_iowa_bb61_1944_12_28", "south_dakota", "kongo", "bb38",
 	"usfleet_north_carolina", "usfleet_west_virginia", "jpnew_nagato", "jpnew_musashi"
 ]
@@ -70,6 +71,8 @@ static func country_of(id: String) -> String:
 		return "jp"
 	if id.begins_with("us") or KNOWN_US_IDS.has(id):
 		return "us"
+	if id.begins_with("de_"):
+		return "de"
 	return "other"
 
 static func type_of(id: String) -> String:
