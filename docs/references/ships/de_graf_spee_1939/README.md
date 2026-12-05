@@ -8,3 +8,10 @@
 - 尚未定稿：精确颜色、另一舷涂装及小件。旧版只恢复静态船壳和上层建筑，不表示甲板装备已装或入战测试完成。
 
 Godot 4.7.2：414 个有效网格，船壳包络 186.40 × 21.82 m（归档模型尺度，不是原照测绘数据），甲板纵向尺寸复验通过。德国展区全批加载检查另见分支验收日志。
+
+## 蒙得维的亚在港外形复核
+
+同阶段 [NH 59658 左艏](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h59000/h59658c.htm)、[NH 59659 舰桥](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59659.html)、[NH 83001 右艏](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-83000/NH-83001.html) 共同用于外观判断。补两侧舰艏锚、塔式舰桥外挑中层、支撑和一个可见的舰艏静态展示件；船壳和既有色块保留。安装点和缩放只为游戏美术近似，没有战斗功能。背舷涂装和未覆盖的甲板装备暂不定稿。
+
+- [档案照片生成的三面示意](ai-montevideo-detail-study.jpg)不是精确工程图，背面和俯视只作美术参考；俯面多画的外装未采用。
+- [Godot 实拍](godot-montevideo-fittings.jpg)：453 网格，船壳包络不变；两舷锚贴合实际船壳，舰桥平台有支撑，前部静态件不与中部舱体相交。全展厅 60 艘、1,871 项检查，零失败。
