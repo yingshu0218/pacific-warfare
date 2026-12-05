@@ -43,9 +43,44 @@ func _verify() -> void:
 			count += 1
 	if count <= 340:
 		return _fail("station splitting missing")
-	print("SCHARNHORST_OK starboard_anchor=1 hull_contact=pass rail_samples=%d sister_unchanged=true" % count)
+	if not _check_new_exterior(ship, mirror):
+		return _fail("display clearance and visible assemblies")
+	print("SCHARNHORST_OK starboard_anchor=1 hull_contact=pass rail_samples=%d sister_unchanged=true static_housings=3 bridge_and_funnel=pass" % count)
 	quit()
 
 func _fail(reason: String) -> void:
 	printerr("SCHARNHORST_FAILED ", reason)
 	quit(1)
+
+func _check_new_exterior(ship: Node3D, sister: Node3D) -> bool:
+	var layer := ship.get_node("CenterlineExteriorDisplays")
+	if sister.has_node("CenterlineExteriorDisplays") or sister.has_node("AfterDeckhouse"):
+		return false
+	if ship.get_node("Bridge").find_children("Projecting bridge gallery*", "MeshInstance3D", false, false).size() != 2:
+		return false
+	if not ship.has_node("Funnel/Raked funnel cap crown") or not ship.has_node("AfterDeckhouse/Low rear shelter"):
+		return false
+	var house := ship.get_node("Deckhouses/Center deckhouse") as MeshInstance3D
+	var house_box := house.global_transform * house.get_aabb()
+	var boxes: Array[AABB] = []
+	for i: int in range(3):
+		var prop := layer.get_node("StaticHousing%d" % i) as Node3D
+		var seat := layer.get_node("DisplaySeat%d" % i) as MeshInstance3D
+		if prop.get_child_count() != 9 or not prop.find_children("*", "CollisionObject3D", true, false).is_empty():
+			return false
+		var support := seat.global_transform * seat.get_aabb()
+		if absf(prop.global_position.y - support.end.y) > .01:
+			return false
+		var bounds := AABB(prop.global_position, Vector3.ZERO)
+		for mesh: MeshInstance3D in prop.get_children():
+			var part := mesh.global_transform * mesh.get_aabb()
+			if not part.position.is_finite() or not part.size.is_finite() or part.intersects(house_box):
+				return false
+			if absf(part.get_center().x) + part.size.x * .5 > float(ship.call("_deck_edge", part.get_center().z)):
+				return false
+			bounds = bounds.merge(part)
+		for other: AABB in boxes:
+			if other.intersects(bounds):
+				return false
+		boxes.append(bounds)
+	return true
