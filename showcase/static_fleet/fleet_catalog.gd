@@ -29,6 +29,7 @@ const CAPITAL_IDS: Array[String] = [
 	"usfleet_north_carolina", "usfleet_west_virginia", "jpnew_nagato", "jpnew_musashi"
 ]
 const CRUISER_IDS: Array[String] = [
+	"de_koeln_1939_03_02",
 	"de_nuernberg_copenhagen_1945_04",
 	"de_prinz_eugen_kiel_1941",
 	"de_hipper_norway_archive",
