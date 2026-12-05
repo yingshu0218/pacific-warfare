@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/de_archive_batch3/german_cruiser_escort_display.gd" id="1_exterior"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="NuernbergCopenhagenApril1945" type="Node3D"]
+script = ExtResource("1_exterior")
+exhibit = 2
+metadata/archive_period = "1945年4月，哥本哈根自由港"
+metadata/primary_photo = "FHM-214703 · 底片 97"
+
+metadata/archive_static_visual = true
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")
