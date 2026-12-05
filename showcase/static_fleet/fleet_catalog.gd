@@ -38,6 +38,7 @@ const CRUISER_IDS: Array[String] = [
 	"usfleet_san_francisco", "usfleet_honolulu", "jpnew_tone", "cn_ninghai_1937", "cn_pinghai_1937", "cn_yatsen_1937"
 ]
 const ESCORT_IDS: Array[String] = [
+	"de_t35_boston_1945_09_14",
 	"de_z33_wilhelmshaven_1946_01",
 	"de_z3_max_schultz_1937_1940",
 	"jp_yukikaze_1942_06", "us_fletcher_dd445_1942_07_18", "de413",
