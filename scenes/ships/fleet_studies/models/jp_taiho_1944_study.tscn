@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_taiho_1944_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "taiho",
+"length": 260.6,
+"beam": 27.4,
+"freeboard": 6.8,
+"depth": 9.66,
+"sheer": 1.45,
+"entry": 1.14,
+"transom": 0.28,
+"bridge": 0.361,
+"house": 6.94,
+"mast": 10.73,
+"flight": 12.7,
+"span": 30,
+"run": 263,
+"lifts": [0.215, 0.73],
+"number": "",
+"stack": 13.4,
+"deck_offset": -2.0
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

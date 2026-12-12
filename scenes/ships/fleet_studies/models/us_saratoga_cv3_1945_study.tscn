@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_saratoga_cv3_1945_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "lexington",
+"length": 270.7,
+"beam": 32.3,
+"freeboard": 8.5,
+"depth": 9.24,
+"sheer": 2.35,
+"entry": 1.12,
+"transom": 0.19,
+"bridge": 0.392,
+"house": 7.59,
+"mast": 14.6,
+"flight": 16.19,
+"span": 32.92,
+"run": 268,
+"lifts": [0.29, 0.738],
+"number": "3",
+"stack": 18.3
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_hornet_cv8_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "york",
+"length": 251.38,
+"beam": 25.37,
+"freeboard": 7.5,
+"depth": 7.92,
+"sheer": 1.6,
+"entry": 1.19,
+"transom": 0.36,
+"bridge": 0.436,
+"house": 5.68,
+"mast": 11.66,
+"flight": 14.6,
+"span": 33.2,
+"run": 248,
+"lifts": [0.202, 0.5, 0.788],
+"number": "",
+"stack": 15.56
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

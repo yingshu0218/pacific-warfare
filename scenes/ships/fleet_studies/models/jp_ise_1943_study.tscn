@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_ise_1943_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "battleship",
+"family": "ise",
+"length": 219.62,
+"beam": 31.71,
+"freeboard": 6.38,
+"depth": 9.1,
+"sheer": 2.77,
+"entry": 1.08,
+"transom": 0.22,
+"bridge": 0.322,
+"house": 10.74,
+"mast": 8.68,
+"after": 0.51,
+"tiers": 10,
+"rake": 2.63,
+"rear_mast": 17.8,
+"funnels": [[0.426, 7.45, 17.65, 1.75]],
+"forms": [[0.145, 0, -2], [0.228, 3.52, -2], [0.581, 2.8, -2], [0.65, 0, 2]],
+"size_m": 9.87,
+"step": 0.665,
+"apron": 0.699
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

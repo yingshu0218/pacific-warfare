@@ -1,4 +1,5 @@
 extends SceneTree
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Instantiates the actual independent Godot viewers and audits only static artwork.
 const VIEWS: Array[PackedScene] = [
 	preload("res://scenes/ships/bb38_guam/bb38_viewer.tscn"),
@@ -50,7 +51,10 @@ func _audit(packed: PackedScene, id: String, file_id: String, target: Vector3, m
 	_check(tris<20000,id+" static geometry budget")
 	var plating := hull.get_node("Hull plating") as MeshInstance3D
 	var paint := plating.material_override as StandardMaterial3D
-	_check(paint.albedo_texture!=null and plating.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]!=null,id+" source-guided finish survives mesh")
+	if id=="DE413":
+		_check(paint.albedo_texture==null and paint.albedo_color==PALETTE.US.hull,id+" US hull finish")
+	else:
+		_check(paint.albedo_texture!=null and plating.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]!=null,id+" source-guided finish survives mesh")
 	var water := viewer.get("_water") as MeshInstance3D
 	for view: int in [1,2,3,4]:
 		viewer.call("_set_view",view)

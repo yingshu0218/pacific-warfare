@@ -1,4 +1,5 @@
 extends SceneTree
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 
 const VIEWER: PackedScene = preload("res://scenes/ships/baltimore_ca68/baltimore_viewer.tscn")
 
@@ -49,11 +50,8 @@ func _run() -> void:
 	valid = valid and absf(bounds.z-205.257) < 0.005 and absf(bounds.x-21.590) < 0.005
 	valid = valid and absf(lo.y+6.248) < 0.005 and mounted_shapes == 3 and count < 19000
 	var plating := hull.get_node("Hull plating") as MeshInstance3D
-	var camouflage := (plating.material_override as StandardMaterial3D).albedo_texture
-	valid = valid and camouflage != null and camouflage.get_width() == 1024 and camouflage.get_height() == 256
-	if camouflage != null:
-		var map: Image = camouflage.get_image()
-		valid = valid and map.get_pixel(160,30) != map.get_pixel(160,158)
+	var paint := plating.material_override as StandardMaterial3D
+	valid = valid and paint.albedo_texture == null and paint.albedo_color == PALETTE.US.hull
 	var water := viewer.get("_water") as MeshInstance3D
 	for mode: int in [1,2,3,4]:
 		viewer.call("_set_view",mode)

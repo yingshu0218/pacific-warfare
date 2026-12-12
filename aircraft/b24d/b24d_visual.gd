@@ -1,9 +1,10 @@
 extends "res://aircraft/visual_study/airframe_geometry.gd"
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Rebuilt static exterior. Public outline reference; no engineering or flight behavior.
 
 const HALF_SPAN := 16.764
 const HALF_LENGTH := 10.1092
-var olive: StandardMaterial3D
+var upper_coat: StandardMaterial3D
 var pale: StandardMaterial3D
 var dark: StandardMaterial3D
 var glass: StandardMaterial3D
@@ -14,12 +15,12 @@ var amber: StandardMaterial3D
 var counts: Dictionary = {}
 
 func _ready() -> void:
-	olive = _paint(Color("4e5542"))
-	pale = _paint(Color("777c74"))
+	upper_coat = _paint(PALETTE.US.top)
+	pale = _paint(PALETTE.US.underside)
 	dark = _paint(Color("222a2d"))
 	glass = _paint(Color("4a636c"))
 	glass.roughness = 0.23
-	frame = _paint(Color("606653"))
+	frame = _paint(PALETTE.US.frame)
 	blue = _paint(Color("2c4059"))
 	white = _paint(Color("eeede6"))
 	amber = _paint(Color("d0a24c"))
@@ -59,7 +60,7 @@ func build_body() -> void:
 		Vector4(-6.55,1.39,0.89,0.26),Vector4(-6.05,1.40,0.91,0.23),
 		Vector4(-5.49,1.30,0.93,0.15),Vector4(-5.16,1.25,0.89,0.06)]
 	var cabin := square(canopy,0.41)
-	_loft("Cockpit cap",cabin,olive)
+	_loft("Cockpit cap",cabin,upper_coat)
 	for j: int in range(4):
 		for a: int in [0,9]:
 			window("Cockpit side pane",cabin,j,j+1,a,a+3)
@@ -102,7 +103,7 @@ func sample(rows: Array[Vector4], at: float) -> Vector4:
 
 
 func coat(label: String, rings: Array[PackedVector3Array], rows: Array[Vector4], rounding: float, level: Vector2=Vector2.ZERO) -> MeshInstance3D:
-	var m:=_loft(label,rings,olive)
+	var m:=_loft(label,rings,upper_coat)
 	var raw: Array=m.mesh.surface_get_arrays(0)
 	var arr:=ArrayMesh.new()
 	var verts: PackedVector3Array=raw[Mesh.ARRAY_VERTEX]
@@ -126,7 +127,7 @@ func coat(label: String, rings: Array[PackedVector3Array], rows: Array[Vector4],
 				s.add_vertex(verts[ix[i+j]])
 		if faces>0:
 			s.index()
-			s.set_material(olive if top else pale)
+			s.set_material(upper_coat if top else pale)
 			s.commit(arr)
 	m.mesh=arr
 	m.material_override=null
@@ -197,7 +198,7 @@ func build_tail() -> void:
 				var a: float=TAU*i/SECTION_POINTS
 				rim.append(Vector3(side*(3.851+(row.x-1.18)*0.014)+sin(a)*row.w,row.x,lerpf(row.y,row.z,0.5+cos(a)*0.5)))
 			rows.append(rim)
-		_loft("Port fin" if side<0 else "Starboard fin",rows,olive)
+		_loft("Port fin" if side<0 else "Starboard fin",rows,upper_coat)
 		var s:=SurfaceTool.new()
 		s.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var ix: int=5 if side>0 else SECTION_POINTS-5

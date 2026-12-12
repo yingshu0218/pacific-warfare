@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title><!-- HEADING --> · Pacific Warfare</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#19303b;background:#f8f8f5;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--line:#cbd5d6;--ink:#132e3a;--blue:#226177}
+body{margin:0}button,select,input{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border-radius:4px}button:hover,select:hover{background:#e2ebec}input{cursor:text}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #c78d42;outline-offset:2px}
+header{height:66px;background:#102e3d;color:#fafaf6;display:flex;align-items:center;gap:18px;padding:0 3.2vw}
+header svg{color:#ddae6b;width:39px}header b{font-size:19px;letter-spacing:3px}header span{font:12px monospace;letter-spacing:2px;color:#c1d0d6}header small{margin-left:auto;color:#dfebec}header a{color:#f4d49b;font-size:14px;white-space:nowrap}
+main{max-width:1710px;margin:auto;display:grid;grid-template-columns:310px minmax(0,1fr);height:calc(100vh - 66px)}
+aside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#f0f3f2;padding:22px 18px 0}
+#nations,#views,.row,.search{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#nations button,#views button{flex:1;padding:7px 8px;white-space:nowrap;font-size:14px}
+button[aria-pressed=true]{background:var(--ink);color:white}
+.search{margin:16px 0 11px;gap:6px;flex-wrap:nowrap}
+.search>*{background:#fff;border:1px solid var(--line);padding:7px;min-width:0;font-size:14px}
+input{width:53%}select{flex:1}
+.evidence{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px 4px;font-size:13px;gap:6px}
+#matches{color:#57717b;white-space:nowrap;letter-spacing:1px}
+#level{max-width:100%;padding:4px 6px;border:1px solid var(--line);background:#fff}
+#list{overflow:auto;scrollbar-width:thin;margin:0 -8px;padding:0 7px 16px}
+#list button{display:flex;width:100%;text-align:left;gap:13px;border-top:1px solid #d5dede;align-items:center;border-radius:0;padding:13px 10px}
+#list button[aria-pressed=true]{border-color:#b3c5ca;background:#d7e5e9;color:#102e3d;box-shadow:inset 3px 0 var(--blue)}
+#list code{color:#557581;font-size:12px;letter-spacing:1px;white-space:nowrap}
+#list strong{font-size:14px;font-weight:600;line-height:1.55}
+#list small{display:block;color:#56707b;font-size:12px;font-weight:400}
+article{min-width:0;overflow:auto;padding:2.2vw 3.2vw 40px}
+.row{justify-content:space-between;gap:16px}
+#meta{color:var(--blue);font:13px/1.35 monospace;letter-spacing:1.25px}
+h1{font-size:clamp(23px,2.4vw,36px);line-height:1.36;letter-spacing:.03em;margin:7px 0 14px;font-weight:650}
+#prev,#next{border:1px solid #aebfc2;width:41px;height:40px;font-size:20px;margin-left:6px}
+figure{background:#dce4e6;position:relative;margin:0;isolation:isolate;border-radius:4px;overflow:hidden}
+figure img{width:100%;display:block;aspect-ratio:1680/780;object-fit:contain;cursor:zoom-in}
+figure img.aircraft{aspect-ratio:3/2;max-height:56vh}
+figure span{position:absolute;top:15px;right:19px;letter-spacing:.12em;font-size:12px;color:#4b656d;pointer-events:none}
+#views{flex-wrap:nowrap;width:227px;padding:3px;background:#e6eceb;border-radius:5px}
+#views.aircraft{width:min(100%,410px)}
+#stats{font-size:14px;color:#546c73;font-variant-numeric:tabular-nums}
+.controls{margin:14px 0 19px}
+section{padding:18px 0;border-top:1px solid var(--line)}
+#grade{display:inline-block;font-size:13px;font-weight:600;color:#1b596e;letter-spacing:.04em}
+#grade.caution{color:#965121}
+#note{margin:7px 0 12px;font-size:16px;max-width:54em}
+#refs{display:flex;flex-wrap:wrap;gap:6px 21px}
+article nav{display:flex;align-items:center;gap:6px 21px;flex-wrap:wrap;font-size:13px;border-top:1px solid var(--line);padding:13px 0}
+#refs a,article nav a{color:var(--blue);font-size:14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9bb9c0}
+footer{padding-top:13px;border-top:1px solid var(--line);font-size:12px;letter-spacing:.025em;color:#576b73}
+[hidden]{display:none!important}
+#none{padding:1em 0;color:#52686f}
+@media(max-width:850px){
+header{gap:10px;height:53px;padding:0 16px}header span{display:none}header small{font-size:11px}header b{font-size:16px}header svg{width:32px}
+main{display:flex;flex-direction:column;height:auto}
+aside{padding:12px 12px 0;border-bottom:1px solid var(--line);border-right:0}
+.search{margin:7px 0}#list{display:flex;overflow:auto;flex-wrap:nowrap;padding-bottom:8px;margin:0 -4px;gap:6px}
+#list button{display:block;white-space:nowrap;width:auto;padding:6px 10px;background:#fff;border-radius:3px;border:0}
+#list code{margin-right:5px}#list strong{font-size:13px}#list small{display:none}
+article{padding:22px 15px 25px;overflow:visible}
+#views{width:100%}.row{gap:8px}#meta{font-size:12px}#note{font-size:15px}#stats{font-size:13px}
+#views.aircraft button{padding:7px 3px}
+#prev,#next{margin-left:3px;width:33px;height:33px;font-size:16px}
+figure span{font-size:10px;top:6px;right:9px}
+}
+@media(max-width:450px){header small{display:none}header a{margin-left:auto}}
+</style>
+<header>
+<svg viewBox="0 0 42 32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 19h36l-7 6H8zM10 19v-5h7v-4h9v9m-5-9V2m-5 4h11m3 13v-3h4M3 29h32"/></svg>
+<b><!-- HEADING --></b><span>PACIFIC WARFARE</span><small><!-- TOTAL --></small><!-- COMPARE -->
+</header>
+<main>
+<aside>
+<div id="nations" aria-label="按国家筛选"></div>
+<div class="search">
+<input id="search" type="search" placeholder="名称、别名或编号" aria-label="查找展品">
+<select id="type" aria-label="按类别筛选"><option value="">全部类别</option></select>
+</div>
+<div class="evidence">
+<span id="matches" aria-live="polite"></span>
+<select id="level" aria-label="按资料依据筛选">
+<option value="">全部资料</option>
+<option value="latest">本轮复核</option>
+<option value="A">馆藏记录可查</option>
+<option value="B">照片转印或出版物</option>
+</select>
+</div>
+<nav id="list" aria-label="展品目录"></nav>
+</aside>
+<article>
+<div id="none" hidden>没有匹配的展品。可清空搜索框或调整筛选条件。</div>
+<div id="sheet">
+<div class="row"><div><div id="meta"></div><h1></h1></div>
+<div><button id="prev" aria-label="上一项" title="上一项 ←">←</button><button id="next" aria-label="下一项" title="下一项 →">→</button></div></div>
+<figure><a id="zoom" target="_blank" rel="noopener"><img id="photo" width="1680" style="height:auto" alt=""></a><span id="angle"></span></figure>
+<div class="row controls"><div id="views" aria-label="切换视角"></div><span id="stats"></span></div>
+<section><div id="grade"></div><p id="note"></p><div id="refs"></div></section>
+<!-- CHARTS -->
+<footer>按国家统一涂装，史料用于核对外形与年代。图像由 Godot 4.7.2 渲染。尺寸取自展模，各图独立取景。舰船资料标记仅说明照片依据，尚未核实的部分采用美术推定。点击图片展开原图。</footer>
+</div>
+</article>
+</main>
+<script>
+const data=/* RECORDS */[]
+const countries={us:'美国',jp:'日本',de:'德国'}
+const types={carrier:'航空母舰',battleship:'战列舰',cruiser:'巡洋舰',escort:'驱逐舰及护航舰'}
+const mixed=data.some(r=>r.kind==='aircraft')
+const grades={A:'馆藏记录可查',B:'照片转印或出版物',C:'年代待核',D:'同级舰代用',model:'六视图检查'}
+const angles={angle:'斜视',side:'侧视',top:'俯视'}
+const airAngles={...angles,front:'正面',belly:'机腹',rear:'后斜'}
+const q=selector=>document.querySelector(selector)
+const params=new URLSearchParams(location.search)
+const initialCountry=params.get('country')
+let country=Object.hasOwn(countries,initialCountry)?initialCountry:''
+let view=['side','top'].includes(params.get('view'))?params.get('view'):'angle'
+let current=data.find(r=>r.fleet_key===location.hash.slice(1))||data[34],rows=[],shownKind=''
+const fold=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+function group(selector,options,act){
+ for(const [code,label] of Object.entries(options)){
+  const b=document.createElement('button')
+  b.dataset.id=code
+  b.textContent=label
+  b.onclick=()=>act(code)
+  q(selector).append(b)
+ }
+}
+function mark(selector,value){
+ for(const b of q(selector).children)b.setAttribute('aria-pressed',String(b.dataset.id===value))
+}
+function filters(){
+ const term=fold(q('#search').value)
+ const kind=q('#type').value
+ const level=q('#level').value
+ rows=data.filter(r=>r.fleet_key.toLowerCase().startsWith(country)&&(!kind||kind===r.kind||(kind==='ships'&&r.kind!=='aircraft'))&&
+  (!level||(level==='latest'?r.rechecked:level.includes(r.evidence)))&&
+  fold([r.fleet_key,r.label,r.plan_id,r.title,r.asset_id,...r.aliases].join(' ')).includes(term))
+ mark('#nations',country)
+ q('#matches').textContent=rows.length+' / '+data.length+(mixed?' 项':' 艘')
+ q('#none').hidden=rows.length>0
+ q('#sheet').hidden=!rows.length
+ q('#list').replaceChildren()
+ for(const item of rows){
+  const button=document.createElement('button')
+  const id=document.createElement('code'),label=document.createElement('strong'),date=document.createElement('small')
+  button.dataset.id=item.fleet_key
+  id.textContent=item.fleet_key.toUpperCase()
+  label.textContent=item.title
+  date.textContent=item.scene_period.split(' · ')[0]
+  label.append(date)
+  button.append(id,label)
+  button.onclick=()=>show(item)
+  q('#list').append(button)
+ }
+ if(rows.length)show(rows.includes(current)?current:rows[0])
+}
+function show(item){
+ current=item
+ const key=item.fleet_key
+ const plane=item.kind==='aircraft',options=plane?airAngles:angles
+ if(!Object.hasOwn(options,view))view='angle'
+ if(shownKind!==item.kind){
+  shownKind=item.kind
+  q('#views').replaceChildren()
+  group('#views',options,code=>{view=code;show(current)})
+  q('#views').classList.toggle('aircraft',plane)
+  q('#photo').classList.toggle('aircraft',plane)
+ }
+ mark('#list',key)
+ mark('#views',view)
+ q('#list [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'})
+ q('#meta').textContent=countries[key.slice(0,2).toLowerCase()]+'  /  '+types[item.kind]+'  /  '+key.toUpperCase()
+ q('h1').textContent=item.title
+ q('#photo').src=key+'-'+view+'.webp'
+ q('#photo').alt=item.title+' '+item.scene_period+' '+options[view]
+ q('#zoom').href=q('#photo').src
+ q('#angle').textContent=options[view]+'  /  '+(plane?'展厅机号 '+item.number:item.scene_period.split(' · ')[0])
+ q('#stats').textContent=(plane?'全长 × 翼展  ':'模型舰壳  ')+item.length.toFixed(2)+' × '+item.beam.toFixed(2)+' 米'
+ q('#grade').textContent=grades[item.evidence]+'　·　'+item.scene_period+(plane?'　·　机号由展厅分配':'')
+ q('#grade').className='CD'.includes(item.evidence)?'caution':''
+ q('#note').textContent=item.review
+ q('#refs').replaceChildren()
+ if(item.model){
+  const download=document.createElement('a')
+  download.href=item.model
+  download.download=item.model.split('/').pop()
+  download.textContent='下载模型 GLB ↓'
+  q('#refs').append(download)
+ }
+ const sources=plane?item.sources:[...item.sources,{title:'舰历与尺寸',url:item.chronology}]
+ for(const src of sources){
+  const a=document.createElement('a')
+  a.href=src.url
+  a.target='_blank'
+  a.rel='noopener noreferrer'
+  a.textContent=src.title+' ↗'
+  q('#refs').append(a)
+ }
+ const query=new URLSearchParams()
+ if(country)query.set('country',country)
+ if(q('#level').value==='latest')query.set('review','latest')
+ if(view==='side'||view==='top')query.set('view',view)
+ try{history.replaceState(null,'',location.pathname+(query.toString()?'?'+query:'')+'#'+key)}catch(e){}
+}
+function move(step){if(rows.length)show(rows[(rows.indexOf(current)+step+rows.length)%rows.length])}
+if(mixed){
+ q('#type').add(new Option('全部舰船','ships'))
+ q('#type').add(new Option('飞机','aircraft'))
+ q('#level').add(new Option('飞机六视图','model'))
+}
+if(data.some(r=>'CD'.includes(r.evidence)))q('#level').add(new Option('年代待核或同级代用','CD'))
+if(params.get('review')==='latest')q('#level').value='latest'
+for(const [id,title] of Object.entries(types))q('#type').add(new Option(title,id))
+if(mixed)types.aircraft='飞机'
+group('#nations',{'':'全部',...countries},code=>{country=code;filters()})
+q('#search').oninput=filters
+q('#type').onchange=filters
+q('#level').onchange=filters
+q('#prev').onclick=()=>move(-1)
+q('#next').onclick=()=>move(1)
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='ArrowLeft')move(-1)
+ if(e.key==='ArrowRight')move(1)
+})
+filters()
+</script>
+</html>

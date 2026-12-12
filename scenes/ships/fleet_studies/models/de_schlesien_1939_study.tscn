@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_schlesien_1939_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "battleship",
+"family": "schlesien",
+"tower": "school",
+"length": 127.6,
+"beam": 22.2,
+"freeboard": 5.37,
+"depth": 8.17,
+"sheer": 1.28,
+"step": 0.701,
+"drop": 1.29,
+"entry": 0.827,
+"shoulder": 0.355,
+"transom": 0.072,
+"quarter": 0.525,
+"runout": 0.351,
+"stem": 0.228,
+"counter": 1.101,
+"bridge": 0.315,
+"house": 7.38,
+"after": 0.633,
+"pavilion": 5.14,
+"mast": 33.15,
+"rear_mast": 31.25,
+"yard": 11.1,
+"funnels": [[0.44, 4.83, 6.37, 22.39, 0.31, 0.05], [0.538, 3.71, 4.98, 20.67, 0.37, 0.025]],
+"boats": [0.366, 0.597, 3],
+"forms": [[0.19, 0, -2], [0.788, 0, 2]],
+"size_m": 7.95
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

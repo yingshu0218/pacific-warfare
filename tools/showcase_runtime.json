@@ -604,7 +604,13 @@
     "assets/audio/au01/runtime/machinegun_event_shared_v01.wav",
     "assets/audio/au01/runtime/ship_propulsion_run_shared_v01.wav",
     "scripts/presentation/effects/observer_audio_mix.gd",
-    "ui/observer_audio_dialog.gd"
+    "ui/observer_audio_dialog.gd",
+    "scripts/presentation/models/aircraft_numbering.gd",
+    "scripts/presentation/models/aircraft_numbering.gd.uid",
+    "scripts/presentation/models/national_paint.gd",
+    "scripts/presentation/models/national_paint.gd.uid",
+    "ui/configuration_label.gd",
+    "ui/configuration_label.gd.uid"
   ],
   "baseline_hashes": {
     "assets/scenery/port_support/prop_mesh.gd": null,
@@ -1200,7 +1206,13 @@
     "assets/audio/au01/runtime/machinegun_event_shared_v01.wav": null,
     "assets/audio/au01/runtime/ship_propulsion_run_shared_v01.wav": null,
     "scripts/presentation/effects/observer_audio_mix.gd": null,
-    "ui/observer_audio_dialog.gd": null
+    "ui/observer_audio_dialog.gd": null,
+    "scripts/presentation/models/aircraft_numbering.gd": null,
+    "scripts/presentation/models/aircraft_numbering.gd.uid": null,
+    "scripts/presentation/models/national_paint.gd": null,
+    "scripts/presentation/models/national_paint.gd.uid": null,
+    "ui/configuration_label.gd": null,
+    "ui/configuration_label.gd.uid": null
   },
   "candidate_source_manifest": "docs/showcase/acceptance/2026-11-21-qingjia-runtime.json"
 }

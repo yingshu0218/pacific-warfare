@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_admiral_scheer_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "cruiser",
+"family": "admiral_scheer",
+"tower": "cone",
+"length": 187.9,
+"beam": 21.34,
+"freeboard": 6.61,
+"depth": 7.25,
+"sheer": 3.19,
+"step": 0.695,
+"drop": 1.33,
+"entry": 1.22,
+"shoulder": 0.398,
+"transom": 0.113,
+"quarter": 0.72,
+"runout": 0.408,
+"stem": 1.567,
+"counter": 1.024,
+"bridge": 0.318,
+"house": 8.43,
+"after": 0.636,
+"pavilion": 6.76,
+"mast": 35.87,
+"rear_mast": 31.6,
+"yard": 11.3,
+"funnels": [[0.455, 5.91, 8.21, 24.51, 1.55, 1.061]],
+"boats": [0.389, 0.593, 3],
+"forms": [[0.182, 0, -3], [0.794, 0, 3]],
+"size_m": 9.12
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

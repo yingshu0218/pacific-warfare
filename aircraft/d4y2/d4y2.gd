@@ -1,4 +1,5 @@
 extends Node3D
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Pure AV02 model: metres, +Y up, -Z forward. Origin stays at the airframe datum.
 ## No _process, timers, physics, firing, release, damage rolls or production registry.
 const G: Script = preload("res://aircraft/d4y2/geometry.gd")
@@ -76,7 +77,7 @@ func _ready() -> void:
 	set_meta("configuration", "D4Y2 Model12 1944-10; hypothetical with Shokaku1941")
 
 func _make_materials() -> void:
-	var colors: Dictionary = {"top": "30483f", "bottom": "a2a291", "glass": "556b72", "frame": "69765e",
+	var colors: Dictionary = {"top": PALETTE.JP.top.to_html(false), "bottom": PALETTE.JP.underside.to_html(false), "glass": "556b72", "frame": PALETTE.JP.frame.to_html(false),
 		"steel": "60696b", "dark": "222a29", "rubber": "202224", "red": "a3322b", "white": "dbd8c8",
 		"yellow": "c9a13e", "prop": "443b33", "bomb": "525c47"}
 	for id: String in colors:
@@ -85,6 +86,7 @@ func _make_materials() -> void:
 	materials.glass.vertex_color_use_as_albedo = true
 	materials.skin = G.material(Color.WHITE)
 	materials.skin.vertex_color_use_as_albedo = true
+	materials.skin.vertex_color_is_srgb = true
 	materials.hatch = G.material(Color("969888"))
 	# These simplified thin flaps can be seen from either side when extended.
 	materials.hatch.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -103,7 +105,7 @@ func mark(parent: Node3D, id: String, at: Vector3, source_status: String, forwar
 
 func _build_body() -> void:
 	for row: Array in [["engine", -4.72, -2.2], ["center", -2.2, 2.8], ["tail", 2.8, 5.11]]:
-		G.part(damage_modules[row[0]], "ContinuousSkin", G.shell(BODY, row[1], row[2], Color("30483f"), Color("a2a291"), row[0] == "center"), materials.skin)
+		G.part(damage_modules[row[0]], "ContinuousSkin", G.shell(BODY, row[1], row[2], PALETTE.JP.top, PALETTE.JP.underside, row[0] == "center"), materials.skin)
 	# Fuselage insignia omitted in V1: keep the approved clean skin, not a failing decal.
 	# Chin fairing is an external radiator shell, not a radial cowl or engine interior.
 	var chin: Array = [
@@ -140,9 +142,9 @@ func _build_wings() -> void:
 	for side: float in [-1.0, 1.0]:
 		var id: String = "left_wing" if side < 0.0 else "right_wing"
 		var root: Node3D = damage_modules[id]
-		G.part(root, "FixedWing", G.wing(WING, side, 0.32, 5.75, 0.0, 0.75, Vector3.ZERO, Color("30483f"), Color("a2a291"), true), materials.skin)
-		G.part(root, "RootTrailingFillet", G.wing(WING, side, 0.32, 0.65, 0.75, 1.0, Vector3.ZERO, Color("30483f"), Color("a2a291")), materials.skin)
-		G.part(root, "TipTrailingCap", G.wing(WING, side, 5.55, 5.75, 0.75, 1.0, Vector3.ZERO, Color("30483f"), Color("a2a291")), materials.skin)
+		G.part(root, "FixedWing", G.wing(WING, side, 0.32, 5.75, 0.0, 0.75, Vector3.ZERO, PALETTE.JP.top, PALETTE.JP.underside, true), materials.skin)
+		G.part(root, "RootTrailingFillet", G.wing(WING, side, 0.32, 0.65, 0.75, 1.0, Vector3.ZERO, PALETTE.JP.top, PALETTE.JP.underside), materials.skin)
+		G.part(root, "TipTrailingCap", G.wing(WING, side, 5.55, 5.75, 0.75, 1.0, Vector3.ZERO, PALETTE.JP.top, PALETTE.JP.underside), materials.skin)
 		_surface(root, "flap_" + id, WING, side, 0.65, 3.45, 0.75)
 		_surface(root, "aileron_" + id, WING, side, 3.45, 5.55, 0.75)
 		for i: int in range(3):
@@ -165,14 +167,14 @@ func _surface(parent: Node3D, id: String, profile: Array, side: float, x0: float
 	var at: Vector3 = G.wing_point(profile, x0, fraction, true)
 	at.x *= side
 	var pivot: Node3D = G.group(parent, id.to_pascal_case(), at)
-	G.part(pivot, "MovableSkin", G.wing(profile, side, x0, x1, fraction, 1.0, at, Color("30483f"), Color("a2a291")), materials.skin)
+	G.part(pivot, "MovableSkin", G.wing(profile, side, x0, x1, fraction, 1.0, at, PALETTE.JP.top, PALETTE.JP.underside), materials.skin)
 	surfaces[id] = pivot
 	mark(pivot, "HINGE_" + id.to_upper(), Vector3.ZERO, "simplified control hinge, local +X; photo-estimated")
 
 func _build_tail() -> void:
 	var root: Node3D = damage_modules.tail
 	for side: float in [-1.0, 1.0]:
-		G.part(root, "FixedTailplane" + str(side), G.wing(TAIL, side, 0.0, 2.25, 0.0, 0.65, Vector3.ZERO, Color("30483f"), Color("a2a291")), materials.skin)
+		G.part(root, "FixedTailplane" + str(side), G.wing(TAIL, side, 0.0, 2.25, 0.0, 0.65, Vector3.ZERO, PALETTE.JP.top, PALETTE.JP.underside), materials.skin)
 		_surface(root, "elevator_" + ("left" if side < 0.0 else "right"), TAIL, side, 0.15, 2.25, 0.65)
 	var fin: PackedVector2Array = PackedVector2Array([Vector2(0.10, 3.24), Vector2(0.50, 3.54), Vector2(1.38, 3.77),
 		Vector2(1.64, 3.95), Vector2(1.73, 4.17), Vector2(1.72, 4.33), Vector2(1.61, 4.43), Vector2(0.05, 4.43)])
@@ -237,7 +239,7 @@ func _build_powerplant() -> void:
 		[-0.30, 0.0, 0.141, 0.141, 0.141], [-0.22, 0.0, 0.215, 0.215, 0.215],
 		[-0.12, 0.0, 0.279, 0.279, 0.279], [-0.045, 0.0, 0.309, 0.309, 0.309],
 		[0.0, 0.0, 0.32, 0.32, 0.32]]
-	G.part(propeller, "Spinner", G.shell(spinner, -0.39, 0.0, Color("30483f"), Color("30483f")), materials.skin)
+	G.part(propeller, "Spinner", G.shell(spinner, -0.39, 0.0, PALETTE.JP.top, PALETTE.JP.top), materials.skin)
 	for i: int in range(3):
 		var blade: Node3D = G.group(propeller, "Blade%d" % (i + 1))
 		blade.rotation.z = float(i) * TAU / 3.0

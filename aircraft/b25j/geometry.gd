@@ -44,7 +44,8 @@ static func rod(parent: Node3D, id: String, a: Vector3, b: Vector3, radius: floa
 	return result
 
 static func triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, normal: Vector3, color: Color = Color.WHITE) -> void:
-	st.set_color(color.srgb_to_linear())
+	# Gallery colours are sRGB, matching the painted surface materials.
+	st.set_color(color)
 	if (b - a).cross(c - a).dot(normal) > 0.0:
 		st.add_vertex(a); st.add_vertex(c); st.add_vertex(b)
 	else:

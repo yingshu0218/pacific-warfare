@@ -20,7 +20,7 @@ func deck_surface_height(z: float) -> float:
 func hull() -> void:
 	exterior.name = "SharedArchiveHull"
 	add_child(exterior)
-	exterior.draw_reference(Color("5a6269"),deck.albedo_color)
+	exterior.draw_reference()
 
 func mount(pos: Vector3, heading: float, small: bool, count: int, secondary: bool = false,
 		shield_variant: String = "enclosed", profile_override: String = "", host_deck_y: float = -1.0,

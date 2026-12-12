@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_kaga_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "kaga",
+"length": 247.65,
+"beam": 32.5,
+"freeboard": 9.7,
+"depth": 9.48,
+"sheer": 1.45,
+"entry": 0.95,
+"transom": 0.15,
+"bridge": 0.386,
+"house": 4.57,
+"mast": 8.53,
+"flight": 18.75,
+"span": 30.5,
+"run": 248.55,
+"lifts": [0.214, 0.499, 0.768],
+"number": "",
+"stack": 0,
+"deck_start": 0.001,
+"lift_outlines": [[11.9, 15.2, 0.7], [11.9, 15.1, 0], [11.9, 12.9, -0.6]]
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

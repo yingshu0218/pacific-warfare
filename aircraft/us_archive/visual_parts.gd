@@ -1,4 +1,5 @@
 extends Node3D
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Shared art helpers. Metres; +X starboard and -Z forward.
 ## This library does not expose flight, weapons or combat interfaces.
 const GEO: Script = preload("res://aircraft/b25j/geometry.gd")
@@ -7,6 +8,7 @@ var paint: Dictionary = {}
 func _set_paint(top: Color, bottom: Color) -> void:
 	paint.skin=GEO.material(Color.WHITE)
 	paint.skin.vertex_color_use_as_albedo=true
+	paint.skin.vertex_color_is_srgb=true
 	paint.top=GEO.material(top)
 	paint.bottom=GEO.material(bottom)
 	paint.glass=GEO.material(Color("304850"),0.12)
@@ -74,13 +76,15 @@ func _canopy(host: Node3D,profile: Array) -> void:
 func _prop(host: Node3D,at: Vector3,radius: float,spinner: Vector3,phase: float,clockwise: float,mat: Material) -> void:
 	var prop: Node3D=GEO.group(host,"Propeller",at)
 	_ellipsoid(prop,"Spinner",spinner,Vector3(0,0,-spinner.z*.32),mat)
+	# The hub varies between exhibits. Start inside its cross-section at the blade plane.
+	var root_radius: float = minf(.18,minf(spinner.x,spinner.y)*.68)
 	for i: int in 3:
 		var blade: Node3D=GEO.group(prop,"Blade_%d"%i)
 		blade.rotation.z=phase+TAU*i/3.
 		var flat: Node3D=GEO.group(blade,"BladePlane")
 		flat.rotation.y=PI*.5
 		var w: float=radius*.083*clockwise
-		_plate(flat,"BladeSkin",[[.18,-w*.34],[radius*.34,-w],[radius*.70,-w*1.14],[radius*.92,-w*.80],[radius,-w*.20],[radius*.98,w*.39],[radius*.72,w*.90],[radius*.31,w*.63],[.18,w*.25]],.047,paint.dark)
+		_plate(flat,"BladeSkin",[[root_radius,-w*.34],[radius*.34,-w],[radius*.70,-w*1.14],[radius*.92,-w*.80],[radius,-w*.20],[radius*.98,w*.39],[radius*.72,w*.90],[radius*.31,w*.63],[root_radius,w*.25]],.047,paint.dark)
 		_plate(flat,"TipPaint",[[radius*.912,-w*.80],[radius*.92,-w*.80],[radius,-w*.20],[radius*.98,w*.39],[radius*.912,w*.58]],.049,paint.yellow)
 
 func _projection(kind: String,profile: Array,point: Vector2,side: float,layer: float) -> Vector3:

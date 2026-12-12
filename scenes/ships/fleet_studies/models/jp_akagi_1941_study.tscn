@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_akagi_1941_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "akagi",
+"length": 260.67,
+"beam": 31.32,
+"freeboard": 9.83,
+"depth": 8.71,
+"sheer": 1.95,
+"entry": 1.19,
+"transom": 0.13,
+"bridge": 0.506,
+"house": 4.53,
+"mast": 8.65,
+"flight": 19.72,
+"span": 30.5,
+"run": 249.17,
+"lifts": [0.189, 0.529, 0.738],
+"number": "",
+"stack": 0,
+"deck_start": 0.016,
+"lift_outlines": [[13, 12, 0.9], [12, 11, 0.4], [12, 12, 0]]
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

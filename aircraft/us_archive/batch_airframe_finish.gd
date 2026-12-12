@@ -1,7 +1,5 @@
 extends "res://aircraft/us_archive/visual_parts.gd"
-## Shared visual language for this four-airframe batch only.
-## Natural aluminum is represented by base colour under the same satin finish,
-## not a separate reflective rendering style.
+## Shared satin finish for the US and Japanese archive models.
 
 func _set_batch_paint(top: Color, underside: Color) -> void:
 	_set_paint(top, underside)

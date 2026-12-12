@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_hornet_cv12_1945_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "essex",
+"length": 265.8,
+"beam": 28.35,
+"freeboard": 7.99,
+"depth": 8.65,
+"sheer": 2.1,
+"entry": 1.12,
+"transom": 0.42,
+"bridge": 0.41,
+"house": 6.45,
+"mast": 14.4,
+"flight": 15.08,
+"span": 32.95,
+"run": 262,
+"lifts": [0.21, 0.76],
+"number": "12",
+"stack": 14.14
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_sims_dd409_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "escort",
+"family": "sims",
+"length": 106.2,
+"beam": 11,
+"freeboard": 4.02,
+"depth": 3.96,
+"sheer": 1.9,
+"entry": 1.3,
+"transom": 0.24,
+"bow_mark": "409",
+"bridge": 0.311,
+"house": 4.23,
+"mast": 9.34,
+"after": 0.669,
+"tiers": 3,
+"rake": 0.51,
+"rear_mast": 5.66,
+"funnels": [[0.436, 3.17, 10.3, 1.1]],
+"forms": [[0.145, 0, -1], [0.224, 2.12, -1], [0.75, 2.12, 1], [0.839, 0, 1]],
+"size_m": 3.27,
+"step": 0.417
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

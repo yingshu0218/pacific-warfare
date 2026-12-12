@@ -14,12 +14,7 @@ var seam: StandardMaterial3D
 var canvas: StandardMaterial3D
 
 func _ready() -> void:
-	_hull_side = _paint("5d656b")
-	_steel = _paint("697279")
-	_upper = _paint("7f878a")
-	_deck = _paint("454b4f")
-	_dark = _paint("353d45")
-	_underbody = _paint("633d40")
+	_fleet_paint(PALETTE.JP)
 	rim = _paint("818788")
 	glass = _paint("26343c")
 	seam = _paint("363c41")

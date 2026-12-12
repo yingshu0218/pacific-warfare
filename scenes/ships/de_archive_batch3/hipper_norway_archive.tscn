@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/de_archive_batch3/hipper_norway_fittings.gd" id="1_exterior"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_trim.gd" id="3_trim"]
+
+[node name="HipperNorwayArchive" type="Node3D"]
+script = ExtResource("1_exterior")
+metadata/archive_period = "二战期间，挪威水域"
+metadata/primary_photo = "NH 71399"
+
+metadata/archive_static_visual = true
+
+[node name="HistoricTrim" type="Node3D" parent="."]
+script = ExtResource("3_trim")
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

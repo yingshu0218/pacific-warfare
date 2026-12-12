@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_emden_1941_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "cruiser",
+"family": "emden",
+"tower": "forward",
+"length": 155.1,
+"beam": 14.2,
+"freeboard": 5.29,
+"depth": 5.3,
+"sheer": 1.74,
+"step": 0.346,
+"drop": 1.57,
+"entry": 1.297,
+"shoulder": 0.433,
+"transom": 0.076,
+"quarter": 0.679,
+"runout": 0.41,
+"stem": 0.193,
+"counter": 1.438,
+"bridge": 0.289,
+"house": 5.69,
+"after": 0.706,
+"pavilion": 3.09,
+"mast": 33.4,
+"rear_mast": 29.0,
+"yard": 11.1,
+"funnels": [[0.398, 3.17, 4.19, 17.92, 0.49, 0.11], [0.561, 3.33, 4.36, 17.91, 0.54, 0.11]],
+"boats": [0.349, 0.65, 4],
+"forms": [[0.149, 0, -1], [0.818, 0, 1], [0.88, 0, 1]],
+"size_m": 3.486
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

@@ -49,12 +49,7 @@ func _section(row: Vector4, side: float) -> PackedVector3Array:
 
 
 func _ready() -> void:
-	_steel = _paint("72807e")
-	_deck = _paint("666558")
-	_upper = _paint("89948e")
-	_dark = _paint("2e373a")
-	_hull_side = _paint("687675")
-	_underbody = _paint("784949")
+	_fleet_paint(PALETTE.JP)
 	_canvas = _paint("b2aa94")
 	_group = _layer("Hull and deck")
 	_hull()

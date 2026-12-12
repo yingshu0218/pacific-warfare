@@ -97,7 +97,6 @@ func _ready() -> void:
 		var order_scroll: ScrollContainer = ScrollContainer.new()
 		order_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 		order_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		order_scroll.custom_minimum_size.y=248
 		content.add_child(order_scroll)
 		card_scrollers[faction]=order_scroll
 		card_rows[faction].size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -133,8 +132,7 @@ func _ready() -> void:
 	_button(locations, "定位任务目标", func() -> void: order_selected.emit(selected_order, true))
 	var tools: HBoxContainer = HBoxContainer.new()
 	_place(tools, 24, -62, -24, -18, 0, 1, 1, 1)
-	tools.add_theme_constant_override("separation", 6)
-	tools.add_theme_font_size_override("font_size", 14)
+	tools.add_theme_constant_override("separation", 4)
 	root.add_child(tools)
 	pause_button = _button(tools, "暂停", func() -> void: action.emit("pause", null))
 	speeds = OptionButton.new()
@@ -147,6 +145,9 @@ func _ready() -> void:
 	free_button.tooltip_text = "右键拖动环视；WASD / 方向键平移，Q/E 升降，Shift 加速。滚轮缩放并调整移速，C 恢复自动。"
 	selector = OptionButton.new()
 	selector.custom_minimum_size.x = 135
+	selector.fit_to_longest_item = false
+	selector.clip_text = true
+	selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tools.add_child(selector)
 	selector.item_selected.connect(func(index: int) -> void: _selected_unit = selector.get_item_metadata(index); action.emit("follow", _selected_unit))
 	_button(tools, "跟随", func() -> void: action.emit("follow", _selected_unit))
@@ -182,7 +183,11 @@ func _ready() -> void:
 	map_selector = OptionButton.new()
 	map_selector.custom_minimum_size.x = 110
 	map_selector.fit_to_longest_item = false
+	map_selector.clip_text = true
 	tools.add_child(map_selector)
+	# Container font overrides do not propagate to buttons. Keep the whole row visible at 720p.
+	for control: Button in tools.get_children():
+		control.add_theme_font_size_override("font_size", 14)
 	map_selector.item_selected.connect(func(index: int) -> void: action.emit("map_location",map_selector.get_item_metadata(index)))
 	map_selector.hide()
 	map.unit_selected.connect(func(id: String) -> void: _selected_unit = id; action.emit("follow", id))
@@ -395,8 +400,6 @@ func _layout() -> void:
 	_place(cards_scroll, 24, 90, 24 + column_width, -231, 0, 0, 0, 1)
 	_place(timeline_panel, 48 + column_width, 90, -24, -231, 0, 0, 1, 1)
 	for faction: String in cards: cards[faction].visible = not cinema
-	for scroller: ScrollContainer in card_scrollers.values():
-		scroller.custom_minimum_size.y = 0 if expanded else 248
 	if expanded:
 		for faction: String in cards:
 			var panel: PanelContainer = cards[faction]
@@ -410,8 +413,9 @@ func _layout() -> void:
 			var panel: PanelContainer = cards[faction]
 			if panel.get_parent() != root: panel.reparent(root)
 		var card_width: float = minf(440.0, (width_value - 72.0) * 0.35)
-		_place(cards.jp, 24, 90, 24 + card_width, 0, 0, 0, 0, 0)
-		_place(cards.us, -24 - card_width, 90, -24, 0, 1, 0, 1, 0)
+		# Let the order lists scroll within the space above the map and unit details.
+		_place(cards.jp, 24, 90, 24 + card_width, unit_detail.offset_top - 8, 0, 0, 0, 1)
+		_place(cards.us, -24 - card_width, 90, -24, map.offset_top - 8, 1, 0, 1, 1)
 	cards_scroll.visible = expanded and not cinema
 	timeline_panel.visible = expanded and not cinema
 	map.visible = not cinema and not expanded

@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_soryu_1939_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "soryu",
+"length": 227.5,
+"beam": 21.3,
+"freeboard": 7.54,
+"depth": 7.62,
+"sheer": 2.12,
+"entry": 1.22,
+"transom": 0.13,
+"bridge": 0.335,
+"house": 4.17,
+"mast": 8.36,
+"flight": 12.8,
+"span": 26,
+"run": 216.9,
+"lifts": [0.323, 0.507, 0.753],
+"number": "",
+"stack": 0,
+"lift_outlines": [[16.0, 11.5, 0], [11.5, 12.0, 1.16], [11.8, 10.0, 1.16]]
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

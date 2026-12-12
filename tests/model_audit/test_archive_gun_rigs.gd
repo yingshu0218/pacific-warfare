@@ -23,6 +23,14 @@ func _run() -> void:
 		_check(gallery.select_model(index), str(entry.id) + " renders in the gallery")
 		var panel: PanelContainer = gallery.gun_controls
 		var rows: Array[Dictionary] = panel.rows
+		# Newly selected static editions may reuse an ID from a retired exhibit.
+		# Classify by scene first so tests for previous gallery assets cannot run on them.
+		if str(entry.scene).contains("/fleet_studies/") or str(entry.fleet_key).begins_with("de"):
+			_check(gallery.model.get_meta("archive_static_visual",false) and rows.is_empty(),
+				str(entry.id)+" must stay a static exhibit")
+			_check(not panel.fire_button.visible and panel.fx.particles.is_empty(), "Static gallery state")
+			static_ships += 1
+			continue
 		if entry.id in ["takao","jpnew_akizuki"]:
 			var expected_id: String = "jp_takao_203mm_rebuilt" if entry.id == "takao" else "jp_type98_100mm_twin_enclosed"
 			var count: int = 0
@@ -99,7 +107,8 @@ func _run() -> void:
 		_check(rows[1].pose == Vector2.ZERO and first_pose.length() > .001, "Gallery edit changes one selection")
 		panel._select(0)
 		_check((rows[0].pose as Vector2).is_equal_approx(first_pose) and is_equal_approx(deg_to_rad(panel.pitch.value),first_pose.y), "Gallery recalls the previous station pose")
-	_check(ready_ships == 28 and archive_guns == 217, "All existing gun-bearing models are represented")
+	_check(ready_ships == 14 and static_ships == 115 and archive_guns == 124,
+		"All 129 unique exhibits and retained gallery animations are represented")
 	print("ARCHIVE_GUN_RIG checks=",checks," failures=",errors," ships=",ready_ships," static_ships=",static_ships," articulated_archive_stations=",archive_guns," total_mounts=",total_mounts," total_barrels=",total_barrels)
 	gallery.free()
 	await process_frame

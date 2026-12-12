@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_z39_1945_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "escort",
+"family": "z39",
+"tower": "tall",
+"length": 127.0,
+"beam": 12.0,
+"freeboard": 4.914,
+"depth": 4.43,
+"sheer": 2.64,
+"step": 0.365,
+"drop": 1.68,
+"entry": 1.42,
+"shoulder": 0.451,
+"transom": 0.438,
+"quarter": 0.764,
+"runout": 0.397,
+"stem": 1.379,
+"counter": 0.837,
+"bridge": 0.259,
+"house": 4.63,
+"after": 0.694,
+"pavilion": 2.21,
+"mast": 27.45,
+"rear_mast": 15.28,
+"yard": 7.73,
+"funnels": [[0.376, 3.517, 4.674, 15.843, 1.151, 0.882], [0.553, 3.041, 3.961, 13.887, 0.947, 0.544]],
+"boats": [0.424, 0.521, 2],
+"forms": [[0.153, 0, -2], [0.637, 1.86, 1], [0.774, 1.783, 1], [0.86, 0, 1]],
+"size_m": 3.486
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

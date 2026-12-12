@@ -48,11 +48,9 @@ func _ready() -> void:
 	var body: Array = HAYA_BODY if hayabusa else HIEN_BODY
 	var wing: Array = HAYA_WING if hayabusa else HIEN_WING
 	var tail: Array = HAYA_TAIL if hayabusa else HIEN_TAIL
-	_set_batch_paint(Color("a9aa9c") if hayabusa else Color("b9bbaf"), Color("a1a79e") if hayabusa else Color("aeb3ab"))
+	_set_batch_paint(PALETTE.JP.top, PALETTE.JP.underside)
 	paint.rubber = GEO.material(Color("262a29"))
 	paint.radial = GEO.material(Color("353d37"))
-	paint.olive = GEO.material(Color("656b4e"))
-	paint.mottle = GEO.material(Color("6f755e") if hayabusa else Color("8a8d77"))
 	paint.red = GEO.material(Color("9e3930"))
 	paint.warm_dark = GEO.material(Color("493c33"))
 	var frame: Node3D = GEO.group(self,"Fuselage")
@@ -80,19 +78,16 @@ func _ready() -> void:
 		var tip: Vector3 = GEO.wing_point(wing,5.29 if hayabusa else 5.87,.36,true)
 		tip.x *= side
 		_ellipsoid(aero,"TipGlazing",Vector3(.041,.022,.065),tip,paint.red if side<0.0 else paint.nav_green)
-		_gear(side,hayabusa)
+		_gear(side,hayabusa,wing)
 		_disc(insignia,"FuselageRoundel","body",body,Vector2(1.14 if hayabusa else 1.27,.305),.278 if hayabusa else .354,side)
 		for surface: float in [-1.0,1.0]:
 			var roundel_x: float = 3.49 if hayabusa else 4.03
 			var wing_row: Array = GEO.sample(wing,roundel_x)
 			var center := Vector2(side*roundel_x,wing_row[1]+wing_row[2]*.48)
 			_disc(insignia,"WingRoundel","wing",wing,center,.486 if hayabusa else .475,surface)
-		if hayabusa:
-			_rear_band(insignia,body,side)
-		# Aircraft-specific field mottling is cosmetic and independent of national marks.
-		_spray_patches(insignia, body, wing, side, hayabusa)
 	var hub := Vector3(0,-.426,3.8 if hayabusa else 3.71)
-	GEO.rod(self,"TailLeg",Vector3(0,.190,3.54),hub,.047,paint.frame)
+	var tail_root: Vector3 = GEO.shell_point(body,3.54,PI)+Vector3.UP*.035
+	GEO.rod(self,"TailLeg",tail_root,hub,.047,paint.frame)
 	_ellipsoid(self,"TailWheel",Vector3(.074,.151,.151),hub,paint.rubber)
 	GEO.rod(self,"ShortAntenna",Vector3(0,.590,.51),Vector3(0,1.42,.63),.019,paint.frame)
 
@@ -130,12 +125,19 @@ func _radiator(host: Node3D) -> void:
 	_body(host,"ClosedRoundedRadiatorHousing",rows)
 	_ellipsoid(host,"RecessedRadiatorFace",Vector3(.239,.105,.058),Vector3(0,-.416,-.36),paint.radial)
 
-func _gear(side: float,hayabusa: bool) -> void:
+func _underwing(wing: Array, x: float, z: float) -> Vector3:
+	var row: Array = GEO.sample(wing,absf(x))
+	var point: Vector3 = GEO.wing_point(wing,absf(x),(z-row[1])/row[2],false)
+	point.x = x
+	return point+Vector3.UP*.035
+
+func _gear(side: float,hayabusa: bool,wing: Array) -> void:
 	var g: Node3D = GEO.group(self,"PortLandingGear" if side<0. else "StarboardLandingGear")
-	var mount := Vector3(side*(1.81 if hayabusa else 1.77),-.10,-1.66 if hayabusa else -1.58)
+	var mount := _underwing(wing,side*(1.81 if hayabusa else 1.77),-1.66 if hayabusa else -1.58)
+	var brace := _underwing(wing,mount.x-side*.27,mount.z+.49)
 	var hub := Vector3(side*(1.93 if hayabusa else 1.96),-1.069,-1.78 if hayabusa else -1.69)
 	GEO.rod(g,"OleoLeg",mount,hub,.064,paint.metal)
-	GEO.rod(g,"Brace",mount+Vector3(side*-.27,.02,.49),hub+Vector3.UP*.19,.033,paint.frame)
+	GEO.rod(g,"Brace",brace,mount.lerp(hub,.82),.033,paint.frame)
 	_ellipsoid(g,"Tyre",Vector3(.124,.281,.281),hub,paint.rubber)
 	_ellipsoid(g,"HubCover",Vector3(.023,.128,.128),hub+Vector3.RIGHT*side*.107,paint.metal)
 	_ellipsoid(g,"UpperGearSkin",Vector3(.066,.393,.224),mount.lerp(hub,.37)+Vector3.RIGHT*side*.102,paint.top)
@@ -146,33 +148,3 @@ func _disc(host: Node3D,id: String,kind: String,profile: Array,c: Vector2,r: flo
 		var theta: float = TAU*i/30.0
 		pts.append(c+Vector2(cos(theta),sin(theta))*r)
 	_decal(host,id,kind,profile,pts,side,.018,paint.red)
-
-func _rear_band(host: Node3D,body: Array,side: float) -> void:
-	var pts: Array[Vector2] = [Vector2(2.42,.123),Vector2(2.58,.117),Vector2(2.58,.502),Vector2(2.42,.523)]
-	_decal(host,"RearFuselageWhiteBand","body",body,pts,side,.016,paint.white)
-
-func _spray_patches(host: Node3D, body: Array, wing: Array, side: float, hayabusa: bool) -> void:
-	for i: int in 14:
-		var z: float = -2.92 + i*.4
-		var row: Array = GEO.sample(body,z)
-		var c := Vector2(z,row[1]+row[3]*(.50+.22*sin(i*4.96+side)))
-		if not hayabusa and c.distance_to(Vector2(1.27, .305)) < .52:
-			continue
-		_olive_island(host,"body",body,c,Vector2(.13+.066*sin(i*4.22),.042+.014*cos(i*3.3)),side,i)
-	for ix: int in 10:
-		var sx: float = side*(.86+.386*ix)
-		var row: Array = GEO.sample(wing,absf(sx))
-		for j: int in 3:
-			var z: float = row[1]+row[2]*(.19+j*.29+.07*sin(ix*3.9+j))
-			var c := Vector2(sx+.04*sin(j*2.6+ix),z)
-			if not hayabusa and c.distance_to(Vector2(side * 4.03, row[1] + row[2] * .48)) < .66:
-				continue
-			_olive_island(host,"wing",wing,c,Vector2(.173+.069*sin(ix*4.75+j),.154+.089*cos(ix*2.55+j)),1.0,ix*4+j)
-
-func _olive_island(host: Node3D,kind: String,profile: Array,c: Vector2,sz: Vector2,side: float,n: int) -> void:
-	var pts: Array[Vector2] = []
-	for i: int in 8:
-		var a: float = TAU*i/8.0
-		var spread: float = .87+.15*sin(i*3.7+n*2.4)
-		pts.append(c+Vector2(cos(a)*sz.x,sin(a)*sz.y)*spread)
-	_decal(host,"AgeSoftenedFieldMottle",kind,profile,pts,side,.008,paint.olive if n%3==0 else paint.mottle)

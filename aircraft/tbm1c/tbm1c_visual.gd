@@ -1,4 +1,5 @@
 extends "res://aircraft/visual_study/airframe_geometry.gd"
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Static game silhouette, 1944 reference class. Meters; nose toward -Z.
 ## No combat registration, payloads, flight behavior or engineering geometry.
 
@@ -13,8 +14,8 @@ var _aft_glazing: StandardMaterial3D
 
 
 func _ready() -> void:
-	_blue = _paint(Color("526876"), true)
-	_navy = _paint(Color("324a61"))
+	_blue = _paint(Color.WHITE, true)
+	_navy = _paint(PALETTE.US.frame)
 	_canopy = _paint(Color("263944"))
 	_canopy.roughness = 0.30
 	_aft_glazing = _paint(Color("526973"))
@@ -26,6 +27,11 @@ func _ready() -> void:
 	_cockpit()
 	_nose()
 
+
+func _vertex(surface: SurfaceTool, point: Vector3) -> void:
+	var u: float = smoothstep(-.72, .23, point.y)
+	surface.set_color(PALETTE.US.underside.lerp(PALETTE.US.top, u))
+	surface.add_vertex(point)
 
 func _body() -> void:
 	# z, vertical center, horizontal radius, vertical radius; visual estimates

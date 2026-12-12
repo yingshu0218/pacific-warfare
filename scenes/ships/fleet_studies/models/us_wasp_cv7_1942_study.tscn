@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_wasp_cv7_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "wasp",
+"length": 225.94,
+"beam": 24.6,
+"freeboard": 7.1,
+"depth": 6.1,
+"sheer": 1.75,
+"entry": 1.21,
+"transom": 0.38,
+"bridge": 0.408,
+"house": 5.26,
+"mast": 12.55,
+"flight": 13.7,
+"span": 32.31,
+"run": 221.6,
+"lifts": [0.295, 0.67],
+"number": "",
+"stack": 14.3,
+"side_platform": 0.267
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

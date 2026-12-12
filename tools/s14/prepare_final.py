@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Freeze the admitted 19-unit S14 baseline; exclude ongoing CV01 and research."""
-import argparse,datetime,hashlib,json,shutil
+import argparse,datetime,hashlib,json,re,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -22,8 +22,8 @@ def main():
  for p in (stage/'data/units').glob('*.json'):
   if p.stem not in {'us_sb2c4_1944','us_f6f5_1944','jp_a6m5a_1944','jp_yamato_1944_04','us_iowa_bb61_1944_12_28','us_fletcher_dd445_1942_07_18','jp_yukikaze_1942_06','us_5in51_mk13mod4_1945','us_40mm_m1_m2a1_1944'}:p.unlink()
  for name in ['project.godot','export_presets.cfg']:shutil.copyfile(ROOT/name,stage/name)
- project=(stage/'project.godot').read_text().replace('run/main_scene="res://scenes/main.tscn"','run/main_scene="res://showcase/all_units.tscn"')
- project=project.replace('config/name="Yamato · 1944 study"','config/name="S14 全单位 Showcase"').replace('viewport_width=1440','viewport_width=1280').replace('viewport_height=900','viewport_height=720')
+ project=re.sub(r'^run/main_scene=.*$', 'run/main_scene="res://showcase/all_units.tscn"', (stage/'project.godot').read_text(), flags=re.M)
+ project=re.sub(r'^config/name=.*$', 'config/name="S14 全单位 Showcase"', project, flags=re.M).replace('viewport_width=1440','viewport_width=1280').replace('viewport_height=900','viewport_height=720')
  (stage/'project.godot').write_text(project)
  for name in ['tests/s14_integration.gd','tests/s14_final_capture.gd','tests/s14_web_probe.gd','tests/scenes/s14_web.tscn']:
   p=ROOT/name

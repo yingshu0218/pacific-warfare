@@ -44,12 +44,7 @@ func _section(row: Vector4, side: float) -> PackedVector3Array:
 	return result
 
 func _ready() -> void:
-	_steel = _paint("667680" if variant == 0 else "606d76")
-	_deck = _paint("505e67" if variant == 0 else "4a5763")
-	_upper = _paint("83919a" if variant == 0 else "748591")
-	_dark = _paint("2e3944")
-	_hull_side = _paint("647787" if variant == 0 else "55636e")
-	_underbody = _paint("654746")
+	_fleet_paint(PALETTE.US)
 	_group = _layer("Hull silhouette")
 	_hull()
 	if variant == 0:

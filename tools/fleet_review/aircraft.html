@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>德国航空展厅 · Pacific Warfare</title>
+<style>
+/* FLEET THEME */
+#nations{margin-bottom:13px;border:1px solid var(--line);border-radius:5px;padding:3px}
+#list{padding:0 6px 6px}
+#list button{padding:11px 9px}
+#list code{flex-shrink:0}
+#views{width:auto;flex-wrap:wrap}
+#views button{min-width:50px}
+#views button:last-child{font-weight:600}
+figure img,model-viewer{width:100%;height:clamp(300px,50vh,680px);aspect-ratio:auto}
+model-viewer{display:block;--poster-color:transparent;--progress-bar-color:#226177;background:#dce4e6;touch-action:pan-y}
+#restore{position:absolute;right:13px;bottom:12px;padding:7px 13px;background:#fff;color:var(--ink);font-size:13px}
+#busy{position:absolute;left:4%;bottom:3%;max-width:92%;color:#163b4b;background:#ffffffed;border-radius:4px;padding:6px 13px;font-size:14px;pointer-events:none}
+#grade{font-size:15px}#note{font-size:15px;color:#425761}
+#refs{display:block}details{margin-top:9px;font-size:14px}summary{cursor:pointer;color:var(--blue)}
+#refs p{margin:8px 0;color:#435e69}#refs a{white-space:nowrap;margin-right:8px}
+#download{font-size:14px;color:var(--blue);text-decoration:none;padding:6px 11px;background:#e1ecec;border-radius:4px;white-space:nowrap}
+#download:hover{background:#c9dcdf}
+#chart p{color:#536b74;margin:0 0 19px;font-size:14px}
+#plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#plates button{display:flex;flex-direction:column;text-align:left;padding:0 0 7px;border:1px solid #cbd5d6;overflow:hidden}
+#plates button:hover{border-color:var(--blue)}
+#plates div{background:#dce4e6;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;aspect-ratio:3/2;width:100%}
+#plates img{height:auto;min-width:0;max-width:100%}
+#plates small,#plates strong{padding:6px 10px 0}#plates small{padding-top:2px;color:#4b6a77}
+header a{color:inherit;text-decoration:none}
+#titleBar{display:grid;grid-template-columns:1fr auto;align-items:center}
+#statBar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:19px;}
+.controls{margin:12px 0}
+#hint{font-size:13px;color:#496675}
+@media(min-width:851px) and (max-width:1160px){main{grid-template-columns:260px minmax(0,1fr)}aside{padding:16px 12px 0}#list button{gap:7px}#plates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){#nations{margin-bottom:7px}#views{width:100%}#views button{min-width:35px;padding:7px 3px}#list button{padding:6px 10px}#list code{display:none}figure img,model-viewer{height:clamp(232px,65vw,420px)}#plates{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#plates strong{font-size:13px}#plates small{font-size:11px}article{padding-top:14px}#statBar{gap:10px;margin-bottom:14px}#chart h1{margin-top:0}#hint{display:block}}
+</style>
+<header>
+<svg viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M21 2q-2.4 1-2.6 9L2 17v3l16.6-2.2.7 10.1-5.8 3.2v2l7.5-1.6 7.5 1.6v-2l-5.8-3.2.7-10.1L40 20v-3l-16.4-6Q23.4 3 21 2z"/></svg>
+<b>德国航空展厅</b><span>PACIFIC WARFARE</span><small>12 型 · 静态展模</small>
+</header>
+<main>
+<aside>
+<div id="nations" aria-label="查看方式"><button id="solo">单机查看</button><button id="scale">等比例对照</button></div>
+<nav id="list" aria-label="德国飞机目录"></nav>
+</aside>
+<article>
+<div id="sheet">
+<div id="titleBar"><div><div id="meta"></div><h1></h1></div>
+<div><button id="prev" aria-label="上一型" title="上一型 ←">←</button><button id="next" aria-label="下一型" title="下一型 →">→</button></div></div>
+<figure>
+<a id="zoom" target="_blank" rel="noopener"><img id="photo" width="1440" height="960" alt=""></a>
+<div id="stage" hidden></div>
+<span id="angle"></span>
+<div id="busy" hidden role="status"></div><button id="restore" hidden>复位</button>
+</figure>
+<div class="row controls"><div id="views" aria-label="切换视角"></div><span id="hint"></span></div>
+<div id="statBar"><a id="download" download>↓ 下载 GLB</a><span id="stats"></span></div>
+<section><div id="grade"></div><p id="note"></p>
+<details id="more"><summary></summary><div id="refs"></div></details></section>
+<footer>六个视角来自同一套 Godot 模型。机号由展厅单独绘制，GLB 不带机号。外观检查只覆盖游戏网格。德军飞机统一使用灰绿双色涂装，局部轮廓包含推定。</footer>
+</div>
+<div id="chart" hidden><h1>等比例对照</h1>
+<p>12 型使用同一个俯视比例。尺寸取自导出模型的外缘，单位为米。点选任一架返回单机查看。</p><div id="plates"></div></div>
+</article>
+</main>
+<script>
+const data=/* RECORDS */[]
+const withViewer=/* VIEWER */false
+const q=s=>document.querySelector(s)
+const angles={angle:'斜视',side:'侧面',front:'正面',top:'俯视',belly:'机腹',rear:'后斜'}
+if(withViewer && location.protocol!=='file:')angles.orbit='3D'
+let current=data.find(x=>x.air_key===location.hash.slice(1))||data[0],view='angle',generation=0
+function make(tag,text){
+ const element=document.createElement(tag)
+ if(text)element.textContent=text
+ return element
+}
+function pressed(button,on){button.setAttribute('aria-pressed',String(on))}
+function link(text,url){
+ const anchor=make('a',text)
+ anchor.target='_blank'
+ anchor.rel='noopener noreferrer'
+ anchor.href=url
+ return anchor
+}
+function message(text){
+ q('#busy').hidden=!text
+ q('#busy').textContent=text
+}
+async function orbit(ticket){
+ message('正在载入三维模型…')
+ const failed=()=>{
+  if(ticket!==generation)return
+  q('#stage').hidden=true
+  q('#zoom').hidden=false
+  q('#restore').hidden=true
+  message('三维视图不可用，可切换角度或下载 GLB。')
+ }
+ try{
+  await import('./model-viewer.min.js')
+  if(ticket!==generation)return
+  const viewer=make('model-viewer')
+  viewer.setAttribute('camera-controls','')
+  viewer.setAttribute('interaction-prompt','none')
+  viewer.setAttribute('loading','eager')
+  viewer.setAttribute('environment-image','neutral')
+  viewer.setAttribute('camera-orbit','-137deg 64deg 102%')
+  viewer.setAttribute('min-camera-orbit','auto auto 8%')
+  viewer.setAttribute('max-camera-orbit','auto auto 200%')
+  viewer.setAttribute('field-of-view','29deg')
+  viewer.setAttribute('alt',current.label+' 三维静态模型')
+  viewer.addEventListener('load',()=>{
+   if(ticket===generation){message('');q('#restore').hidden=false}
+  })
+  viewer.addEventListener('error',failed)
+  q('#restore').onclick=()=>{
+   viewer.cameraOrbit='-137deg 64deg 102%'
+   viewer.cameraTarget='auto auto auto'
+   viewer.fieldOfView='29deg'
+   viewer.jumpCameraToGoal()
+  }
+  viewer.setAttribute('src',current.glb)
+  q('#stage').append(viewer)
+ }catch(e){failed()}
+}
+function changeView(name){
+ view=name
+ const ticket=++generation
+ const interactive=view==='orbit'
+ const photo=interactive?'angle':name
+ q('#stage').replaceChildren()
+ q('#stage').hidden=!interactive
+ q('#zoom').hidden=interactive
+ q('#restore').hidden=true
+ q('#restore').onclick=null
+ message('')
+ q('#angle').textContent=interactive?'':angles[name]+' / '+current.air_key
+ q('#hint').textContent=interactive?'拖动旋转 · 滚轮或双指缩放':'点图查看原尺寸'
+ q('#photo').src=current.air_key+'-'+photo+'.webp'
+ q('#photo').alt=current.label+' '+angles[photo]
+ q('#zoom').href=q('#photo').src
+ for(const button of q('#views').children)pressed(button,button.dataset.view===view)
+ if(interactive)orbit(ticket)
+}
+function arrange(compare){
+ q('#chart').hidden=!compare
+ q('#sheet').hidden=compare
+ pressed(q('#solo'),!compare)
+ pressed(q('#scale'),compare)
+ for(const button of q('#list').children)pressed(button,!compare && button.dataset.key===current.air_key)
+ if(compare){generation++;q('#stage').replaceChildren();q('#restore').onclick=null}
+ q('article').scrollTop=0
+}
+function show(item){
+ current=item
+ arrange(false)
+ q('#meta').textContent=item.air_key+'  /  '+item.period
+ q('h1').textContent=item.label
+ q('#download').href=item.glb
+ q('#stats').textContent='模型翼展 '+item.span.toFixed(2)+' 米　全长 '+item.length.toFixed(2)+' 米'
+ q('#grade').textContent=item.focus
+ q('#note').textContent=item.limitation
+ q('#more').open=false
+ q('summary').textContent='查看 '+item.references.length+' 份图像依据'
+ q('#refs').replaceChildren()
+ for(const ref of item.references){
+  const line=make('p')
+  line.append(link('出处 ↗',ref.source_page),link('图像 ↗',ref.image),ref.observation)
+  q('#refs').append(line)
+ }
+ changeView(view)
+ const target=q('#list [aria-pressed=true]')
+ const list=q('#list')
+ if(list.scrollWidth>list.clientWidth)list.scrollLeft=target.offsetLeft-list.offsetLeft-9
+ else if(target.offsetTop<list.offsetTop+list.scrollTop || target.offsetTop+target.offsetHeight>list.offsetTop+list.scrollTop+list.clientHeight)list.scrollTop=target.offsetTop-list.offsetTop
+ try{history.replaceState(null,'',location.pathname+'#'+item.air_key)}catch(e){}
+}
+function move(step){show(data[(data.indexOf(current)+step+data.length)%data.length])}
+for(const [code,title] of Object.entries(angles)){
+ const button=make('button',title)
+ button.dataset.view=code
+ button.onclick=()=>changeView(code)
+ q('#views').append(button)
+}
+// The native orthographic camera keeps width with a 3:2 viewport and a common margin.
+const frame=r=>Math.max(r.span,1.5*r.length)
+const maximum=Math.max(...data.map(frame))
+for(const item of data){
+ const row=make('button')
+ row.dataset.key=item.air_key
+ row.append(make('code',item.air_key),make('strong',item.label))
+ row.onclick=()=>show(item)
+ q('#list').append(row)
+ const plate=make('button'),box=make('div'),image=make('img')
+ image.alt=item.label+' 俯视'
+ image.src=item.air_key+'-top.webp'
+ image.style.width=(100*frame(item)/maximum)+'%'
+ box.append(image)
+ plate.append(box,make('strong',item.label),make('small',item.air_key+' · 翼展 '+item.span.toFixed(2)+' m'))
+ plate.onclick=()=>{view='top';show(item)}
+ q('#plates').append(plate)
+}
+q('#prev').onclick=()=>move(-1)
+q('#next').onclick=()=>move(1)
+q('#solo').onclick=()=>show(current)
+q('#scale').onclick=()=>arrange(true)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||!q('#chart').hidden||e.target.matches('model-viewer'))return
+ if(e.key==='ArrowLeft')move(-1)
+ if(e.key==='ArrowRight')move(1)
+})
+show(current)
+</script>
+</html>

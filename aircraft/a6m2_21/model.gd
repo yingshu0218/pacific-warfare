@@ -1,7 +1,7 @@
 extends "res://aircraft/scripts/aircraft_builder.gd"
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Independent, non-simulated exterior of an early Model 21, in model-space metres.
 
-const PAINT := Color("b9b8ab")
 const GEAR := preload("res://aircraft/visual_study/gear_pose.gd")
 var gear_pivots: Array[Node3D] = []
 
@@ -12,10 +12,10 @@ func _configure() -> void:
 		"length_m": 9.06,
 		"span_m": 12.0,
 		"height_m": 3.51,
-		"top_color": PAINT,
-		"bottom_color": PAINT,
-		"frame_color": Color("a7a699"),
-		"seam_color": Color("858578"),
+		"top_color": PALETTE.JP.top,
+		"bottom_color": PALETTE.JP.underside,
+		"frame_color": PALETTE.JP.frame,
+		"seam_color": PALETTE.JP.frame.darkened(.17),
 		"vertex_paint_wings": true,
 		"piecewise_wing_profile": true,
 	}

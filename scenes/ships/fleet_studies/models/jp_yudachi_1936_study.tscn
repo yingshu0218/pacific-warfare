@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_yudachi_1936_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "escort",
+"family": "shiratsuyu",
+"length": 107.5,
+"beam": 9.9,
+"freeboard": 4.54,
+"depth": 3.81,
+"sheer": 1.77,
+"entry": 1.26,
+"transom": 0.14,
+"bridge": 0.279,
+"house": 3.91,
+"mast": 8.52,
+"after": 0.659,
+"tiers": 3,
+"rake": 0.88,
+"rear_mast": 6.37,
+"funnels": [[0.383, 3.19, 9.92, 1.72], [0.535, 2.64, 8.99, 1.3760000000000001]],
+"forms": [[0.173, 0, -2], [0.748, 2.25, -1], [0.833, 0, 2]],
+"size_m": 3.79,
+"step": 0.354
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

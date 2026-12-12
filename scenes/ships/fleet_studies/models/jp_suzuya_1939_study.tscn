@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_suzuya_1939_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "cruiser",
+"family": "mogami",
+"length": 200.6,
+"beam": 20.2,
+"freeboard": 5.88,
+"depth": 6.19,
+"sheer": 2.57,
+"entry": 1.25,
+"transom": 0.17,
+"bridge": 0.373,
+"house": 7.11,
+"mast": 11.23,
+"after": 0.61,
+"tiers": 5,
+"rake": 1.32,
+"rear_mast": 11.78,
+"funnels": [[0.458, 6.16, 14.45, 3.02]],
+"forms": [[0.132, 0, -3], [0.201, 0, -3], [0.27, 2.72, -3], [0.786, 2.78, 3], [0.857, 0, 3]],
+"size_m": 6.62,
+"step": 0.759
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

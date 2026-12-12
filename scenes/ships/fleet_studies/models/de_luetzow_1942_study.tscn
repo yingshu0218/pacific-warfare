@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_luetzow_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "cruiser",
+"family": "luetzow",
+"tower": "column",
+"length": 187.9,
+"beam": 20.69,
+"freeboard": 6.54,
+"depth": 7.25,
+"sheer": 3.27,
+"step": 0.684,
+"drop": 1.265,
+"entry": 1.211,
+"shoulder": 0.401,
+"transom": 0.086,
+"quarter": 0.741,
+"runout": 0.398,
+"stem": 1.584,
+"counter": 1.053,
+"bridge": 0.324,
+"house": 7.89,
+"after": 0.624,
+"pavilion": 5.33,
+"mast": 37.83,
+"rear_mast": 29.3,
+"yard": 12.36,
+"funnels": [[0.452, 5.73, 7.81, 24.22, 1.18, 0.34]],
+"boats": [0.379, 0.584, 3],
+"forms": [[0.183, 0, -3], [0.795, 0, 3]],
+"size_m": 9.14
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

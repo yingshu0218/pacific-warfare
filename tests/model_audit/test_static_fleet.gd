@@ -21,7 +21,8 @@ func _run() -> void:
 	view.size = Vector2i(1664,1616)
 	view.own_world_3d = true
 	view.msaa_3d = Viewport.MSAA_4X
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# Don't redraw the growing fleet after every individual scene load.
+	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	root.add_child(view)
 	var display: Node3D = DISPLAY.instantiate() as Node3D
 	view.add_child(display)
@@ -59,6 +60,43 @@ func _run() -> void:
 	_check(display.find_children("*","AudioStreamPlayer3D",true,false).is_empty(),"Static display must have no audio playback")
 	for node: Node in static_root.find_children("*","Node3D",true,false):
 		_check(node.get_script()==null,"Snapshot contains a non-inert node: "+str(node.name))
+	var before := {}
+	var shapes := {}
+	for node: Node3D in static_root.get_children():
+		before[node.name]=node.transform
+		var signature: Array[int] = []
+		for part: MeshInstance3D in node.find_children("*","MeshInstance3D",true,false):
+			var points := part.transform * part.mesh.get_faces()
+			var valid := part.transform.is_finite()
+			for point: Vector3 in points:
+				if not point.is_finite():
+					valid = false
+					break
+			_check(valid,"Non-finite mesh: "+str(node.name))
+			if not points.is_empty(): signature.append(hash(points))
+		var shape := hash(signature)
+		_check(not signature.is_empty() and not shapes.has(shape),"Empty or repeated geometry: %s / %s"%[node.name,shapes.get(shape,"")])
+		shapes[shape] = node.name
+	var full_width: float = display.chart_width()
+	var counts := {"us":54,"jp":51,"de":24}
+	_check(display.country_ranges.size()==counts.size(),"Unexpected nation count")
+	for country: String in counts:
+		_check(display.show_group(country),"Missing exhibit: "+country)
+		if country=="de":
+			_check(display.chart_width()<full_width,"Use the compact chart for the smaller fleet")
+		var positions := {}
+		for item: Dictionary in original:
+			var exhibit: Node3D = static_root.get_node(str(item.id)) as Node3D
+			_check(exhibit.visible == (item.display_country == country), "Country filter visibility: "+str(item.id))
+			if exhibit.visible:
+				_check(exhibit.scale.is_equal_approx(Vector3.ONE) and is_zero_approx(exhibit.position.y),"Scale and waterline: "+str(item.id))
+				_check(not positions.has(exhibit.position),"Duplicate chart position: "+str(item.id))
+				positions[exhibit.position]=true
+		_check(positions.size()==counts[country],"Incorrect country total: "+country)
+		_check(display.show_group("all"), "Restore all exhibits after filtering")
+		for exhibit: Node3D in static_root.get_children():
+			_check(exhibit.visible, "Restore exhibit: "+str(exhibit.name))
+			_check(exhibit.transform.is_equal_approx(before[exhibit.name]), "Restore placement: "+str(exhibit.name))
 	var camera: Camera3D = display.chart_camera()
 	_check(camera.projection==Camera3D.PROJECTION_ORTHOGONAL,"Size comparison must be orthographic")
 	var sample: Vector2 = camera.unproject_position(Vector3(50.0,0.0,100.0))
@@ -87,7 +125,7 @@ func _at_least_matches(by_id: Dictionary, pairs: Array[String]) -> bool:
 	return absf(float(by_id[pairs[0]].hull_length_m)-float(by_id[pairs[1]].hull_length_m))<.10
 
 func _record(view: SubViewport, display: Node3D, output: String) -> void:
-	for view_mode: String in ["all","us","jp","all_angled"]:
+	for view_mode: String in ["all","us","jp","de","all_angled"]:
 		var group: String = "all" if view_mode == "all_angled" else view_mode
 		display.set_broadside_lean(view_mode=="all_angled")
 		if view_mode=="all_angled":
@@ -96,6 +134,7 @@ func _record(view: SubViewport, display: Node3D, output: String) -> void:
 			view.size = Vector2i(1900,1400 if group=="us" else 1170)
 		_check(display.show_group(group),"Invalid nationality filter "+group)
 		for frame: int in range(3): await process_frame
+		view.render_target_update_mode = SubViewport.UPDATE_ONCE
 		RenderingServer.force_draw(false,0)
 		var image: Image = view.get_texture().get_image()
 		_check(image!=null and not image.is_empty(),"Empty native screenshot "+group)

@@ -1,4 +1,5 @@
 extends "res://aircraft/scripts/aircraft_builder.gd"
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 
 const MODEL_LENGTH_M: float = 11.049
 const MODEL_SPAN_M: float = 15.164
@@ -40,10 +41,10 @@ func _configure() -> void:
 		"length_m": MODEL_LENGTH_M,
 		"span_m": MODEL_SPAN_M,
 		"height_m": MODEL_HEIGHT_M,
-		"top_color": Color("283543"),
-		"bottom_color": Color("283543"),
-		"frame_color": Color("182632"),
-		"seam_color": Color("1b2732"),
+		"top_color": PALETTE.US.top,
+		"bottom_color": PALETTE.US.underside,
+		"frame_color": PALETTE.US.frame,
+		"seam_color": PALETTE.US.frame.darkened(.17),
 		"prop_y": 2.38,
 		"fuselage_mark_x": 0.69,
 		"vertex_paint_wings": true,

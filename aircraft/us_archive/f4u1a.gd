@@ -46,7 +46,7 @@ const CANOPY: Array=[
 	[.026,.741,.336,.328,.044],[.104,.769,.286,.191,.036],[.152,.798,.228,.063,.027]]
 
 func _ready() -> void:
-	_set_paint(Color("365469"),Color("acb5aa"))
+	_set_paint(PALETTE.US.top, PALETTE.US.underside)
 	paint.glass.albedo_color=Color("334f61")
 	var fuselage: Node3D=GEO.group(self,"Fuselage")
 	var wing: Node3D=GEO.group(self,"InvertedGullWing")

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://showcase/aircraft_gallery/viewer.gd" id="1_air"]
+
+[node name="AircraftGallery" type="Node3D"]
+script = ExtResource("1_air")

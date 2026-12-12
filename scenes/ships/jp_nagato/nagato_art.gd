@@ -47,13 +47,8 @@ func _section(row: Vector4, side: float) -> PackedVector3Array:
 	return section
 
 func _ready() -> void:
-	_hull_side = _paint("66717a")
-	_steel = _paint("737d85")
-	_upper = _paint("8c959b")
-	_deck = _paint("897d67")
-	_underbody = _paint("65474a")
-	_dark = _paint("313a3e")
-	wood = _paint("a8987f")
+	_fleet_paint(PALETTE.JP)
+	wood = _deck
 	light = _paint("8c9a97")
 	gray = _paint("515f62")
 	cap = _paint("30383f")

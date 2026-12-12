@@ -6,6 +6,7 @@ const CATALOG := "res://data/visual_catalogs/us_expansion.json"
 
 @export_file("*.json") var catalog_path: String = CATALOG
 @export var full_archive: bool = false
+@export var fleet_editions_only: bool = false
 const VIEWS: Array[Vector3] = [
 	Vector3(1.02, 0.61, -1.25), Vector3(-1.03, 0.58, 0.97),
 	Vector3(0.0, 1.9, -0.014), Vector3(1.25, 0.08, -0.03), Vector3(0.0, 0.0, -1.25)
@@ -34,16 +35,38 @@ func _ready() -> void:
 		push_error("Missing US visual model catalog")
 		return
 	catalog = entries
+	if fleet_editions_only:
+		catalog = catalog.filter(func(e: Dictionary) -> bool: return e.has("fleet_key"))
+		catalog.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+			var nations := ["us","jp","de"]
+			var ca := nations.find(str(a.fleet_key).left(2))
+			var cb := nations.find(str(b.fleet_key).left(2))
+			return str(a.fleet_key)<str(b.fleet_key) if ca==cb else ca<cb)
+		if catalog.is_empty():
+			push_error("Missing fleet editions")
+			return
 	for entry: Dictionary in catalog:
 		if str(entry["kind"]) == "aircraft":
 			number_book.allocate(str(entry["id"]))
+	# Reserve the old numbers before filtering, so later aircraft keep
+	# their identity when an earlier edition leaves the public selector.
+	catalog = catalog.filter(func(e: Dictionary) -> bool: return not e.has("superseded_by"))
 	if full_archive:
 		picker = OptionButton.new()
 		picker.position = Vector2(22, 82)
 		picker.custom_minimum_size = Vector2(270, 36)
+		picker.fit_to_longest_item = false
+		picker.clip_text = true
 		$UI.add_child(picker)
 		for entry: Dictionary in catalog:
-			picker.add_item(str(entry["label"]))
+			var label := str(entry["label"])
+			if fleet_editions_only:
+				label = str(entry.fleet_key).to_upper()+"   "+label
+			elif entry.kind=="ship":
+				label += "   "+str(entry.date)
+			elif entry.has("air_key"):
+				label = str(entry.air_key)+"   "+label
+			picker.add_item(label)
 		picker.get_popup().max_size = Vector2i(0, 560)
 		picker.item_selected.connect(select_model)
 		angle_picker=OptionButton.new()
@@ -55,9 +78,10 @@ func _ready() -> void:
 		angle_picker.item_selected.connect(func(index: int) -> void:
 			view=index
 			frame_model())
-		gun_controls = GUN_CONTROLS.new()
-		$UI.add_child(gun_controls)
-		gun_controls.inspection_focus.connect(_inspection_focus)
+		if not fleet_editions_only:
+			gun_controls = GUN_CONTROLS.new()
+			$UI.add_child(gun_controls)
+			gun_controls.inspection_focus.connect(_inspection_focus)
 	select_model(0)
 	get_viewport().size_changed.connect(frame_model)
 
@@ -75,6 +99,8 @@ func select_model(index: int) -> bool:
 	if is_instance_valid(model):
 		model.free()
 	model = next_model
+	if fleet_editions_only:
+		model.process_mode = Node.PROCESS_MODE_DISABLED
 	add_child(model)
 	if str(entry["kind"]) == "aircraft":
 		var id: String = str(entry["id"])
@@ -134,9 +160,11 @@ func frame_model() -> void:
 		camera.look_at(inspected_point,Vector3.UP)
 		camera.size = clampf(size*.09,12.,30.)
 	caption.text = "%s  |  %s  |  %s" % [entry["label"], ConfigurationLabel.format_year(str(entry.get("date", ""))), VIEW_LABELS[view]]
+	if fleet_editions_only:
+		caption.text = "%s  |  %s  |  %s" % [entry.label,entry.date,VIEW_LABELS[view]]
 	if full_archive:
 		angle_picker.select(view)
-		if bool(model.get_meta("archive_static_visual", false)):
+		if fleet_editions_only or not water.visible or bool(model.get_meta("archive_static_visual", false)):
 			caption.text += "\nV 视角   PageUp/PageDown 上一款/下一款  ·  静态外观对照"
 		else:
 			caption.text += "\nV 视角   PageUp/PageDown 上一款/下一款  ·  G 炮位  ·  F 同步演示"

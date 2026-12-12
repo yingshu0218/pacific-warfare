@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_sangamon_cve26_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "sangamon",
+"length": 168.71,
+"beam": 22.86,
+"freeboard": 7.2,
+"depth": 8.1,
+"sheer": 1.28,
+"entry": 0.97,
+"transom": 0.32,
+"bridge": 0.368,
+"house": 3.97,
+"mast": 9.3,
+"flight": 14.1,
+"span": 24.68,
+"run": 153,
+"lifts": [0.234, 0.75],
+"number": "",
+"stack": 5.8
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

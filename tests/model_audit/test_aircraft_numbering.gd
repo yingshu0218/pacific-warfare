@@ -28,7 +28,7 @@ func _run() -> void:
 	var visuals: Dictionary = BASE_VISUALS.duplicate()
 	for item: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/visual_catalogs/all_exteriors.json")):
 		if item.kind == "aircraft": visuals[item.id] = item.scene
-	_check(visuals.size() == 22, "airframe inventory coverage changed")
+	_check(visuals.size() == 34, "airframe inventory coverage changed")
 	for id: String in visuals:
 		var first: Node3D = load(visuals[id]).instantiate()
 		var second: Node3D = load(visuals[id]).instantiate()

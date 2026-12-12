@@ -190,7 +190,6 @@ func _refresh_guide_ui() -> void:
 			card.offset_top = 176
 			if faction == "jp": card.offset_right = 24+width
 			else: card.offset_left = -24-width
-		for scroll: ScrollContainer in hud.card_scrollers.values(): scroll.custom_minimum_size.y = 105
 	segment_menu.select(MODES.find(exercise))
 	fighter_camera_button.visible = FIGHTER_CAMERA_MODES.has(exercise)
 	fighter_camera_button.set_pressed_no_signal(camera.mode == "fighter")

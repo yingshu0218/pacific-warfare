@@ -1,4 +1,5 @@
 extends Node3D
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Shared static game display geometry. No dynamics or engineering geometry.
 
 var _steel: StandardMaterial3D
@@ -22,9 +23,22 @@ func _draft() -> float:
 	return 0.0
 
 
+func _fleet_paint(palette: Dictionary) -> void:
+	_hull_side = _coat(palette.hull)
+	_deck = _coat(palette.deck)
+	_steel = _coat(palette.steel)
+	_upper = _coat(palette.upper)
+	_dark = _coat(PALETTE.WATERLINE)
+	_underbody = _coat(PALETTE.BOTTOM)
+
+
 func _paint(hex: String) -> StandardMaterial3D:
+	return _coat(Color(hex))
+
+
+func _coat(tint: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(hex)
+	mat.albedo_color = tint
 	mat.roughness = 0.76
 	return mat
 

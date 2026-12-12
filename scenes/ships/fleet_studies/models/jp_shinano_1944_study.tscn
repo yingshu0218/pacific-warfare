@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_shinano_1944_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "shinano",
+"length": 265.8,
+"beam": 36.3,
+"freeboard": 9.6,
+"depth": 10.31,
+"sheer": 1.81,
+"entry": 0.94,
+"transom": 0.18,
+"bridge": 0.363,
+"house": 8.09,
+"mast": 11.26,
+"flight": 17.12,
+"span": 40,
+"run": 256,
+"lifts": [0.228, 0.73],
+"number": "",
+"stack": 13.4
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_schleswig_holstein_1940_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "battleship",
+"family": "schleswig_holstein",
+"tower": "liner",
+"length": 127.6,
+"beam": 22.2,
+"freeboard": 5.48,
+"depth": 8.21,
+"sheer": 1.24,
+"step": 0.704,
+"drop": 1.34,
+"entry": 0.837,
+"shoulder": 0.351,
+"transom": 0.069,
+"quarter": 0.52,
+"runout": 0.352,
+"stem": 0.223,
+"counter": 1.08,
+"bridge": 0.323,
+"house": 7.82,
+"after": 0.617,
+"pavilion": 4.32,
+"mast": 34.6,
+"rear_mast": 28.7,
+"yard": 12.42,
+"funnels": [[0.434, 4.72, 6.11, 21.64, 0.81, 0], [0.542, 3.54, 4.42, 20.06, 0.53, 0.04]],
+"boats": [0.371, 0.583, 3],
+"forms": [[0.191, 0, -2], [0.789, 0, 2]],
+"size_m": 7.95
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

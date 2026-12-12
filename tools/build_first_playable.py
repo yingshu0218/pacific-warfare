@@ -17,11 +17,21 @@ STAGE = ROOT / '.local/showcase-user-project'
 OUTPUT = ROOT / 'build/first-playable'
 RUNTIME = ROOT / 'tools/showcase_runtime.json'
 VERSION = '4.7.2.stable.official.ed1daf0bf'
+DEFAULT_SCENE = 'expanded'
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
+def build_inputs():
+    return {name: sha(ROOT / name) for name in (
+        'project.godot', 'export_presets.cfg', 'tools/build_first_playable.py', 'tools/showcase_runtime.json')}
+
 def admitted_sources():
     config = json.loads(RUNTIME.read_text())
+    if set(config['files']) != set(config['baseline_hashes']):
+        raise RuntimeError('Each runtime file needs a baseline hash (null for additions)')
+    for entry in config['entries'].values():
+        if entry.removeprefix('res://') not in config['files']:
+            raise RuntimeError('Scene missing from runtime manifest: ' + entry)
     sources = {}
     for name in config['files']:
         path = ROOT / name
@@ -35,9 +45,10 @@ def admitted_sources():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--owner', default='S08')
-    parser.add_argument('--scene', default='all', choices=json.loads(RUNTIME.read_text())['entries'])
+    parser.add_argument('--scene', default=DEFAULT_SCENE, choices=json.loads(RUNTIME.read_text())['entries'])
     args = parser.parse_args()
     config, sources = admitted_sources()
+    inputs = build_inputs()
     if STAGE.exists(): shutil.rmtree(STAGE)
     STAGE.mkdir(parents=True)
     (STAGE.parent / '.gdignore').touch()
@@ -46,7 +57,6 @@ def main():
         shutil.copyfile(ROOT / name, target)
     entry = config['entries'][args.scene]
     project = (ROOT / 'project.godot').read_text()
-    project = re.sub(r'^config/name=.*$', 'config/name="海空交锋 · 全单位 Showcase"', project, flags=re.M)
     project = re.sub(r'^run/main_scene=.*$', 'run/main_scene="' + entry + '"', project, flags=re.M)
     project = re.sub(r'viewport_width=\d+', 'viewport_width=1280', project)
     project = re.sub(r'viewport_height=\d+', 'viewport_height=720', project)
@@ -80,7 +90,8 @@ def main():
         if result.returncode: raise SystemExit(result.returncode)
         reports.append(json.loads(result.stdout.splitlines()[-1])['report'])
     all_sources = {**sources, 'project.godot':sha(STAGE/'project.godot'),'export_presets.cfg':sha(STAGE/'export_presets.cfg'),'shell.html':sha(STAGE/'shell.html')}
-    manifest = {'schema':2,'engine':VERSION,'entry':entry,'scene':args.scene,'admission_manifest_sha256':sha(RUNTIME),
+    manifest = {'schema':2,'engine':VERSION,'entry':entry,'scene':args.scene,'admission_manifest_sha256':inputs['tools/showcase_runtime.json'],
+        'build_inputs':inputs,
         'root_main_scene_unchanged':True,'templates':template_hashes,'reports':reports,'root_sources':sources,'sources':all_sources,
         'changes_from_S14':{name:{'before':config['baseline_hashes'][name],'after':value} for name,value in sources.items() if value!=config['baseline_hashes'][name]},
         'outputs':{p.name:{'bytes':p.stat().st_size,'sha256':sha(p)} for p in OUTPUT.iterdir() if p.is_file()}}

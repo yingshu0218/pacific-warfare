@@ -3,6 +3,7 @@
 import hashlib
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -47,8 +48,8 @@ def main():
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, target)
     project = (ROOT / 'project.godot').read_text()
-    project = project.replace('config/name="Yamato · 1944 study"', 'config/name="S13 云海实际验证"')
-    project = project.replace('run/main_scene="res://scenes/main.tscn"', 'run/main_scene="res://tests/scenes/cloud_sea_web.tscn"')
+    project = re.sub(r'^config/name=.*$', 'config/name="S13 云海实际验证"', project, flags=re.M)
+    project = re.sub(r'^run/main_scene=.*$', 'run/main_scene="res://tests/scenes/cloud_sea_web.tscn"', project, flags=re.M)
     project = project.replace('viewport_width=1440', 'viewport_width=1280').replace('viewport_height=900', 'viewport_height=720')
     (STAGE / 'project.godot').write_text(project)
     template_dir = Path.home() / 'Library/Application Support/Godot/export_templates/4.7.2.stable'

@@ -87,10 +87,6 @@ func run_test() -> void:
 func _check_fast_restart(game: AllUnitsShowcase) -> void:
 	var hud: ObserverHud = game.hud
 	var world: SimulationWorld = game.session.world
-	var flagship_order: String = world.get_unit("jp_bb").active_order_id
-	while world.tick < 90 * world.tick_hz and int(world.order_snapshot(flagship_order, "jp").get("changed_tick", -1)) < world.tick_hz:
-		world.step_ticks(world.tick_hz)
-		game.session.consume_world()
 	hud.refresh(game.session, game.camera.mode, game.camera.shot_label)
 	var previous: Button = _flagship_card(hud)
 	var previous_entry: Button = hud.timeline_rows.get_child(0) as Button if hud.timeline_rows.get_child_count() > 0 else null
@@ -100,8 +96,17 @@ func _check_fast_restart(game: AllUnitsShowcase) -> void:
 		return
 	var located: Array[Dictionary] = []
 	hud.order_selected.connect(func(record: Dictionary, _target: bool) -> void: located.append(record))
+	# The first change may replace the card. Select it before advancing so the
+	# previous and restarted battles exercise the same ID, even after replacement.
 	previous.pressed.emit()
+	var flagship_order: String = world.get_unit("jp_bb").active_order_id
+	expect(not flagship_order.is_empty() and hud.selected_order.get("order_id") == flagship_order, "The original flagship card selects the active order")
+	while world.tick < 90 * world.tick_hz and int(world.order_snapshot(flagship_order, "jp").get("changed_tick", -1)) < world.tick_hz:
+		world.step_ticks(world.tick_hz)
+		game.session.consume_world()
+	hud.refresh(game.session, game.camera.mode, game.camera.shot_label)
 	var old_record: Dictionary = hud.selected_order.duplicate(true)
+	expect(old_record.get("order_id") == flagship_order, "The details still track the original order after its status changes")
 	var old_changed_tick: int = int(old_record.get("changed_tick", -1))
 	var generation: int = game.session.generation
 	expect(old_changed_tick > int(old_record.get("received_tick", -1)), "Previous fleet order has execution changes after receipt")

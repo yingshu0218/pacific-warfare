@@ -28,7 +28,7 @@ const FIN := [[.41,2.55,4.57,.112],[.55,2.72,4.59,.113],[.85,3.02,4.58,.108],[1.
 	[2.035,3.785,4.4,.042],[2.15,3.91,4.285,.029],[2.19,4.02,4.17,.014],[2.20,4.080,4.122,.008]]
 
 func _ready() -> void:
-	_set_batch_paint(Color("657154"),Color("bdc3b4"))
+	_set_batch_paint(PALETTE.JP.top, PALETTE.JP.underside)
 	paint.radial = GEO.material(Color("3a3c32"))
 	paint.spinner = GEO.material(Color("923f36"))
 	paint.rubber = GEO.material(Color("2b2e2c"))

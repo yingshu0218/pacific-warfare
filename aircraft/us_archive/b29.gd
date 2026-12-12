@@ -47,7 +47,7 @@ const FIN: Array = [
 @export var parked_gear: bool = false
 
 func _ready() -> void:
-	_set_batch_paint(Color("b6bbbe"),Color("a7adb0"))
+	_set_batch_paint(PALETTE.US.top, PALETTE.US.underside)
 	var fuselage: Node3D = GEO.group(self,"PressurizedFuselage")
 	_blended_shell(fuselage,"AluminumShell",BODY)
 	_nose_windows(fuselage)

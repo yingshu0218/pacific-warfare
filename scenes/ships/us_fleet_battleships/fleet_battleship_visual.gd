@@ -54,17 +54,12 @@ func _ready() -> void:
 	var rows: Array[Vector4] = NC_STATIONS if exhibit == 0 else WV_STATIONS
 	for row: Vector4 in rows:
 		_profile.append(Vector4(row.x*_half_length()*2.0,row.y*beam*.5,row.z,row.w*beam*.5))
-	_steel = _paint("697783" if exhibit == 0 else "64717c")
-	_deck = _paint("5b6871" if exhibit == 0 else "5b676e")
-	_upper = _paint("84919a")
-	_dark = _paint("303841")
-	_wood = _paint("646967")
+	_fleet_paint(PALETTE.US)
+	_wood = _deck
 	_glass = _paint("23303a")
 	_gun_finish = _paint("6d7980")
 	_trunk_dark = _paint("505d68")
 	_trunk_light = _paint("95a4ab")
-	_hull_side = _paint("ffffff")
-	_underbody = _paint("684547")
 	_group = _layer("Hull and weather deck")
 	_hull()
 	_group = _layer("Individual fore and aft superstructures")
@@ -78,88 +73,6 @@ func _ready() -> void:
 	_detail_pass()
 	_group = _layer("Visible maritime fittings")
 	_fittings()
-
-func _commit(label: String, surface: SurfaceTool, material: Material) -> void:
-	if material != _hull_side:
-		super._commit(label,surface,material)
-		return
-	surface.index()
-	surface.generate_normals()
-	var mesh: ArrayMesh = surface.commit()
-	var arrays: Array = mesh.surface_get_arrays(0)
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var uvs: PackedVector2Array = []
-	for p: Vector3 in verts:
-		var port_offset: float = .5 if p.x < 0.0 else 0.0
-		uvs.append(Vector2(.001 + .498*(.5 + p.z/(2.0*_half_length()))+port_offset,.02+.96*clampf(1.0-p.y/9.8,0.0,1.0)))
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	var uv_mesh := ArrayMesh.new()
-	uv_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-	_hull_side.albedo_texture = _hull_pattern()
-	_hull_side.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_instance(label,uv_mesh,_hull_side)
-
-func _hull_pattern() -> ImageTexture:
-	# Broad artistic dazzle boundaries transcribed from aligned broadside photos.
-	# Points are coordinates on a normalized two-dimensional paint map, not hull plans.
-	var image: Image = Image.create_empty(1024,80,true,Image.FORMAT_RGB8)
-	image.fill(Color("76848c"))
-	for side: int in range(2):
-		var panels: Array = _panels(side)
-		for j: int in range(80):
-			for i: int in range(512):
-				var point := Vector2(float(i)/511.0,float(j)/79.0)
-				for panel: Array in panels:
-					if Geometry2D.is_point_in_polygon(point,panel[1]):
-						image.set_pixel(i+side*512,j,panel[0])
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
-
-func _panels(side: int) -> Array:
-	var pale := Color("99a8af")
-	var blue := Color("566a79")
-	var charcoal := Color("323e49")
-	var entries: Array
-	if exhibit == 0 and side == 0:
-		entries = [
-			[pale,[[0,.2],[.23,.25],[.33,.98],[.03,.98]]],
-			[charcoal,[[0,0],[.19,0],[.275,.48],[.18,.65],[.055,.76],[0,.75]]],
-			[blue,[[.23,.24],[.43,.32],[.59,1],[.29,1]]],
-			[charcoal,[[.32,0],[.61,0],[.68,.8],[.60,1],[.48,.76]]],
-			[pale,[[.63,.48],[.74,.37],[.83,.77],[.84,1],[.64,1]]],
-			[charcoal,[[.88,.05],[1,0],[1,1],[.94,1]]]
-		]
-	elif exhibit == 0:
-		entries = [
-			[pale,[[0,0],[.23,0],[.25,.61],[.38,1],[0,1]]],
-			[charcoal,[[.28,0],[.45,0],[.64,.68],[.62,.87],[.43,.74],[.36,1],[.30,.94]]],
-			[blue,[[.54,0],[.72,0],[.84,.88],[.8,1],[.65,.96]]],
-			[pale,[[.76,.3],[.84,.48],[1,.70],[1,1],[.79,1]]],
-			[charcoal,[[.86,.20],[.98,.22],[.95,.49],[.87,.63],[.81,.58]]]
-		]
-	elif side == 0:
-		entries = [
-			[pale,[[0,.03],[.20,.22],[.37,.57],[.43,1],[0,1]]],
-			[charcoal,[[.035,0],[.25,0],[.38,.27],[.32,.61],[.224,.74],[.117,.62]]],
-			[blue,[[.31,.42],[.44,.45],[.56,1],[.27,1]]],
-			[charcoal,[[.37,0],[.63,0],[.79,.82],[.77,1],[.61,.84],[.50,.53]]],
-			[pale,[[.63,.44],[.72,.30],[.81,.36],[.90,1],[.96,1],[.83,.63]]],
-			[charcoal,[[.81,.05],[1,0],[1,1],[.92,.99]]]
-		]
-	else:
-		entries = [
-			[blue,[[0,0],[.145,0],[.26,1],[0,1]]],
-			[pale,[[.05,1],[.135,.34],[.264,.30],[.35,1]]],
-			[charcoal,[[.48,.0],[.76,.0],[.66,.82],[.56,1],[.46,1],[.52,.59]]],
-			[pale,[[.28,0],[.53,0],[.52,.43],[.56,.72],[.49,1],[.25,1],[.37,.78]]],
-			[blue,[[.62,.72],[.92,.26],[1,.08],[1,1],[.72,1]]]
-		]
-	for entry: Array in entries:
-		var poly := PackedVector2Array()
-		for p: Array in entry[1]:
-			poly.append(Vector2(p[0],p[1]))
-		entry[1] = poly
-	return entries
 
 func _deckhouse(label: String, z: float, floor_y: float, width: float, height: float, length: float, bevel: float, mat: Material = null) -> void:
 	_octagon(label,Vector3(0,floor_y+height*.5,z),width,height,length,bevel,_steel if mat==null else mat,.98)

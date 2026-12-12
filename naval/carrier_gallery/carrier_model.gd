@@ -1,14 +1,15 @@
 extends Node3D
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Static model gallery. Metres, -Z forward, +X starboard; no simulation state.
 const G: Script = preload("res://scripts/naval/destroyers/mesh_tools.gd")
 
 # Each vessel has a separate plan and longitudinal hull station curve.
 # Values other than referenced overall lengths are estimates from imagery.
 const PRESETS: Dictionary = {
-	"enterprise": {"label":"USS Enterprise CV-6", "year":"1942-03", "length":246.7356, "beam":25.32, "draft":8.53, "deck_y":16.8, "deck_length":242.0, "deck_width":33.4, "hangar":[-90.0,96.0,21.8], "island":[12.2,-9.0,6.3,39.0], "elevators":[-76.0,-14.0,63.0], "funnels":1, "plan":[[-1.0,.63],[-.96,.84],[-.86,.89],[-.46,.94],[.00,1.0],[.34,.95],[.79,.90],[.94,.80],[1.0,.67]], "hull":[[-1.0,.01],[-.83,.43],[-.60,.77],[-.27,.98],[.12,1.0],[.44,.95],[.73,.71],[.92,.45],[1.0,.12]], "colors":["53626e","4c5a6b","424c58"]},
-	"independence": {"label":"USS Independence CVL-22", "year":"1943-07", "length":185.928, "beam":21.8, "draft":7.4, "deck_y":14.2, "deck_length":168.3, "deck_width":22.4, "hangar":[-68.0,69.0,16.1], "island":[8.5,-11.0,4.7,14.0], "elevators":[-43.0,42.0], "funnels":4, "plan":[[-1.0,.6],[-.91,.9],[-.69,.98],[-.42,1.0],[.47,1.0],[.79,.89],[.92,.75],[1.0,.61]], "hull":[[-1.0,.01],[-.83,.42],[-.55,.78],[-.19,.99],[.25,1.0],[.55,.85],[.79,.62],[.94,.36],[1.0,.13]], "colors":["555e67","505764","3d444d"]},
-	"akagi": {"label":"IJN Akagi", "year":"1941", "length":260.67, "beam":31.32, "draft":8.71, "deck_y":20.0, "deck_length":249.2, "deck_width":30.5, "hangar":[-86.0,88.0,24.1], "island":[-12.1,-7.0,6.2,23.0], "elevators":[-76.0,-2.0,67.0], "funnels":2, "plan":[[-1.0,.60],[-.96,.77],[-.75,.83],[-.50,.92],[-.19,1.0],[.24,.99],[.59,.88],[.78,.81],[1.0,.78]], "hull":[[-1.0,.01],[-.84,.41],[-.57,.82],[-.24,.99],[.20,1.0],[.49,.93],[.72,.74],[.92,.48],[1.0,.13]], "colors":["595f61","876b4c","514e48"]},
-	"zuiho": {"label":"IJN Zuiho", "year":"1944-10", "length":205.5, "beam":18.2, "draft":6.58, "deck_y":14.6, "deck_length":180.0, "deck_width":23.0, "hangar":[-70.0,70.0,16.7], "island":[], "elevators":[-47.0,43.0], "funnels":1, "plan":[[-1.0,.67],[-.93,.90],[-.65,.94],[-.29,1.0],[.41,.98],[.75,.87],[1.0,.79]], "hull":[[-1.0,.01],[-.83,.36],[-.49,.77],[-.20,.94],[.16,1.0],[.48,.92],[.73,.59],[.94,.32],[1.0,.10]], "colors":["59614d","7a8264","434b42"]}
+	"enterprise": {"label":"USS Enterprise CV-6", "year":"1942-03", "length":246.7356, "beam":25.32, "draft":8.53, "deck_y":16.8, "deck_length":242.0, "deck_width":33.4, "hangar":[-90.0,96.0,21.8], "island":[12.2,-9.0,6.3,39.0], "elevators":[-76.0,-14.0,63.0], "funnels":1, "plan":[[-1.0,.63],[-.96,.84],[-.86,.89],[-.46,.94],[.00,1.0],[.34,.95],[.79,.90],[.94,.80],[1.0,.67]], "hull":[[-1.0,.01],[-.83,.43],[-.60,.77],[-.27,.98],[.12,1.0],[.44,.95],[.73,.71],[.92,.45],[1.0,.12]]},
+	"independence": {"label":"USS Independence CVL-22", "year":"1943-07", "length":185.928, "beam":21.8, "draft":7.4, "deck_y":14.2, "deck_length":168.3, "deck_width":22.4, "hangar":[-68.0,69.0,16.1], "island":[8.5,-11.0,4.7,14.0], "elevators":[-43.0,42.0], "funnels":4, "plan":[[-1.0,.6],[-.91,.9],[-.69,.98],[-.42,1.0],[.47,1.0],[.79,.89],[.92,.75],[1.0,.61]], "hull":[[-1.0,.01],[-.83,.42],[-.55,.78],[-.19,.99],[.25,1.0],[.55,.85],[.79,.62],[.94,.36],[1.0,.13]]},
+	"akagi": {"label":"IJN Akagi", "year":"1941", "length":260.67, "beam":31.32, "draft":8.71, "deck_y":20.0, "deck_length":249.2, "deck_width":30.5, "hangar":[-86.0,88.0,24.1], "island":[-12.1,-7.0,6.2,23.0], "elevators":[-76.0,-2.0,67.0], "funnels":2, "plan":[[-1.0,.60],[-.96,.77],[-.75,.83],[-.50,.92],[-.19,1.0],[.24,.99],[.59,.88],[.78,.81],[1.0,.78]], "hull":[[-1.0,.01],[-.84,.41],[-.57,.82],[-.24,.99],[.20,1.0],[.49,.93],[.72,.74],[.92,.48],[1.0,.13]]},
+	"zuiho": {"label":"IJN Zuiho", "year":"1944-10", "length":205.5, "beam":18.2, "draft":6.58, "deck_y":14.6, "deck_length":180.0, "deck_width":23.0, "hangar":[-70.0,70.0,16.7], "island":[], "elevators":[-47.0,43.0], "funnels":1, "plan":[[-1.0,.67],[-.93,.90],[-.65,.94],[-.29,1.0],[.41,.98],[.75,.87],[1.0,.79]], "hull":[[-1.0,.01],[-.83,.36],[-.49,.77],[-.20,.94],[.16,1.0],[.48,.92],[.73,.59],[.94,.32],[1.0,.10]]}
 }
 @export_enum("enterprise","independence","akagi","zuiho") var ship_id: String = "enterprise"
 var spec: Dictionary
@@ -16,12 +17,11 @@ var mats: Dictionary
 
 func _ready() -> void:
 	spec = PRESETS[ship_id]
-	var cols: Array = spec.colors
-	mats = {"hull":G.material(Color(cols[0])),"deck":G.material(Color(cols[1])),"steel":G.material(Color(cols[2])),
+	var colours: Dictionary = PALETTE.US if ship_id in ["enterprise","independence"] else PALETTE.JP
+	mats = {"hull":G.material(colours.hull),"deck":G.material(colours.deck),"steel":G.material(colours.steel),
 		"shadow":G.material(Color("252d32")),"glass":G.material(Color("293b42")),"white":G.material(Color("dad4b5")),
-		"red":G.material(Color("7d423a")),"black":G.material(Color("22262a")),"edge":G.material(Color("948a76")),
-		"green":G.material(Color("464e40")),
-		"plank":G.material(Color(cols[1]).lightened(.032))}
+		"red":G.material(PALETTE.BOTTOM),"black":G.material(Color("22262a")),"edge":G.material(Color("948a76")),
+		"plank":G.material(colours.deck.lightened(.032))}
 	_build_hull(_group(self,"Hull"))
 	_build_hangar(_group(self,"Hangar"))
 	_build_deck(_group(self,"FlightDeck"))
@@ -104,16 +104,10 @@ func _build_deck(root: Node3D) -> void:
 		var a: Vector2 = outline[i]
 		var b: Vector2 = outline[(i+1)%outline.size()]
 		G.rod(root,"DeckPerimeter",Vector3(a.x,y-.30,a.y),Vector3(b.x,y-.30,b.y),.13,mats.edge,6)
-	var camo: bool = ship_id == "zuiho"
-	if not camo:
-		for i: int in range(-8,9):
-			var plank_x: float = w*.043*i
-			var plank_span: float = d*(.955-.016*absf(i))
-			G.box(root,"LongDeckGrain",Vector3(.048,.014,plank_span),Vector3(plank_x,y+.008,0),mats.plank)
-	if camo:
-		G.prism(root,"CamouflageBand",G.polygon([[-w*.43,-26],[w*.42,-43],[w*.47,28],[w*.41,52],[-w*.42,33]]),y+.006,y+.026,mats["green"])
-		G.prism(root,"BowCamouflage",G.polygon([[-w*.30,-d*.49],[w*.31,-d*.49],[w*.39,-d*.35],[0,-d*.30],[-w*.39,-d*.36]]),y+.006,y+.026,mats.steel)
-		G.prism(root,"SternCamouflage",G.polygon([[-w*.37,d*.42],[0,d*.38],[w*.38,d*.41],[w*.34,d*.49],[-w*.33,d*.49]]),y+.006,y+.026,mats.steel)
+	for i: int in range(-8,9):
+		var plank_x: float = w*.043*i
+		var plank_span: float = d*(.955-.016*absf(i))
+		G.box(root,"LongDeckGrain",Vector3(.048,.014,plank_span),Vector3(plank_x,y+.008,0),mats.plank)
 	for z: float in spec.elevators:
 		var width: float = minf(w*.50,14.1)
 		G.box(root,"ElevatorRim",Vector3(width,.044,12.3),Vector3(0,y+.024,z),mats.shadow)
@@ -131,7 +125,7 @@ func _build_deck(root: Node3D) -> void:
 			G.box(root,"Centerline",Vector3(.27,.036,d*.025),Vector3(0,y+.062,z),mats.white)
 	for t: float in [.44,.46]:
 		G.box(root,"AftStripe",Vector3(w*.51,.04,.35),Vector3(0,y+.061,d*t),mats.white)
-	if camo:
+	if ship_id == "zuiho":
 		for s: float in [-1,1]:
 			var stripe: MeshInstance3D = G.box(root,"SternOutlineMark",Vector3(.48,.045,15.2),Vector3(s*5.1,y+.075,d*.40),mats.white)
 			stripe.rotation.y = s*.25

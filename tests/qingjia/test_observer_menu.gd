@@ -25,6 +25,9 @@ func _button(node: Node, title: String) -> Button:
 	return null
 
 func run() -> void:
+	root.size = Vector2i(1280, 720)
+	root.content_scale_size = root.size
+	check(ProjectSettings.get_setting("application/run/main_scene") == "res://showcase/carrier_harbor.tscn", "the default project opens the harbor")
 	var game := preload("res://showcase/carrier_harbor.tscn").instantiate()
 	root.add_child(game)
 	game.set_process(false)
@@ -45,6 +48,12 @@ func run() -> void:
 		game.free()
 		quit(1)
 		return
+	await process_frame
+	check(restart_button.get_global_rect().end.x <= 1256, "restart stays inside the 720p cinema toolbar")
+	game.hud.cinema_button.pressed.emit()
+	await process_frame
+	check(game.hud.map_selector.is_visible_in_tree() and game.hud.map_selector.get_global_rect().end.x <= 1256, "restoring information keeps the map menu inside the toolbar")
+	game.hud.cinema_button.pressed.emit()
 	menu.item_selected.emit(mission_index)
 	check(game.exercise == "qingjia" and game.session.qingjia_mission != null and game.models.size() == 12 and game.hud.selector.item_count == 12, "selecting the mission loads its own models and unit selector")
 	check(selector.get_item_metadata(selector.selected) == "us_cv" and game.camera.followed_id == "us_cv", "mission entry selects the carrier actually followed by the camera")

@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_lexington_cv2_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "lexington",
+"length": 270.7,
+"beam": 32.8,
+"freeboard": 8.62,
+"depth": 9.12,
+"sheer": 2.45,
+"entry": 1.11,
+"transom": 0.16,
+"bridge": 0.37,
+"house": 6.91,
+"mast": 12.41,
+"flight": 16.4,
+"span": 32.28,
+"run": 264,
+"lifts": [0.302, 0.726],
+"number": "",
+"stack": 18.4,
+"stack_offset": 21.2
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

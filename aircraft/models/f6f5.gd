@@ -1,4 +1,5 @@
 extends "res://aircraft/scripts/aircraft_builder.gd"
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 
 ## Presentation only. The accepted airframe, origin and gun sockets are unchanged.
 const CARRIER_GEOMETRY: Script = preload("res://scripts/aircraft_geometry/f6f5_carrier_geometry.gd")
@@ -47,10 +48,10 @@ func _configure() -> void:
 		"length_m": 10.236,
 		"span_m": 13.056,
 		"height_m": 3.99,
-		"top_color": Color("273d56"),
-		"bottom_color": Color("273d56"),
-		"frame_color": Color("1e3248"),
-		"seam_color": Color("172c43"),
+		"top_color": PALETTE.US.top,
+		"bottom_color": PALETTE.US.underside,
+		"frame_color": PALETTE.US.frame,
+		"seam_color": PALETTE.US.frame.darkened(.17),
 		"prop_y": 2.52,
 		"main_wheel_center_y_m": CARRIER_GEOMETRY.WHEEL_CENTRES_M.main_left.y,
 		"fit_gear_cover_triangles": true,

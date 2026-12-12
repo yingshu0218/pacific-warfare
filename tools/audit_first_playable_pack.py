@@ -24,7 +24,13 @@ def audit(pack):
         output_hashes[name]=actual
     for name,expected in manifest['root_sources'].items():
         assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==expected,('Runtime source changed after build',name)
-    assert hashlib.sha256((ROOT/'tools/showcase_runtime.json').read_bytes()).hexdigest()==manifest['admission_manifest_sha256']
+    runtime_path=ROOT/'tools/showcase_runtime.json'
+    assert hashlib.sha256(runtime_path.read_bytes()).hexdigest()==manifest['admission_manifest_sha256']
+    runtime=json.loads(runtime_path.read_text())
+    assert set(runtime['files'])==set(manifest['root_sources']), 'Runtime file list changed'
+    assert manifest['entry']==runtime['entries'][manifest['scene']], 'Wrong selected entry'
+    for name,digest in manifest['build_inputs'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest,('Build input changed',name)
     for name,payload in payloads.items():
         if name.endswith('.remap'):
             for target in re.findall(r'path="res://([^"]+)"',payload.decode()):
@@ -40,7 +46,8 @@ def audit(pack):
             checked_json.append(name)
         if name.endswith('.import'):
             for target in re.findall(rb'"res://(\.godot/imported/[^\"]+)"',payloads[name]):assert target.decode() in payloads,(name,target)
-    forbidden=[name for name in payloads if re.search(r'(^|/)(docs|tests|tools|research|references|screenshots|evidence|au01|essex_cv9_1944_04_15|expanded)(/|$)|\.(pdf|md|zip|gz|bak)$',name,re.I)]
+    excluded=re.compile(r'(^|/)(docs|tests|tools|candidates|research|references|screenshots|evidence|expanded|au01(?!/runtime/))(/|$)|\.(pdf|md|zip|gz|bak|csv|translation)$',re.I)
+    forbidden=[name for name in payloads if excluded.search(name)]
     assert not forbidden,forbidden
     assert manifest['entry'].encode() in payloads['project.binary']
     models=[]
@@ -49,12 +56,19 @@ def audit(pack):
             definition=json.loads(payloads[name]);model=definition.get('model_scene','').removeprefix('res://')
             assert model and exists(model),model
             models.append({'id':definition['id'],'scene':model})
-    assert len(models)==9,models
+    expected=set()
+    for name in checked_json:
+        if name.startswith('data/scenarios/'):
+            scenario=json.loads(payloads[name])
+            for group in ('spawns', 'ground_deployments'):
+                expected.update(row['unit_definition_id'] for row in scenario.get(group, []))
+    missing=expected-{model['id'] for model in models}
+    assert expected and not missing,('Missing scenario unit definitions',sorted(missing))
     for name in ['scripts/presentation/environment/cloud_noise.png','scripts/presentation/environment/wave_slopes.png','assets/fonts/NotoSansCJKsc-Regular.otf','assets/fonts/LICENSE.txt']:assert exists(name),name
-    assert 'run/main_scene="res://scenes/main.tscn"' in (ROOT/'project.godot').read_text()
+    assert f'run/main_scene="{runtime["entries"]["expanded"]}"' in (ROOT/'project.godot').read_text()
     return {'pck_sha256':hashlib.sha256(data).hexdigest(),'pck_bytes':len(data),'entry':manifest['entry'],'engine':[major,minor,patch],'entry_count':count,'payload_md5_all_match':True,'output_sha256_all_match':True,'root_sources_all_match':True,'output_hashes':output_hashes,'json_files':checked_json,'models':models,'forbidden':forbidden,'remaps_checked':len(remaps),'entries':entries}
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,default=ROOT/'docs/showcase/evidence/S08/final-20261111/pack_audit.json');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,default=ROOT/'.local/validation/pack_audit.json');args=parser.parse_args()
     result=audit(ROOT/'build/first-playable/index.pck');args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k not in ['entries','json_files']},ensure_ascii=False))

@@ -1,4 +1,5 @@
 extends RefCounted
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## CV02 primitives and source-reconstructed hull stations. Metres, -Z forward.
 const BASE: String = "res://naval/shokaku_1941_08_23/"
 const G: Script = preload("res://scripts/naval/destroyers/mesh_tools.gd")
@@ -7,10 +8,10 @@ static func read_data(id: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(BASE+"data/"+id+".json")) as Dictionary
 
 static func palette() -> Dictionary:
-	return {"gray":G.material(Color("62696a")),"deck":G.material(Color("9c8866")),
-		"steel":G.material(Color("40494e")),"dark":G.material(Color("262e32")),
+	return {"gray":G.material(PALETTE.JP.hull),"deck":G.material(PALETTE.JP.deck),
+		"steel":G.material(PALETTE.JP.steel),"dark":G.material(Color("262e32")),
 		"glass":G.material(Color("253b45")),"mark":G.material(Color("c7c7b7")),
-		"red":G.material(Color("653c35")),"waterline":G.material(Color("383d3f"))}
+		"red":G.material(PALETTE.BOTTOM),"waterline":G.material(PALETTE.WATERLINE)}
 
 static func group(parent: Node3D, id: String, at: Vector3 = Vector3.ZERO) -> Node3D:
 	var result: Node3D = Node3D.new()

@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_enterprise_cv6_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "york",
+"length": 246.74,
+"beam": 25.35,
+"freeboard": 7.5,
+"depth": 7.92,
+"sheer": 1.6,
+"entry": 1.2,
+"transom": 0.36,
+"bridge": 0.432,
+"house": 5.75,
+"mast": 11.3,
+"flight": 14.6,
+"span": 32.9,
+"run": 244,
+"lifts": [0.193, 0.496, 0.788],
+"number": "",
+"stack": 15.2
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

@@ -86,7 +86,7 @@ class PreparationTests(unittest.TestCase):
                 file = parent / name
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_bytes(data)
-        (root / "project.godot").write_text('run/main_scene="res://scenes/main.tscn"\n')
+        (root / "project.godot").write_text(f'run/main_scene="{config["target"]["root_main_scene"]}"\n')
         (stage / "project.godot").write_text('run/main_scene="res://showcase/fixture.tscn"\nrenderer/rendering_method="gl_compatibility"\n')
         (stage / "export_presets.cfg").write_text("SYNTHETIC\n")
         (stage / "shell.html").write_text("SYNTHETIC\n")

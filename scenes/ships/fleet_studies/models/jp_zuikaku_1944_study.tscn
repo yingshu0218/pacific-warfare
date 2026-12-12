@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_zuikaku_1944_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "zuikaku",
+"length": 257.5,
+"beam": 26,
+"freeboard": 8.27,
+"depth": 8.92,
+"sheer": 1.98,
+"entry": 1.21,
+"transom": 0.245,
+"bridge": 0.343,
+"house": 4.69,
+"mast": 9.07,
+"flight": 16.91,
+"span": 29.0,
+"run": 242.2,
+"lifts": [0.224, 0.499, 0.755],
+"number": "",
+"stack": 0,
+"deck_start": 0.034,
+"lift_outlines": [[13.0, 16.0, 0.42], [13.0, 12.0, 0], [11.8, 13.2, 0]]
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

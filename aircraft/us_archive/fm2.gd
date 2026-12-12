@@ -31,7 +31,7 @@ const CANOPY: Array = [
 @export var display_gear_down: bool = false
 
 func _ready() -> void:
-	_set_batch_paint(Color("496276"),Color("8395a0"))
+	_set_batch_paint(PALETTE.US.top, PALETTE.US.underside)
 	paint.rubber = GEO.material(Color("232a2b"))
 	var body: Node3D = GEO.group(self,"Fuselage")
 	var tail: Node3D = GEO.group(self,"TallEmpennage")

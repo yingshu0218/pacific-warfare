@@ -60,7 +60,7 @@ def main():
         if uid.is_file():
             shutil.copy2(uid, target.with_suffix(target.suffix + '.uid'))
     project = (ROOT / 'project.godot').read_text()
-    project = project.replace('res://scenes/main.tscn', 'res://' + ENTRY)
+    project = re.sub(r'^run/main_scene=.*$', f'run/main_scene="res://{ENTRY}"', project, flags=re.M)
     project = project.replace('viewport_width=1440', 'viewport_width=1600').replace('viewport_height=900', 'viewport_height=1000')
     (STAGE / 'project.godot').write_text(project)
     templates = Path.home() / 'Library/Application Support/Godot/export_templates/4.7.2.stable'

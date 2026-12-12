@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_zuiho_1944_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "zuiho",
+"length": 205.5,
+"beam": 18.2,
+"freeboard": 6.8,
+"depth": 6.58,
+"sheer": 2.1,
+"entry": 1.24,
+"transom": 0.15,
+"bridge": 0.106,
+"house": 3,
+"mast": 7,
+"flight": 12.87,
+"span": 23,
+"run": 180,
+"lifts": [0.242, 0.727],
+"number": "",
+"stack": 0,
+"deck_start": 0.053,
+"lift_outlines": [[12.7, 13, 0], [10.9, 12.61, 0]]
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

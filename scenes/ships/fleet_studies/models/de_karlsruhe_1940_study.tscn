@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_karlsruhe_1940_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "cruiser",
+"family": "karlsruhe",
+"tower": "spring",
+"length": 174.0,
+"beam": 16.6,
+"freeboard": 5.69,
+"depth": 6.33,
+"sheer": 2.38,
+"step": 0.672,
+"drop": 1.58,
+"entry": 1.283,
+"shoulder": 0.417,
+"transom": 0.126,
+"quarter": 0.754,
+"runout": 0.463,
+"stem": 0.406,
+"counter": 1.12,
+"bridge": 0.295,
+"house": 5.99,
+"after": 0.559,
+"pavilion": 4.06,
+"mast": 31.4,
+"rear_mast": 28.1,
+"yard": 9.92,
+"funnels": [[0.398, 3.96, 5.34, 20.46, 0.45, 0.21], [0.518, 3.88, 5.13, 18.94, 0.48, 0.18]],
+"boats": [0.357, 0.553, 3],
+"forms": [[0.153, 0, -3], [0.703, 2.49, 3, -1.69], [0.821, 0, 3, 1.61]],
+"size_m": 5.82
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

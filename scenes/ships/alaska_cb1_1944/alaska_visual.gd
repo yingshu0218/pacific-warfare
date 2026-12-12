@@ -33,15 +33,9 @@ func _section(r: Vector4,s: float) -> PackedVector3Array:
 
 
 func _ready() -> void:
-	_steel = _paint("7d898e")
-	_upper = _paint("a2aaad")
-	_deck = _paint("535f66")
-	_dark = _paint("273540")
-	_hull_side = _paint("a1aaac")
-	_underbody = _paint("704547")
+	_fleet_paint(PALETTE.US)
 	_group = _layer("Hull and deck")
 	_hull()
-	_disruptive_paint(_group.get_node("Hull plating") as MeshInstance3D)
 	_group = _layer("Tall bridge and aft deckhouse")
 	_bridge()
 	_group = _layer("Single broad funnel")
@@ -129,53 +123,6 @@ func _deck_layout() -> void:
 			_pipe("After working deck shadow",Vector3(side*5.73,_deck_height(z)+0.82,z),0.05,1.29,1.29,1.02,_dark)
 	_spar("Bow staff",Vector3(0,_deck_height(-120.0),-120.0),Vector3(0,15.31,-120.0),0.12,_upper)
 	_spar("Stern staff",Vector3(0,_deck_height(121.0),121.0),Vector3(0,12.1,121.0),0.105,_upper)
-
-
-func _disruptive_paint(node: MeshInstance3D) -> void:
-	# Original hand-drawn broad visual shapes inspired by NH 57213 and the 1D plates.
-	# Approximate side-hull paint only, not their exact colors or every small region.
-	var image := Image.create_empty(1024,256,false,Image.FORMAT_RGBA8)
-	image.fill(Color("a6aeb1"))
-	var ink := Color("303b44")
-	for side: int in [0,1]:
-		var patches: Array[PackedVector2Array] = [
-			PackedVector2Array([Vector2(0.0530,0.3968),Vector2(0.1209,0.3968),Vector2(0.1221,0.0159),Vector2(0.0567,0.0159)]),
-			PackedVector2Array([Vector2(0.1526,0.0159),Vector2(0.1526,0.2063),Vector2(0.1601,0.3968),Vector2(0.1838,0.4921),Vector2(0.2343,0.4762),Vector2(0.2623,0.6032),Vector2(0.3308,0.7143),Vector2(0.3882,0.6825),Vector2(0.3614,0.0317)]),
-			PackedVector2Array([Vector2(0.5427,0.0159),Vector2(0.5832,0.6032),Vector2(0.6212,0.6667),Vector2(0.6935,0.6667),Vector2(0.7103,0.7619),Vector2(0.7065,0.4444),Vector2(0.6997,0.3651),Vector2(0.6517,0.3333),Vector2(0.6449,0.0317)]),
-			PackedVector2Array([Vector2(0.7757,0.0317),Vector2(0.7844,0.6032),Vector2(0.8312,0.5556),Vector2(0.9103,0.4127),Vector2(0.9103,0.0317)]),
-		]
-		if side == 1:
-			patches = [
-				PackedVector2Array([Vector2(0.2610,0.7143),Vector2(0.1783,0.7143),Vector2(0.1141,0.4762),Vector2(0.0352,0.4603),Vector2(0.0160,0.5238),Vector2(0.0179,0.1587),Vector2(0.1228,0.1905),Vector2(0.1271,0.0000),Vector2(0.1733,0.0159)]),
-				PackedVector2Array([Vector2(0.4183,0.6032),Vector2(0.3411,0.6508),Vector2(0.3294,0.4762),Vector2(0.3177,0.0159),Vector2(0.3979,0.0159),Vector2(0.3961,0.1905),Vector2(0.3991,0.3968),Vector2(0.4078,0.5397)]),
-				PackedVector2Array([Vector2(0.8371,0.6190),Vector2(0.7353,0.6190),Vector2(0.6959,0.6032),Vector2(0.6391,0.6667),Vector2(0.5910,0.6984),Vector2(0.5848,0.5714),Vector2(0.6613,0.3492),Vector2(0.6946,0.2222),Vector2(0.7125,0.0000),Vector2(0.8149,0.0159),Vector2(0.8155,0.1746),Vector2(0.8236,0.2698),Vector2(0.8353,0.3333)]),
-				PackedVector2Array([Vector2(1.0006,0.6508),Vector2(0.9143,0.7143),Vector2(0.8816,0.6667),Vector2(0.8877,0.4762),Vector2(0.9007,0.3810),Vector2(0.9321,0.3016),Vector2(0.9445,0.1905),Vector2(0.9476,0.0000),Vector2(0.9951,0.0000)]),
-			]
-		for i: int in range(patches.size()):
-			var p: PackedVector2Array = patches[i]
-			for j: int in range(p.size()):
-				p[j] = Vector2(p[j].x*1024.0,float(side)*128.0+5.0+p[j].y*118.0)
-			var rect := Rect2(p[0],Vector2.ZERO)
-			for point: Vector2 in p:
-				rect = rect.expand(point)
-			for y: int in range(maxi(0,floori(rect.position.y)),mini(256,ceili(rect.end.y))):
-				for x: int in range(maxi(0,floori(rect.position.x)),mini(1024,ceili(rect.end.x))):
-					if Geometry2D.is_point_in_polygon(Vector2(x+0.5,y+0.5),p):
-						image.set_pixel(x,y,ink)
-	image.generate_mipmaps()
-	var arrays: Array = node.mesh.surface_get_arrays(0)
-	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var result := PackedVector2Array()
-	for p: Vector3 in vertices:
-		result.append(Vector2(clampf((p.z+HALF)/(2.0*HALF),0.001,0.999),(0.02 if p.x<0 else 0.52)+0.46*clampf(p.y/11.56,0.0,1.0)))
-	arrays[Mesh.ARRAY_TEX_UV] = result
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-	node.mesh = mesh
-	var paint: StandardMaterial3D = _paint("ffffff")
-	paint.albedo_texture = ImageTexture.create_from_image(image)
-	node.material_override = paint
-
 
 
 func _exhibit_case(id: String, role: String, z: float, x: float, y: float, w: float, length: float, h: float, raised: float, strips: int, direction: Vector3) -> void:

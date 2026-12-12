@@ -9,6 +9,7 @@ func _paint(color: Color, vertex_color: bool = false) -> StandardMaterial3D:
 	paint.albedo_color = color
 	paint.roughness = 0.62
 	paint.vertex_color_use_as_albedo = vertex_color
+	paint.vertex_color_is_srgb = vertex_color
 	return paint
 
 

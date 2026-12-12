@@ -1,4 +1,5 @@
 extends Node3D
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## AV04 B-25J-1-NC, representative early glazed bomber / 1944-07.
 ## Pure snapshot model. Geometric datum is not a measured historical CG.
 const G: Script = preload("res://aircraft/b25j/geometry.gd")
@@ -77,9 +78,11 @@ var raw_mesh_count: int = 0
 var state: Dictionary = {"gear":1.0,"flap":0.0,"bay_door":0.0,"payload_mode":"bombs_6x500","propeller_left_rad":0.0,"propeller_right_rad":0.0}
 
 func _ready() -> void:
-	for row: Array in [["top","4f5334"],["bottom","93968c"],["glass","31444c"],["frame","4a4f37"],["dark","222827"],["steel","8d9698"],["tyre","262a2b"],["yellow","d0ae43"],["bomb","5c6250"],["blue","263e51"],["white","deded2"]]:
+	for row: Array in [["top",PALETTE.US.top.to_html(false)],["bottom",PALETTE.US.underside.to_html(false)],["glass","31444c"],["frame",PALETTE.US.frame.to_html(false)],["dark","222827"],["steel","8d9698"],["tyre","262a2b"],["yellow","d0ae43"],["bomb","5c6250"],["blue","263e51"],["white","deded2"]]:
 		materials[row[0]]=G.material(Color(row[1]),0.2 if row[0]=="steel" else 0.0)
-	materials.skin=G.material(Color.WHITE);materials.skin.vertex_color_use_as_albedo=true
+	materials.skin = G.material(Color.WHITE)
+	materials.skin.vertex_color_use_as_albedo = true
+	materials.skin.vertex_color_is_srgb = true
 	var glazing: StandardMaterial3D=G.material(Color("415960"),0.0)
 	glazing.roughness=0.27
 	materials.clear=glazing
@@ -87,8 +90,8 @@ func _ready() -> void:
 	tail_glazing.albedo_color = Color("50676c")
 	materials["tail_glazing"] = tail_glazing
 	materials.glass.roughness=0.23
-	materials["seam"]=G.material(Color("3e4230"))
-	materials["cowl"]=G.material(Color("545744"),0.12)
+	materials["seam"]=G.material(PALETTE.US.frame)
+	materials["cowl"]=G.material(PALETTE.US.top,0.12)
 	for id: String in ["center","left_wing","right_wing","tail"]:damage_modules[id]=G.group(self,id.to_pascal_case())
 	for id: String in ["left","right"]:
 		damage_modules["engine_"+id]=G.group(damage_modules[id+"_wing"],"Engine"+id.to_pascal_case(),ENGINE_CENTER_M*Vector3(-1 if id=="left" else 1,1,1))

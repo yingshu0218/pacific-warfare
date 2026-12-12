@@ -6,12 +6,13 @@ signal fleet_ready
 const DATA := preload("res://showcase/static_fleet/fleet_catalog.gd")
 const HUD := preload("res://showcase/static_fleet/fleet_hud.gd")
 const BATCH := preload("res://scripts/presentation/models/static_model_batch.gd")
-const COLUMNS := 4
+const COLUMNS := 8
 const COLUMN_STEP_M := 314.0
 const ROW_STEP_M := 100.0
 const HEADER_STEP_M := 111.0
 const GUTTER_M := 112.0
-const SPAN_M := COLUMN_STEP_M*COLUMNS + GUTTER_M + 45.0
+const COMPACT_COLUMNS := 4
+var _centres: Dictionary = {}
 
 @export_file("*.json") var catalog_path: String = DATA.CATALOG
 var entries: Array[Dictionary] = []
@@ -44,7 +45,7 @@ func _ready() -> void:
 	_chart = Camera3D.new()
 	_chart.name = "SharedScaleCamera"
 	_chart.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_chart.far = 1900.0
+	_chart.far = 6000.0
 	add_child(_chart)
 	_chart.current = true
 	var canvas: CanvasLayer = CanvasLayer.new()
@@ -108,44 +109,61 @@ func _load_fleet() -> void:
 	var ids: Dictionary = {}
 	if entries.is_empty():
 		problems.append("Fleet catalog contains no ships")
-	var z: float = HEADER_STEP_M
-	for country: String in DATA.COUNTRIES:
-		var national: Array[Dictionary] = entries.filter(func(e: Dictionary) -> bool: return e.display_country == country)
-		if national.is_empty(): continue
-		var start: float = z - 60.0
-		for kind: String in DATA.TYPES:
-			var category: Array[Dictionary] = national.filter(func(e: Dictionary) -> bool: return e.display_type == kind)
-			if category.is_empty(): continue
-			for start_col: int in range(0,category.size(),COLUMNS):
-				var row: Dictionary = {"z":z, "country":country, "type":kind, "models":[], "first_of_type": start_col == 0}
-				for i: int in range(start_col,mini(start_col+COLUMNS,category.size())):
-					var entry: Dictionary = category[i]
-					var entry_id: String = str(entry.get("id", ""))
-					if entry_id.is_empty() or ids.has(entry_id):
-						problems.append("Missing or duplicate archive ship id: "+entry_id)
-						continue
-					ids[entry_id] = true
-					var x: float = column_x(i % COLUMNS)
-					var result: Dictionary = await _snapshot(entry,x,z)
-					if not result.is_empty():
-						measured.append(result)
-						row.models.append({"x":x, "measurement":result})
-				rows.append(row)
-				z += ROW_STEP_M
-			z += 14.0
-		country_ranges[country] = {"first":start,"last":z - 52.0,"count":national.size()}
-		z += HEADER_STEP_M
-	chart_end_z = z - HEADER_STEP_M + 12.0
+	for entry: Dictionary in entries:
+		var entry_id: String = str(entry.get("id",""))
+		if entry_id.is_empty() or ids.has(entry_id):
+			problems.append("Missing or duplicate archive ship id: "+entry_id)
+			continue
+		ids[entry_id] = true
+		var result: Dictionary = await _snapshot(entry)
+		if not result.is_empty():
+			measured.append(result)
 	_stage.free()
+	_layout()
 	built = true
 	_frame_chart()
 	fleet_ready.emit()
 	print("STATIC_FLEET_READY ships=",measured.size()," planned=",entries.size()," errors=",problems.size())
 
-func column_x(column: int) -> float:
-	return (float(column) - (COLUMNS-1)*.5)*COLUMN_STEP_M + GUTTER_M*.5
+func chart_width() -> float:
+	var columns := COMPACT_COLUMNS if side_filter=="de" else COLUMNS
+	return COLUMN_STEP_M*columns + GUTTER_M + 45.0
 
-func _snapshot(entry: Dictionary, x: float, z: float) -> Dictionary:
+# Lay out the existing snapshots without reloading scenes or rescaling hulls.
+func _layout() -> void:
+	rows.clear()
+	country_ranges.clear()
+	var z: float = HEADER_STEP_M
+	for country: String in DATA.COUNTRIES:
+		var national := measured.filter(func(e: Dictionary) -> bool: return e.display_country==country)
+		if national.is_empty(): continue
+		var compact := side_filter=="de" and country==side_filter
+		var start := z - 60.0
+		for kind: String in DATA.TYPES:
+			var category := national.filter(func(e: Dictionary) -> bool: return e.display_type==kind)
+			if category.is_empty(): continue
+			var columns := COLUMNS
+			if compact:
+				var count := ceili(float(category.size())/COMPACT_COLUMNS)
+				columns = ceili(float(category.size())/count)
+			for first: int in range(0,category.size(),columns):
+				var row := {"z":z, "country":country, "type":kind, "models":[], "first_of_type":first==0}
+				var end := mini(first+columns,category.size())
+				var span := end-first if compact else COLUMNS
+				for i: int in range(first,end):
+					var result: Dictionary = category[i]
+					var x := (i-first-(span-1)*.5)*COLUMN_STEP_M + GUTTER_M*.5
+					var shown := _visuals.get_node(NodePath(result.id)) as Node3D
+					shown.position = Vector3(x,0.,z)-_centres[result.id]
+					row.models.append({"x":x, "measurement":result})
+				rows.append(row)
+				z += ROW_STEP_M
+			z += 14.0
+		country_ranges[country] = {"first":start,"last":z-52.0,"count":national.size()}
+		z += HEADER_STEP_M
+	chart_end_z = z-HEADER_STEP_M+12.0
+
+func _snapshot(entry: Dictionary) -> Dictionary:
 	var resource: PackedScene = load(str(entry.scene)) as PackedScene
 	if resource == null:
 		problems.append("Unable to load "+str(entry.scene))
@@ -224,7 +242,7 @@ func _snapshot(entry: Dictionary, x: float, z: float) -> Dictionary:
 	var yaw: float = PI*.5 if float(entry.get("nose_z_sign",-1.0)) < 0.0 else -PI*.5
 	var offset: Vector3 = Basis(Vector3.UP,yaw) * hull.get_center()
 	model_visuals.rotation.y = yaw
-	model_visuals.position = Vector3(x-offset.x,0.0,z-offset.z)
+	_centres[entry.id] = Vector3(offset.x,0.0,offset.z)
 	BATCH.apply(model_visuals,"static_fleet_"+str(entry.id))
 	return DATA.measurement(entry,hull,outline,method,hull_paths,drawn)
 
@@ -240,7 +258,13 @@ func _actual_surface(mesh: Mesh, origin: Transform3D) -> AABB:
 func show_group(country: String) -> bool:
 	if country != "all" and not country_ranges.has(country):
 		return false
+	var reflow := side_filter=="de" or country=="de"
 	side_filter = country
+	if reflow: _layout()
+	for entry: Dictionary in entries:
+		var model: Node3D = _visuals.get_node_or_null(NodePath(str(entry.id))) as Node3D
+		if model != null:
+			model.visible = country == "all" or entry.display_country == country
 	_frame_chart()
 	return true
 
@@ -257,6 +281,15 @@ func frame_z() -> Vector2:
 func chart_camera() -> Camera3D:
 	return _chart
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not built or not (event is InputEventKey and event.pressed and not event.echo): return
+	match event.keycode:
+		KEY_0: show_group("all")
+		KEY_1: show_group("us")
+		KEY_2: show_group("jp")
+		KEY_3: show_group("de")
+		KEY_V: set_broadside_lean(not broadside_lean)
+
 func _frame_chart() -> void:
 	if _chart == null:
 		return
@@ -265,9 +298,15 @@ func _frame_chart() -> void:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var aspect: float = size.x/maxf(1.0,size.y)
 	var target: Vector3 = Vector3(0.0,0.0,center)
-	_chart.position = target + Vector3(0.0,720.0,445.0 if broadside_lean else 0.0)
+	var distance := maxf(1., (extent.y-extent.x)/1450.)
+	_chart.position = target + Vector3(0.0,720.0,445.0 if broadside_lean else 0.0)*distance
 	_chart.look_at(target,Vector3.FORWARD)
 	var vertical_extent: float = (extent.y-extent.x) * (0.895 if broadside_lean else 1.025)
-	_chart.size = maxf(vertical_extent,SPAN_M/maxf(.4,aspect))
+	# Reserve the header and scale bar in screen pixels independently of the
+	# number of rows. The first and last ship must remain inside that area.
+	var content_ratio := maxf(.38,(size.y-146.)/maxf(1.,size.y))
+	_chart.size = maxf(vertical_extent/content_ratio,chart_width()/maxf(.4,aspect))
+	var sea := _ocean.mesh as PlaneMesh
+	sea.size = Vector2(_chart.size*aspect+500., _chart.size*1.35+500.)
 	_ocean.position.z = center
 	if chart_hud != null: chart_hud.queue_redraw()

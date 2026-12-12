@@ -100,6 +100,7 @@ func _material(color: Color, metallic: float = 0.0, roughness: float = 0.6, tran
 	result.roughness = roughness
 	result.cull_mode = BaseMaterial3D.CULL_DISABLED
 	result.vertex_color_use_as_albedo = vertex_color
+	result.vertex_color_is_srgb = vertex_color
 	if transparent:
 		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		result.albedo_color.a = 0.46 if color != Color("9e2924") and color != Color("247b56") else 0.78

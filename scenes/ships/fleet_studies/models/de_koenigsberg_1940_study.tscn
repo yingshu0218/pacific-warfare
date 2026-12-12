@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_koenigsberg_1940_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "cruiser",
+"family": "koenigsberg",
+"tower": "tiered",
+"length": 174.0,
+"beam": 15.3,
+"freeboard": 5.65,
+"depth": 6.28,
+"sheer": 2.32,
+"step": 0.674,
+"drop": 1.56,
+"entry": 1.327,
+"shoulder": 0.412,
+"transom": 0.12,
+"quarter": 0.756,
+"runout": 0.46,
+"stem": 0.39,
+"counter": 1.111,
+"bridge": 0.29,
+"house": 5.44,
+"after": 0.584,
+"pavilion": 3.73,
+"mast": 31.87,
+"rear_mast": 25.8,
+"yard": 9.47,
+"funnels": [[0.384, 3.69, 4.77, 19.82, 0.83, 0.09], [0.496, 3.51, 4.56, 19.64, 0.93, 0.12]],
+"boats": [0.342, 0.555, 3],
+"forms": [[0.154, 0, -3], [0.705, 2.49, 3, -1.69], [0.82, 0, 3, 1.61]],
+"size_m": 5.82
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

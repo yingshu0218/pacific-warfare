@@ -45,9 +45,9 @@ const SCOOP_INNER: Array = [
 	[-.565,-.647,.263,.108,.100]]
 
 func _ready() -> void:
-	# A neutral, restrained aluminium finish rather than a cool grey paint effect.
-	_set_batch_paint(Color("c0c0b9"),Color("a5a9a8"))
-	paint.olive = GEO.material(Color("4d5346"))
+	# Paint the antiglare panel in the same blue family as the airframe.
+	_set_batch_paint(PALETTE.US.top, PALETTE.US.underside)
+	paint.antiglare = GEO.material(PALETTE.US.frame)
 	paint.mouth = GEO.material(Color("242b30"))
 	var hull: Node3D = GEO.group(self,"Fuselage")
 	_body(hull,"TaperedMetalShell",BODY)
@@ -97,7 +97,7 @@ func _long_cowl(host: Node3D) -> void:
 			var r: Vector3=GEO.shell_point(BODY,z1,b)+Vector3.UP*.012
 			var s: Vector3=GEO.shell_point(BODY,z,b)+Vector3.UP*.012
 			GEO.quad(paint_strip,p,q,r,s,Vector3.UP)
-	GEO.part(host,"OliveAntiglarePanel",GEO.finish(paint_strip),paint.olive)
+	GEO.part(host,"OliveAntiglarePanel",GEO.finish(paint_strip),paint.antiglare)
 	for side: float in [-1.0,1.0]:
 		var panel_y: float=.276
 		var outline: Array[Vector2] = [Vector2(-3.83,.231),Vector2(-3.77,.332),Vector2(-2.42,.332),Vector2(-2.38,.245)]

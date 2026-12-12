@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_atago_1939_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "cruiser",
+"family": "takao",
+"length": 203.76,
+"beam": 20.4,
+"freeboard": 6.14,
+"depth": 6.34,
+"sheer": 2.95,
+"entry": 1.26,
+"transom": 0.15,
+"bridge": 0.361,
+"house": 9.4,
+"mast": 10.32,
+"after": 0.624,
+"tiers": 6,
+"rake": 2.16,
+"rear_mast": 11.7,
+"funnels": [[0.437, 5.36, 13.58, 4.52], [0.539, 4.97, 13.87, 2.92]],
+"forms": [[0.137, 0, -2], [0.207, 2.65, -2], [0.277, 0.05, 2], [0.777, 2.6, 2], [0.849, 0, 2]],
+"size_m": 6.31,
+"step": 0.726
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

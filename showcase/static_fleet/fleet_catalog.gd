@@ -3,13 +3,13 @@ extends RefCounted
 
 const CATALOG := "res://data/visual_catalogs/all_exteriors.json"
 const TYPES: Array[String] = ["carrier", "battleship", "cruiser", "escort", "other"]
-const COUNTRIES: Array[String] = ["us", "jp", "other"]
+const COUNTRIES: Array[String] = ["us", "jp", "de", "other"]
 const TYPE_NAMES := {
 	"carrier": "航空母舰", "battleship": "战列舰",
 	"cruiser": "巡洋舰", "escort": "驱逐舰 / 护航舰", "other": "待分类"
 }
-const COUNTRY_NAMES := {"us": "美国舰艇", "jp": "日本舰艇", "other": "其他舰艇"}
-const COUNTRY_EN := {"us": "UNITED STATES", "jp": "JAPAN", "other": "OTHER"}
+const COUNTRY_NAMES := {"us": "美国舰艇", "jp": "日本舰艇", "de": "德国舰艇", "other": "其他舰艇"}
+const COUNTRY_EN := {"us": "UNITED STATES", "jp": "JAPAN", "de": "GERMANY", "other": "OTHER"}
 const JP_IDS: Array[String] = ["akagi", "zuiho", "taiyo", "takao", "kongo", "agano"]
 const KNOWN_US_IDS: Array[String] = [
 	"enterprise", "independence", "casablanca", "cleveland", "south_dakota",
@@ -21,15 +21,26 @@ const CARRIER_IDS: Array[String] = [
 	"usfleet_yorktown", "usfleet_lexington", "usfleet_wasp", "jpnew_kaga", "jpnew_hiryu"
 ]
 const CAPITAL_IDS: Array[String] = [
+	"de_gneisenau_1939_1940",
+	"de_scharnhorst_1939_autumn",
+	"de_bismarck_1940", "de_tirpitz_1941",
 	"jp_yamato_1944_04", "jp_yamato_1945_04", "us_iowa_bb61_1944_12_28", "south_dakota", "kongo", "bb38",
 	"usfleet_north_carolina", "usfleet_west_virginia", "jpnew_nagato", "jpnew_musashi"
 ]
 const CRUISER_IDS: Array[String] = [
+	"de_koeln_1939_03_02",
+	"de_nuernberg_copenhagen_1945_04",
+	"de_prinz_eugen_kiel_1941",
+	"de_hipper_norway_archive",
+	"de_graf_spee_1939",
 	"cleveland", "takao", "baltimore", "agano", "alaska", "sandiego",
 	"usfleet_san_francisco", "usfleet_honolulu", "jpnew_tone"
 ]
 const ESCORT_IDS: Array[String] = [
-	"jp_yukikaze_1942_06", "us_fletcher_dd445_1942_07_18", "de413",
+	"de_t35_boston_1945_09_14",
+	"de_z33_wilhelmshaven_1946_01",
+	"de_z3_max_schultz_1937_1940",
+	"jp_yukikaze_1945_study", "jp_yukikaze_1942_06", "us_fletcher_dd445_1942_07_18", "de413",
 	"usfleet_sims", "usfleet_sumner", "jpnew_akizuki"
 ]
 # Older exhibits record reference-backed lengths or study estimates in
@@ -60,7 +71,7 @@ static func ships(path: String = CATALOG) -> Array[Dictionary]:
 		var item: Dictionary = source.duplicate()
 		var id: String = str(item.get("id", ""))
 		item["display_country"] = country_of(id)
-		item["display_type"] = type_of(id)
+		item["display_type"] = str(item.get("display_type", type_of(id)))
 		out.append(item)
 	return out
 
@@ -69,6 +80,8 @@ static func country_of(id: String) -> String:
 		return "jp"
 	if id.begins_with("us") or KNOWN_US_IDS.has(id):
 		return "us"
+	if id.begins_with("de_"):
+		return "de"
 	return "other"
 
 static func type_of(id: String) -> String:
@@ -80,7 +93,8 @@ static func type_of(id: String) -> String:
 
 static func known_length(entry: Dictionary) -> Dictionary:
 	if float(entry.get("expected_length_m", 0.0)) > 0.0:
-		return {"length_m":float(entry.expected_length_m), "source":CATALOG}
+		return {"length_m":float(entry.expected_length_m), "source":CATALOG,
+			"basis":entry.get("length_basis","catalog reference")}
 	var path: String = "res://data/units/%s.json" % str(entry.id)
 	if FileAccess.file_exists(path):
 		var unit: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))

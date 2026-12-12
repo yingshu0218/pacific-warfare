@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_junyo_1945_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "junyo",
+"length": 219.32,
+"beam": 26.7,
+"freeboard": 8.28,
+"depth": 8.15,
+"sheer": 2.1,
+"entry": 1.1,
+"transom": 0.18,
+"bridge": 0.39,
+"house": 6.16,
+"mast": 7.27,
+"flight": 16.58,
+"span": 27.3,
+"run": 210.3,
+"lifts": [0.247, 0.72],
+"number": "",
+"stack": 13.4
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

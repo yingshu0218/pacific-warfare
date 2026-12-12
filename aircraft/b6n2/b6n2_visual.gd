@@ -1,4 +1,5 @@
 extends "res://aircraft/visual_study/airframe_geometry.gd"
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## B6N2 Model 12 exterior for the game model viewer, -Z forward.
 
 const DETAIL: Script = preload("res://aircraft/d4y2/geometry.gd")
@@ -12,10 +13,10 @@ var _dark: StandardMaterial3D
 
 
 func _ready() -> void:
-	_skin = _paint(Color("eef1e8"), true)
+	_skin = _paint(Color.WHITE, true)
 	_skin.roughness = .76
 	_skin.metallic = .10
-	_trim = _paint(Color("344a3d"))
+	_trim = _paint(PALETTE.JP.frame)
 	_glass = _paint(Color("435962"))
 	_glass.roughness = 0.28
 	_dark = _paint(Color("272f2d"))
@@ -131,12 +132,12 @@ func _build_nose() -> void:
 
 func _vertex(surface: SurfaceTool, point: Vector3) -> void:
 	var u: float = smoothstep(-0.58, -0.22, point.y)
-	surface.set_color(Color("b5b4a4").lerp(Color("687957"), u))
+	surface.set_color(PALETTE.JP.underside.lerp(PALETTE.JP.top, u))
 	surface.add_vertex(point)
 
 func _build_exterior_details() -> void:
 	var lamps: StandardMaterial3D = _paint(Color("8b3330"))
-	var band: Material = _paint(Color("526557"))
+	var band: Material = _paint(PALETTE.JP.frame)
 	DETAIL.rod(self, "Radio mast", Vector3(0,1.11,-.62), Vector3(0,1.54,-.49), .018, band, .012)
 	for side: float in [-1.0, 1.0]:
 		DETAIL.rod(self, "Canopy longitudinal frame", Vector3(side*.370,1.032,-2.01), Vector3(side*.337,.995,.90), .014, _trim)

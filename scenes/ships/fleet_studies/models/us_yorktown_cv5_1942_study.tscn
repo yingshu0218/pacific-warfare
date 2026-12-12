@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_yorktown_cv5_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "york",
+"length": 251.4,
+"beam": 25.4,
+"freeboard": 7.5,
+"depth": 7.92,
+"sheer": 1.64,
+"entry": 1.18,
+"transom": 0.36,
+"bridge": 0.426,
+"house": 5.64,
+"mast": 12.2,
+"flight": 14.63,
+"span": 33.1,
+"run": 246,
+"lifts": [0.197, 0.482, 0.785],
+"number": "",
+"stack": 12.35,
+"deck_start": 0.012
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

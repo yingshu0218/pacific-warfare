@@ -56,7 +56,7 @@ func _ready() -> void:
 	var body: Array = VAL_BODY if val else KATE_BODY
 	var wing: Array = VAL_WING if val else KATE_WING
 	var tail: Array = VAL_TAIL if val else KATE_TAIL
-	_set_batch_paint(Color("b9b2a0") if val else Color("606d53"),Color("aaa391") if val else Color("b9b4a1"))
+	_set_batch_paint(PALETTE.JP.top, PALETTE.JP.underside)
 	paint.rubber = GEO.material(Color("292e2f"))
 	var cowl: Node3D = GEO.group(self,"RadialNose")
 	var top: Node3D = GEO.group(self,"Airframe")
@@ -88,7 +88,8 @@ func _ready() -> void:
 	_cowling(cowl,val)
 	_tailwheel(rear,val)
 	var mast_z: float = 1.65 if val else 2.36
-	GEO.rod(top,"RadioMast",Vector3(0,.69,mast_z),Vector3(0,1.36,mast_z+.15),.023,paint.frame)
+	var mast_root: Vector3 = GEO.shell_point(body,mast_z,0.)-Vector3.UP*.03
+	GEO.rod(top,"RadioMast",mast_root,Vector3(0,1.36,mast_z+.15),.023,paint.frame)
 	_rudder_join(rear,VAL_FIN if val else KATE_FIN)
 
 func _cowling(host: Node3D,val: bool) -> void:

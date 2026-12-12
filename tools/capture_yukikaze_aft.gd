@@ -14,7 +14,7 @@ func _capture() -> void:
 	root.size = Vector2i(1360, 840)
 	for i: int in range(gallery.catalog.size()):
 		var id: String = gallery.catalog[i].id
-		if id not in ["jp_yukikaze_1942_06", "jp_yukikaze_1945_study"]:
+		if gallery.catalog[i].get("fleet_key","") != "jp03":
 			continue
 		if not gallery.select_model(i):
 			quit(1)
@@ -34,4 +34,6 @@ func _capture() -> void:
 			if root.get_texture().get_image().save_png(args[0].path_join("%s_%d.png" % [id,mode])) != OK:
 				quit(1)
 				return
-	quit()
+		quit()
+		return
+	quit(1)

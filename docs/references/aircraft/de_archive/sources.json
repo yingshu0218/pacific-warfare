@@ -1,0 +1,464 @@
+{
+  "reviewed": "2026-12-12",
+  "scope": "仅用于游戏外观比对。图像指纹对应实际查看的文件。相册、复原件及绘图不等于独立战时证据。",
+  "aircraft": [
+    {
+      "air_key": "DE-A01",
+      "id": "de_air_ar196",
+      "label": "Ar 196 A-5 水上机",
+      "period": "1944",
+      "focus": "双浮筒、撑杆与长座舱",
+      "limitation": "两家机构记录的是不同个体。馆藏照和早期机只能交叉核对外形，不能据此锁定 1944 年舰上涂装。",
+      "references": [
+        {
+          "ref": "ar196-06",
+          "source_page": "https://airandspace.si.edu/collection-objects/arado-ar-196-5/nasm_A19610128000",
+          "image": "https://ids.si.edu/ids/deliveryService?id=NASM-A19610128000_AER01&max=900",
+          "pixels": "900x676",
+          "sha256": "405267dbd4d30c1e42676caae877e29bc04df90751e4a84fd9c5ee4768b9ce34",
+          "observation": "史密森 A19610128000 页面所载高位侧照。核对机身与浮筒的相对长度，照片时点另待确认。"
+        },
+        {
+          "ref": "ar196-07",
+          "source_page": "https://www.arado196.de/geschichte/",
+          "image": "https://www.arado196.de/s/cc_images/cache_946660.JPG?t=1487362278",
+          "pixels": "510x340",
+          "sha256": "5c71efa0e08b25f75d965be1e32cec128c90d9db76d9a19b01579068ff861bca",
+          "observation": "德国修复项目右前近照。可见机鼻和座舱开口，机体尚不完整。"
+        },
+        {
+          "ref": "ar196-08",
+          "source_page": "https://www.arado196.de/geschichte/",
+          "image": "https://www.arado196.de/s/cc_images/cache_2750342.jpg?t=1487366653",
+          "pixels": "459x344",
+          "sha256": "ef42aaef71c2f37b6c9b38d9de672e877d93fb142a335fdef57830fbb8ddfc2c",
+          "observation": "德国修复项目所收舰上远侧照。看尾翼与水上展姿，轮廓受背景干扰。"
+        },
+        {
+          "ref": "ar196-13",
+          "source_page": "https://en.wikipedia.org/wiki/Arado_Ar_196",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/2/27/Bundesarchiv_Bild_101II-MW-1949-03%2C_Kreuzer_%22Admiral_Hipper%22%2C_Bordflugzeug.jpg",
+          "pixels": "794x508",
+          "sha256": "e324110653cee47a34d036b39a7f99a8189612831bd42c7f254cf038f106ce9b",
+          "observation": "德国联邦档案 101II-MW-1949-03，前斜。核对下翼和双浮筒关系，不能证明是 A-5。"
+        },
+        {
+          "ref": "ar196-16",
+          "source_page": "https://en.wikipedia.org/wiki/Arado_Ar_196",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/2/20/Arado_Ar_196_drawing.png",
+          "pixels": "1360x954",
+          "sha256": "502e4febb4f81cfd2b72abe33b2a2350169da1b169dd80821901048314bdf5c7",
+          "observation": "侧面绘图。仅看比例，图示标识不作为生产日期依据。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A02",
+      "id": "de_air_fw200",
+      "label": "Fw 200 C-8 秃鹰",
+      "period": "1943–44",
+      "focus": "四发长翼、机身弧线与舷窗",
+      "limitation": "生产记录支持 C-8。复原机混用了不同机体的部件，晚期舷窗和上部轮廓仍待同批次清晰照片确认。",
+      "references": [
+        {
+          "ref": "fw200-02",
+          "source_page": "https://fw200-restaurierung-bremen.de/2016/12/06/produktion-der-fw-200/",
+          "image": "https://fw200-restaurierung-bremen.de/wp-content/uploads/2016/11/Fw200_C-8_Cottbus_01a.jpg",
+          "pixels": "900x381",
+          "sha256": "458f4a8a63cac5bdf0c8596bd0c20481883302174c1f1246ba9b5c12f287d1a8",
+          "observation": "不来梅修复团队生产记录所附 Cottbus 合影，C-8 位于人群后方。只取正面大形。"
+        },
+        {
+          "ref": "fw200-06",
+          "source_page": "https://en.wikipedia.org/wiki/Focke-Wulf_Fw_200_Condor",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/a/af/Bundesarchiv_Bild_146-1978-043-02%2C_Focke-Wulf_Fw_200_C_Condor.jpg",
+          "pixels": "601x795",
+          "sha256": "24d01ac86b825a4b5aac54aac7bf5ec879272db89b9a56605c7261720856e3e7",
+          "observation": "联邦档案 146-1978-043-02，仰斜视角。核对长翼与四个外罩，具体批次待核。"
+        },
+        {
+          "ref": "fw200-10",
+          "source_page": "https://en.wikipedia.org/wiki/Focke-Wulf_Fw_200_Condor",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Bundesarchiv_Bild_101I-432-0796-07%2C_Flugzeug_Focke-Wulf_Fw_200_%22Condor%22.jpg",
+          "pixels": "796x545",
+          "sha256": "ce5a61b2671d36eded5e28eea86e304bcea475daecc09cc13ecf48cf8a5f677a",
+          "observation": "联邦档案 101I-432-0796-07，约 1941 年地面侧前照。只辅助比较机身长短。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A03",
+      "id": "de_air_bf109",
+      "label": "Bf 109 K-4",
+      "period": "1944–45",
+      "focus": "收窄的机身、翼尖与高尾翼",
+      "limitation": "K-4 资料以三视图和绘图为主，缺少同时期同一架实机的多角度照片。采用德军统一灰绿分色。",
+      "references": [
+        {
+          "ref": "bf109-29",
+          "source_page": "https://en.wikipedia.org/wiki/Messerschmitt_Bf_109_variants",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Messerschmitt_Bf_109_K-4_3-seiten_neu.jpg",
+          "pixels": "6340x4457",
+          "sha256": "b1e46fb9e548341d3e47db6d5e3892090a1c32b4b935de571e11567389239e05",
+          "observation": "题为 K-4 的三视图。同图对照侧形、俯视平面与上反角，绘图不能证明生产个体。"
+        },
+        {
+          "ref": "bf109-60",
+          "source_page": "https://de.wikipedia.org/wiki/Messerschmitt_Bf_109",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Bf109K-4_Gelbe1_JG3_kl96.jpg",
+          "pixels": "869x276",
+          "sha256": "83a96126bb934b76331737bff20e0507064801ea5023c39eaa640a00e1f19736",
+          "observation": "K-4 侧面复原画，题注 1945 年。仅参考背部曲线，不采纳个体编号。"
+        },
+        {
+          "ref": "bf109-24",
+          "source_page": "https://en.wikipedia.org/wiki/Messerschmitt_Bf_109_variants",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Messerschmitt_Bf_109_G-10.jpg",
+          "pixels": "6434x2574",
+          "sha256": "bf2154016216a2989bcc67e104a452ed2a86c4f12021a416d3a0b5e47e825d97",
+          "observation": "G-10 侧面图。检查早晚机身差别，未用作 K-4 同型证据。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A04",
+      "id": "de_air_bv138",
+      "label": "BV 138 C-1 巡逻飞行艇",
+      "period": "1943–44",
+      "focus": "短艇身、双尾梁和高置中间机舱",
+      "limitation": "战时照片能确认机系外形，尚不能把所有角度对应到同一架 C-1。艇底曲线为推定。",
+      "references": [
+        {
+          "ref": "bv138-00",
+          "source_page": "https://en.wikipedia.org/wiki/Blohm_%26_Voss_BV_138",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Blohm_und_Voss_Bv138.jpg",
+          "pixels": "600x279",
+          "sha256": "fb58aa23e5e45c5155d49a429a9ca0e8f080e2757f70551ceee85357c9f5e15e",
+          "observation": "飞行侧照。比较短艇身与长尾梁的轮廓，左右梁部分重叠。"
+        },
+        {
+          "ref": "bv138-02",
+          "source_page": "https://en.wikipedia.org/wiki/Blohm_%26_Voss_BV_138",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/5/5a/BV_138_float_plane_being_lifted_aboard_the_German_aircraft_tender_Friesenland_during_World_War_II.jpg",
+          "pixels": "5668x4033",
+          "sha256": "c0123e89902d0d7d40f1855e1fa8d4ed2d2da6d55a99f258b875dfa3fd135b8b",
+          "observation": "Friesenland 吊运场景，后斜远视。核对双尾和翼下浮体，遮挡部分不作细节依据。"
+        },
+        {
+          "ref": "bv138-03",
+          "source_page": "https://en.wikipedia.org/wiki/Blohm_%26_Voss_BV_138",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Blohm_u_Voss_BV138.jpg",
+          "pixels": "626x307",
+          "sha256": "38f8278a16fd3da0be5840c4f5129bd9e8753a6f34e0df077aa27c06dd3261ca",
+          "observation": "罗马尼亚 Siutghiol 湖水面近正视。核对翼尖浮体和中间机舱相对高度，未据此确定吃水。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A05",
+      "id": "de_air_fw190",
+      "label": "Fw 190 D-13",
+      "period": "1945",
+      "focus": "按 D-13/R11 馆藏个体复核座舱弧线、风挡分框和机身斑纹",
+      "limitation": "两组展照可与序号 836017 的“黄 10”相互核对。排除文件名写成 D-12 的旧图。展厅使用动态机号，未按馆藏复制标识。",
+      "references": [
+        {
+          "ref": "fw190-836017-2013",
+          "source_page": "https://commons.wikimedia.org/wiki/File:Fw-190_D-13_%22Yellow_10%22.JPG",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Fw-190_D-13_%22Yellow_10%22.JPG",
+          "pixels": "2592x1944",
+          "sha256": "1d4fff3d94e1b409d2a908c66ce1cf4d884ecedd3d6bfd7ca4acb73bf6c5f40d",
+          "observation": "原始说明列明 D-13/R11、836017 和 Yellow 10。比较完整侧斜轮廓与机鼻色块。"
+        },
+        {
+          "ref": "fw190-836017-2012",
+          "source_page": "https://commons.wikimedia.org/wiki/File:Focke-Wulf_Fw_190_D-13_%22Dora%22_(8095567611).jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/4/42/Focke-Wulf_Fw_190_D-13_%22Dora%22_%288095567611%29.jpg",
+          "pixels": "2048x1536",
+          "sha256": "5d0914ad054b8109818eee788daac6a8d95ce2ca2c27226bd6546575b4527645",
+          "observation": "另一位摄影者的后斜照，核对座舱弧线、翼根与斑纹。两张照片是同一馆藏个体。"
+        },
+        {
+          "ref": "fw190-836017-2016",
+          "source_page": "https://commons.wikimedia.org/wiki/File:FW-190_Dora_side.jpg",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/3/3b/FW-190_Dora_side.jpg",
+          "pixels": "5312x2988",
+          "sha256": "162e41d0609052ca22c2062d0d82352c4130c235a8abbd71e82d0b5a92ed4b5e",
+          "observation": "近景用于比较风挡分框与蒙皮色块，单独不能确认子型。"
+        }
+      ],
+      "rechecked": true
+    },
+    {
+      "air_key": "DE-A06",
+      "id": "de_air_ju87",
+      "label": "Ju 87 G-2 斯图卡",
+      "period": "1944",
+      "focus": "折线机翼、固定起落架和串列座舱",
+      "limitation": "以 RAF 馆藏 78/A/657 核对主体。1970 年展示涂装有误，其他馆照有拆件，未照搬标识。",
+      "references": [
+        {
+          "ref": "ju87-00",
+          "source_page": "https://collections.rafmuseum.org.uk/collection/object/object-1810/",
+          "image": "https://collections.rafmuseum.org.uk/media-ciim-7/pf/3/24/517/257/large_78_A_657_001.jpg",
+          "pixels": "1349x771",
+          "sha256": "78ecbd08c54cdfa4f8bf1d58685455dfd706205b349e3d039973663f1e24a4ae",
+          "observation": "RAF 馆藏 78/A/657 侧视资料。核对机首、座舱和尾轮的整体轮廓。"
+        },
+        {
+          "ref": "ju87-04",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_87",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Junkers_Ju87G-2_%E2%80%98494083_-_RI%2BJK%E2%80%99_%2833003385142%29.jpg",
+          "pixels": "5579x3719",
+          "sha256": "dcc1cad4d960146c6bc1dc4d22619fa302974d24dfd8b1d36bfca967f13a5721",
+          "observation": "2016 年展机局部拆开，前侧低视角。仅核对翼根轮廓。"
+        },
+        {
+          "ref": "ju87-24",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_87",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/0/05/Junkers_Ju87G-2_494083_W8-A_CHIV_22.08.70_edited-2.jpg",
+          "pixels": "1024x689",
+          "sha256": "90862b43886032aa3c022581abf791b93629e90fe0084c9811d1f7efca27102a",
+          "observation": "1970 年 Chivenor 室外展照，左侧前斜。仅比较整机轮廓，图注明示涂装不准确。"
+        },
+        {
+          "ref": "ju87-37",
+          "source_page": "https://de.wikipedia.org/wiki/Junkers_Ju_87",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Ju87_G2_2.jpg",
+          "pixels": "1280x960",
+          "sha256": "d2511381c2daf8410ae917cbb1dae12d815b36a1789560206084ee0f71768696",
+          "observation": "Hendon 斜前馆照。核对翼面转折和轮罩外形，非独立战时样本。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A07",
+      "id": "de_air_ju88",
+      "label": "Ju 88 S-3",
+      "period": "1944",
+      "focus": "圆弧机鼻与紧凑双发机身",
+      "limitation": "1944 年 S-3 图以机首为主，整机翼尾比例参考同系列。缺一组能明确对应 S-3 的整机多角度照片。",
+      "references": [
+        {
+          "ref": "ju88-06",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_88",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Duitse_Ju_88_I.KG_66_2000-644-001.jpg",
+          "pixels": "2500x1692",
+          "sha256": "4e2b82c14317a2791106f0b490fea325fab242caa9e48f08291baf4d22b5ef14",
+          "observation": "图注为 1944 年 S-3，侧前方。看圆钝机鼻与舱盖的过渡，翼尾不完整。"
+        },
+        {
+          "ref": "ju88-00",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_88",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/3/35/Bundesarchiv_Bild_101I-363-2258-11%2C_Flugzeug_Junkers_Ju_88_%28cropped%29.jpg",
+          "pixels": "719x273",
+          "sha256": "43e71414c826ed885099f848de785882649879dea4955893cda5c6f3bac2c636",
+          "observation": "联邦档案 101I-363-2258-11，飞行侧照。核对系列机翼相对位置，不采纳其他分支的机首。"
+        },
+        {
+          "ref": "ju88-04",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_88",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bundesarchiv_Bild_101I-528-2374-30%2C_Flugzeuge_Junkers_Ju_88_%C3%BCber_Kreta.jpg",
+          "pixels": "785x488",
+          "sha256": "2b0b1eb93424bf4229e65f229186ad94c6daee942178f6b6b18009882ffef505",
+          "observation": "1943 年 Astypalaia 飞行编队远照。纵向大形对比，个体子型未锁定。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A08",
+      "id": "de_air_he111",
+      "label": "He 111 H-20",
+      "period": "1944",
+      "focus": "以 RAF 78/A/1033 为晚期外形基准，重绘连续玻璃机鼻、上缘和两组侧窗",
+      "limitation": "馆方说明 701152 为 1944 年 H-20 运输用途个体。按有实物记录的晚期量产外形选用这一版，无从据此断定全系列最后交付的子型。",
+      "references": [
+        {
+          "ref": "he111-00",
+          "source_page": "https://collections.rafmuseum.org.uk/collection/object/object-2043/",
+          "image": "https://collections.rafmuseum.org.uk/media-ciim-7/pf/4/264/938/770/large_78_A_1033_001.jpg",
+          "pixels": "1350x900",
+          "sha256": "feaae8422448e9073dd048e443648f2c42b6f645cd368eeb9a0dbcc2df7193f0",
+          "observation": "RAF 78/A/1033 侧视资料。用 1944 年出厂记录和机身侧形，不套用陈列标识。"
+        },
+        {
+          "ref": "he111-02",
+          "source_page": "https://www.rafmuseum.org.uk/blog/how-an-american-saved-our-german-heinkel-he-111/",
+          "image": "https://assets.rafmuseum.org.uk/app/uploads/2021/01/HeinkelHe111.jpg",
+          "pixels": "591x398",
+          "sha256": "41138246b8fd80ab3404868a77287f0978606cb736941da7d059839fd113d6dd",
+          "observation": "RAF 馆方机史附图，斜前低视。看玻璃机鼻与翼根过渡。"
+        },
+        {
+          "ref": "he111-08",
+          "source_page": "https://www.rafmuseum.org.uk/blog/how-an-american-saved-our-german-heinkel-he-111/",
+          "image": "https://assets.rafmuseum.org.uk/app/uploads/2021/01/USA-Heinkel-He-111H-1-USAAF-to-the-RAF-Museum-Hendon-4.jpg",
+          "pixels": "1313x369",
+          "sha256": "61d9c627037cb2e041a27ea43d3da6aa8a8f8e65ebed3c982d5574e2b408af1f",
+          "observation": "馆方机史中的接收后照片，后侧视。核对尾翼比例，排除接收方标记。"
+        },
+        {
+          "ref": "he111-30",
+          "source_page": "https://en.wikipedia.org/wiki/Heinkel_He_111",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/2/22/He1110986.JPG",
+          "pixels": "2816x2112",
+          "sha256": "da8609a2a5d337b6ed89d6b3e4a32d49af1ff6ed34d3c68855bdec1e9d864b1c",
+          "observation": "Hendon 同一展机机首特写。用于交叉核对玻璃曲面，不作另一个独立样本。"
+        }
+      ],
+      "rechecked": true
+    },
+    {
+      "air_key": "DE-A09",
+      "id": "de_air_do24",
+      "label": "Do 24 T-3 救援飞行艇",
+      "period": "1944",
+      "focus": "上置长翼、三发与船形机身",
+      "limitation": "德意志博物馆展机的机身与机翼来自不同飞机。西班牙时期照片只用于外形对比，未按救援涂装修复。",
+      "references": [
+        {
+          "ref": "do24-03",
+          "source_page": "https://www.deutsches-museum.de/flugwerft-schleissheim/ausstellung/militaerluftfahrt/dornier-do-24",
+          "image": "https://www.deutsches-museum.de/assets/_processed_/6/a/csm_DO_24_FWS_Exponate_048_3e9e0715ae.jpg",
+          "pixels": "1300x731",
+          "sha256": "9588577a67bb3002d97eb0e74e2cb21c537d5da2594e6de8fd573cf0da9a08cc",
+          "observation": "德意志博物馆复合展机，前斜视。核对高翼、机身与撑杆的体量。"
+        },
+        {
+          "ref": "do24-04",
+          "source_page": "https://www.deutsches-museum.de/flugwerft-schleissheim/ausstellung/militaerluftfahrt/dornier-do-24",
+          "image": "https://www.deutsches-museum.de/assets/_processed_/d/6/csm_Militaerflugzeug_Zweiter_Weltkrieg_Dornier_Do_24_003_5d90c1eb45.jpg",
+          "pixels": "747x540",
+          "sha256": "9dfebf6a51a8b868eadc74b4be08f5c14a49c457968f5cb41b03e8f30fd6f996",
+          "observation": "馆方所收西班牙服役照，地面侧后。对比尾翼和侧浮体，未据此还原德国涂装。"
+        },
+        {
+          "ref": "do24-06",
+          "source_page": "https://www.deutsches-museum.de/flugwerft-schleissheim/ausstellung/militaerluftfahrt/dornier-do-24",
+          "image": "https://www.deutsches-museum.de/assets/_processed_/7/5/csm_Militaerflugzeug_Zweiter_Weltkrieg_Dornier_Do_24_006_23579647ac.jpg",
+          "pixels": "773x540",
+          "sha256": "dda276e85bce7741ec24d8ffcf2ed38c64863bbb33a8d54afbd3453594356b34",
+          "observation": "馆方所收西班牙 Polensa 下水照，斜后。仅取尾部和艇形大轮廓。"
+        },
+        {
+          "ref": "do24-13",
+          "source_page": "https://en.wikipedia.org/wiki/Dornier_Do_24",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Dornier_Do_24_drawings.png",
+          "pixels": "567x839",
+          "sha256": "d3ee5d3109823caa297f1bb5aea57fab059ff76e2bd7d49cf3cc543eb1e3506d",
+          "observation": "机系三视绘图。对比翼面平面与双垂尾外形，不能确认 T-3 个体。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A10",
+      "id": "de_air_ju52",
+      "label": "Ju 52/3m g14e 运输机",
+      "period": "1944",
+      "focus": "三发布局、方形舱体与波纹蒙皮",
+      "limitation": "1942 至 1943 年照片早于拟展时期。后期民用展机仅用于大形，g14e 的舷窗待核。",
+      "references": [
+        {
+          "ref": "ju52-19",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_52",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Bundesarchiv_Bild_101I-026-0122-32A%2C_Griechenland%2C_Kreta%2C_Ju_52.jpg",
+          "pixels": "800x511",
+          "sha256": "10e3240d65c690dc7f48d0f932254d7cf9cfd7f013c887877d908672a87f8c02",
+          "observation": "联邦档案 101I-026-0122-32A，1943 年克里特。前斜地面照可见机首和翼根。"
+        },
+        {
+          "ref": "ju52-23",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_52",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/2/28/Ju_52_approaching_Stalingrad_late_1942.jpg",
+          "pixels": "567x379",
+          "sha256": "d055b301a64e04a28f3b377930f8690f5d188b2441fa2be976ffd03aeb9f4e76",
+          "observation": "图注 1942 年 Stalingrad，远距飞行前视。只核对整机轮廓。"
+        },
+        {
+          "ref": "ju52-15",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_52",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/3/35/Junkers_Ju_52_%28HB-HOY%29_14_b.jpg",
+          "pixels": "4608x3072",
+          "sha256": "f69679af2fa14765a46546190fdbf7477493f8906606f86242ac11015a14222e",
+          "observation": "HB-HOY 民用展示机，近正视。核对翼形与三发体量，非德国末批样本。"
+        },
+        {
+          "ref": "ju52-25",
+          "source_page": "https://en.wikipedia.org/wiki/Junkers_Ju_52",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/b/b0/Ju_52_HB-HOS_at_airshow_%282016%29.jpg",
+          "pixels": "4333x2761",
+          "sha256": "93284789c784fd5e03490bf4d42d524aa8513980291d55a5c91f771624d4f618",
+          "observation": "2016 年 HB-HOS，飞行侧视。仅辅助观察机身外形，排除现代标志。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A11",
+      "id": "de_air_bf110",
+      "label": "Bf 110 G-4",
+      "period": "1944–45",
+      "focus": "长座舱、低翼与双垂尾",
+      "limitation": "馆藏记录可追溯至 1944 年。一张馆照的文件名与图注冲突，未据此补画战时细节。",
+      "references": [
+        {
+          "ref": "bf110-00",
+          "source_page": "https://collections.rafmuseum.org.uk/collection/object/object-2038/",
+          "image": "https://collections.rafmuseum.org.uk/media-ciim-7/pf/3/495/815/641/large_78_AF_954_001.jpg",
+          "pixels": "1349x649",
+          "sha256": "321a547a7d064cb5a0a5a20972ebf4d1bd42033d15ed486558649069133a3496",
+          "observation": "RAF 78/A/954 右侧资料。锁定展品身份，侧形与机翼比例供比较。"
+        },
+        {
+          "ref": "bf110-08",
+          "source_page": "https://en.wikipedia.org/wiki/Messerschmitt_Bf_110",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/0/02/Me110G4_2.jpg",
+          "pixels": "1060x400",
+          "sha256": "727589c3c4e30dcffa486240bfe9cf0a23b70f76a0a317145112e38388aaf0f8",
+          "observation": "题为 G-4 的黑白地面侧前照。核对长舱盖、双发和尾部，个体年代待证。"
+        },
+        {
+          "ref": "bf110-09",
+          "source_page": "https://en.wikipedia.org/wiki/Messerschmitt_Bf_110",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/d/d7/ME-110G-2_at_RAF_Hendon.jpg",
+          "pixels": "1200x798",
+          "sha256": "ed26c89d747dd92ef565907365a6976630a6a2361c3f4782dabedcabee615e0c",
+          "observation": "Hendon 馆照，前斜。文件名称与图注不一致，仅检查透视和体量。"
+        }
+      ]
+    },
+    {
+      "air_key": "DE-A12",
+      "id": "de_air_me262",
+      "label": "Me 262 A-1a 飞燕",
+      "period": "1945",
+      "focus": "后掠翼、低置双舱与收尖机鼻",
+      "limitation": "三幅照片都来自同一架史密森馆藏机。可以互补视角，无法独立证实 1945 年个体的完整涂装。",
+      "references": [
+        {
+          "ref": "me262-06",
+          "source_page": "https://airandspace.si.edu/collection-objects/messerschmitt-me-262-1a-schwalbe-swallow/nasm_A19600328000",
+          "image": "https://ids.si.edu/ids/deliveryService?id=NASM-A19600328000-NASM2018-10318&max=900",
+          "pixels": "899x572",
+          "sha256": "425c67a7378db6540c000b574dee929528e169b17b2669193bc4023b9bcc54a4",
+          "observation": "史密森 A19600328000，前上斜视。对比机鼻与机翼平面。"
+        },
+        {
+          "ref": "me262-08",
+          "source_page": "https://airandspace.si.edu/collection-objects/messerschmitt-me-262-1a-schwalbe-swallow/nasm_A19600328000",
+          "image": "https://ids.si.edu/ids/deliveryService?id=NASM-A19600328000-NASM2015-03955&max=900",
+          "pixels": "900x629",
+          "sha256": "8f6239c441502fa562e3be095077dd903963d2bdaa73d66a580c0680683dfc1d",
+          "observation": "同一展品，馆内高位斜视。比较翼根、尾部与舱盖比例。"
+        },
+        {
+          "ref": "me262-23",
+          "source_page": "https://airandspace.si.edu/collection-objects/messerschmitt-me-262-1a-schwalbe-swallow/nasm_A19600328000",
+          "image": "https://airandspace.si.edu/sites/default/files/styles/body_large/public/images/2001-2638h.jpg.webp?itok=2IfO_QuU",
+          "pixels": "910x687",
+          "sha256": "fd04212c98ce1d80c60e6b4565fd317aa30fecd105abcbc85f14ddd4145e93a6",
+          "observation": "同一展品，近地前斜。核对机身下缘与外罩的高低关系，机身有遮挡。"
+        }
+      ]
+    }
+  ]
+}

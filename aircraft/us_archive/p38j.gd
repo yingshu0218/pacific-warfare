@@ -41,7 +41,7 @@ const TAIL: Array=[[0.,4.220,1.454,.643,.083],[.44,4.221,1.455,.645,.081],
 	[3.07,4.53,.68,.67,.032],[3.11,4.68,.38,.671,.025],[3.124,4.82,.09,.672,.018]]
 
 func _ready() -> void:
-	_set_paint(Color("64654b"),Color("969d93"))
+	_set_paint(PALETTE.US.top, PALETTE.US.underside)
 	var nacelle: Node3D=GEO.group(self,"CentralCockpitPod")
 	GEO.part(nacelle,"NoseAndPod",GEO.loft(POD,-4.10,2.11,paint.top.albedo_color,paint.bottom.albedo_color,Vector4.ZERO,true),paint.skin)
 	GEO.part(nacelle,"RedNoseCone",GEO.loft(POD,-4.89,-4.10,Color.WHITE,Color.WHITE,Vector4.ZERO,true),paint.red)

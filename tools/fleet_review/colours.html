@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三国涂装对照 · Pacific Warfare</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#19303b;background:#f8f8f5;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body,figure,h1,h2,p{margin:0}
+header{background:#102e3d;color:#fafaf6}
+header div,main{max-width:1590px;margin:auto;padding:0 clamp(16px,4vw,70px)}
+header div,.bar,.title,figcaption,nav{display:flex;align-items:center}
+header div{min-height:62px;gap:20px}
+header b{letter-spacing:3px;font-size:18px}
+header span{font:12px monospace;letter-spacing:2px;color:#c1d0d6}
+a{color:inherit;text-underline-offset:5px;text-decoration:none}
+a:hover{text-decoration:underline}
+header a{margin-left:auto;font-size:14px}
+.bar{margin:26px 0 22px;gap:12px;flex-wrap:wrap;justify-content:space-between}
+h1{font-size:clamp(23px,2.2vw,32px);font-weight:650;letter-spacing:.04em}
+p,footer{font-size:14px;color:#48626c}
+nav{border:1px solid #9db0b6;border-radius:4px;padding:3px}
+button,select{cursor:pointer;font:inherit;color:inherit;background:transparent;border:0;border-radius:2px}
+button{padding:5px 21px}
+button:hover,select:hover{background:#e2ebec}
+button[aria-pressed=true]{color:white;background:#143442}
+:focus-visible{outline:3px solid #ce8534;outline-offset:3px}
+#nations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,32px)}
+.title{border-top:3px solid var(--hull);padding:12px 0 14px;gap:10px;justify-content:space-between}
+h2{font-weight:650;font-size:19px;letter-spacing:2px}
+.title span{font-size:13px;color:#48626c}
+.swatches{display:flex;gap:3px;margin-left:auto}
+.swatches i{width:clamp(15px,1.8vw,26px);height:15px;background:var(--sample)}
+figure{margin-bottom:20px}
+figure>a{display:block;background:#dce4e6;overflow:hidden}
+img{display:block;width:100%;object-fit:contain;aspect-ratio:1680/780;transition:transform .18s ease}
+.air img{aspect-ratio:16/9}
+@media (prefers-reduced-motion:no-preference){figure>a:hover img{transform:scale(1.025)}}
+figcaption{margin-top:7px;gap:10px}
+figcaption a{font:13px monospace;letter-spacing:.05em;color:#226177;white-space:nowrap}
+select{width:100%;min-width:0;font-weight:600;line-height:2;padding:4px 0;text-overflow:ellipsis}
+footer{padding:14px 0 24px;border-top:1px solid #cbd5d6}
+@media(max-width:890px){.title{flex-wrap:wrap;gap:5px}.title span{order:3;flex-basis:100%}select{font-size:14px}}
+@media(max-width:700px){header span{display:none}header div{min-height:52px}header b{font-size:16px}
+#nations{grid-template-columns:100%}.bar{margin:16px 0}.title span{order:0;flex-basis:auto}.title{gap:10px}
+nav{width:100%}button{flex:1}figure{margin-bottom:14px}}
+</style>
+<header><div><b>海空展厅</b><span>PACIFIC WARFARE</span><a href="index.html">全部展品 ↗</a></div></header>
+<main>
+<div class="bar">
+<div><h1>三国涂装对照</h1><p>每国一套配色。下拉切换舰机，点击模型查看大图和资料。</p></div>
+<nav aria-label="同步切换视角"><button data-view="angle" aria-pressed="true">斜视</button><button data-view="side" aria-pressed="false">侧视</button><button data-view="top" aria-pressed="false">俯视</button></nav>
+</div>
+<div id="nations"><!-- NATIONS --></div>
+<footer>色样依次为舰体、甲板、机身上表面和下表面。各模型使用相同的展厅光照，独立取景。颜色为游戏美术设定，年代用于区分外形。</footer>
+</main>
+<script>
+const figures = document.querySelectorAll('figure')
+const buttons = document.querySelectorAll('button')
+let view = 'angle'
+function show(figure){
+  const select = figure.querySelector('select')
+  const key = select.value
+  const image = figure.querySelector('img')
+  image.alt = select.selectedOptions[0].textContent + ' · ' + document.querySelector('[aria-pressed="true"]').textContent
+  image.src = key + '-' + view + '.webp'
+  for(const a of figure.querySelectorAll('a')) a.href = 'index.html?view=' + view + '#' + key
+  figure.querySelector('figcaption a').textContent = key.toUpperCase() + ' ↗'
+}
+for(const figure of figures){
+  figure.querySelector('select').onchange = () => show(figure)
+  show(figure)
+}
+for(const button of buttons) button.onclick = () => {
+  view = button.dataset.view
+  for(const b of buttons) b.setAttribute('aria-pressed',String(b===button))
+  for(const figure of figures) show(figure)
+}
+</script>
+</html>

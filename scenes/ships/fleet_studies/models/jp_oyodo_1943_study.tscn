@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_oyodo_1943_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "cruiser",
+"family": "oyodo",
+"length": 192,
+"beam": 15.7,
+"freeboard": 5.71,
+"depth": 5.95,
+"sheer": 2.53,
+"entry": 1.29,
+"transom": 0.19,
+"bridge": 0.334,
+"house": 6.16,
+"mast": 10.84,
+"after": 0.56,
+"tiers": 5,
+"rake": 1.57,
+"rear_mast": 11.46,
+"funnels": [[0.448, 5.04, 13.56, 2.26]],
+"forms": [[0.161, 0, -3], [0.228, 2.77, -3]],
+"size_m": 6.45,
+"step": 0.77
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

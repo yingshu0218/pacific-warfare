@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_leipzig_1939_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "cruiser",
+"family": "leipzig",
+"tower": "pedestal",
+"length": 177.0,
+"beam": 16.3,
+"freeboard": 5.86,
+"depth": 5.69,
+"sheer": 2.01,
+"step": 0.687,
+"drop": 1.44,
+"entry": 1.253,
+"shoulder": 0.402,
+"transom": 0.163,
+"quarter": 0.72,
+"runout": 0.421,
+"stem": 0.463,
+"counter": 0.881,
+"bridge": 0.302,
+"house": 6.12,
+"after": 0.608,
+"pavilion": 4.19,
+"mast": 32.07,
+"rear_mast": 24.25,
+"yard": 9.7,
+"funnels": [[0.438, 5.77, 7.24, 20.86, 1.1, 0.138]],
+"boats": [0.36, 0.568, 3],
+"forms": [[0.168, 0, -3], [0.723, 2.48, 3], [0.837, 0, 3]],
+"size_m": 5.881
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

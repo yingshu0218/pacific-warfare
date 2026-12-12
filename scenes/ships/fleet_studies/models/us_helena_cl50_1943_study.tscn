@@ -1,0 +1,35 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_helena_cl50_1943_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "cruiser",
+"family": "helena",
+"length": 185.52,
+"beam": 18.72,
+"freeboard": 5.87,
+"depth": 7.1,
+"sheer": 2.62,
+"entry": 1.19,
+"transom": 0.25,
+"bridge": 0.371,
+"house": 7.28,
+"mast": 12.21,
+"after": 0.654,
+"tiers": 5,
+"rake": 1.57,
+"rear_mast": 10.42,
+"funnels": [[0.475, 4.54, 12.73, 1.42], [0.584, 4.45, 12.26, 1.29]],
+"forms": [[0.143, 0, -3], [0.211, 2.73, -3], [0.286, 0, 3], [0.768, 2.7, 3], [0.839, 0, 3]],
+"size_m": 7.13,
+"step": 0,
+"retouched": true
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

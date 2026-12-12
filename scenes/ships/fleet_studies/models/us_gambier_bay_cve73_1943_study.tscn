@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_gambier_bay_cve73_1943_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "casablanca",
+"length": 156.13,
+"beam": 19.86,
+"freeboard": 6.55,
+"depth": 6.3,
+"sheer": 1.29,
+"entry": 0.87,
+"transom": 0.37,
+"bridge": 0.348,
+"house": 3.22,
+"mast": 8.69,
+"flight": 12.47,
+"span": 24.4,
+"run": 144.5,
+"lifts": [0.249, 0.741],
+"number": "73",
+"stack": 4.2
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

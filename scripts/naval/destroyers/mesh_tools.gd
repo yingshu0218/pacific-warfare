@@ -1,4 +1,5 @@
 extends RefCounted
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## S03 procedural primitives. All dimensions are metres; source modules stay separate.
 
 static func material(color: Color) -> StandardMaterial3D:
@@ -8,14 +9,10 @@ static func material(color: Color) -> StandardMaterial3D:
 	return result
 
 static func palette(usn: bool) -> Dictionary:
-	var gray: Material = material(Color("626c72") if usn else Color("626968"))
-	if usn:
-		var camouflage: ShaderMaterial = ShaderMaterial.new()
-		camouflage.shader = preload("res://scripts/naval/destroyers/measure12.gdshader")
-		gray = camouflage
-	return {"gray":gray, "deck":material(Color("414f60") if usn else Color("59493c")),
-		"steel":material(Color("4c5559")), "dark":material(Color("252d32")),
-		"glass":material(Color("263e47")), "red":material(Color("53332f")),
+	var paint: Dictionary = PALETTE.US if usn else PALETTE.JP
+	return {"gray":material(paint.hull), "deck":material(paint.deck),
+		"steel":material(paint.steel), "dark":material(PALETTE.WATERLINE),
+		"glass":material(Color("263e47")), "red":material(PALETTE.BOTTOM),
 		"canvas":material(Color("8c9090")), "white":material(Color("bcc5c7"))}
 
 static func mesh_node(parent: Node3D, node_name: String, mesh: Mesh, mat: Material) -> MeshInstance3D:

@@ -1,4 +1,5 @@
 extends "res://aircraft/scripts/aircraft_builder.gd"
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 
 
 func _configure() -> void:
@@ -11,10 +12,10 @@ func _configure() -> void:
 		"length_m": 9.121,
 		"span_m": 11.0,
 		"height_m": 3.509,
-		"top_color": Color("42563c"),
-		"bottom_color": Color("b2b6a7"),
-		"frame_color": Color("3b4738"),
-		"seam_color": Color("303b30"),
+		"top_color": PALETTE.JP.top,
+		"bottom_color": PALETTE.JP.underside,
+		"frame_color": PALETTE.JP.frame,
+		"seam_color": PALETTE.JP.frame.darkened(.17),
 		"prop_y": 1.84,
 		"fuselage_mark_x": 0.39,
 		"vertex_paint_wings": true,

@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_tone_1942_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "cruiser",
+"family": "tone",
+"length": 201.6,
+"beam": 19.4,
+"freeboard": 6.06,
+"depth": 6.24,
+"sheer": 2.91,
+"entry": 1.28,
+"transom": 0.15,
+"bridge": 0.428,
+"house": 7.51,
+"mast": 11.9,
+"after": 0.651,
+"tiers": 5,
+"rake": 2.1,
+"rear_mast": 11.62,
+"funnels": [[0.528, 6.74, 14.28, 4.28]],
+"forms": [[0.138, 0, -2], [0.207, 2.75, -2], [0.278, 0.16, 2], [0.346, 0.16, 2]],
+"size_m": 6.3,
+"step": 0.68
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

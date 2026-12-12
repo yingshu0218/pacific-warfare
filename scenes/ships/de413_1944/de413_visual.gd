@@ -36,15 +36,9 @@ func _section(row: Vector4, side: float) -> PackedVector3Array:
 	return rail
 
 func _ready() -> void:
-	_steel = _paint("74818a")
-	_deck = _paint("4e5863")
-	_upper = _paint("829095")
-	_dark = _paint("2e3944")
-	_hull_side = _paint("809399")
-	_underbody = _paint("6f4141")
+	_fleet_paint(PALETTE.US)
 	_group = _layer("Hull and deck")
 	_hull()
-	_side_finish()
 	_group = _layer("Bridge and stack")
 	_bridge()
 	_group = _layer("Open weather deck detail")
@@ -134,36 +128,3 @@ func _fittings() -> void:
 		var hub: MeshInstance3D = _pipe("Aft external hub",p2,.63,.25,.18,1.0,_underbody)
 		hub.rotation.x = PI*.5
 	_octagon("Simplified aft rudder shadow",Vector3(0,-1.34,43.0),.39,2.51,2.39,.16,_underbody)
-
-func _side_finish() -> void:
-	# NH 96011 demonstrates high-contrast swashes on the visible side. The
-	# identified-shape approximation uses a fixed stock texture and is not
-	# an assertion that intermediate or hidden-side panel shapes are exact.
-	var node := _group.get_node("Hull plating") as MeshInstance3D
-	var mesh: Mesh = node.mesh
-	var a: Array = mesh.surface_get_arrays(0)
-	var vertices: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var tex_uv := PackedVector2Array()
-	for p: Vector3 in vertices:
-		tex_uv.append(Vector2((p.z+HALF_LENGTH)/(2*HALF_LENGTH),(1.0-p.y/7.0)*.5+(0.0 if p.x>=0.0 else .5)))
-	a[Mesh.ARRAY_TEX_UV] = tex_uv
-	var patched := ArrayMesh.new()
-	patched.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-	var image := Image.create_empty(1024,256,false,Image.FORMAT_RGBA8)
-	for yy: int in range(256):
-		for xx: int in range(1024):
-			var z: float = lerpf(-HALF_LENGTH,HALF_LENGTH,float(xx)/1023.0)
-			var y: float = 7.0*(1.0-float(yy%128)/127.0)
-			var dark: bool = false
-			if yy<128:
-				dark = (z<-22.7 and y<1.07+2.21*sin((z+46.7)*PI/24.0))
-				dark = dark or (z>-17.0 and z<12.6 and y>2.3+pow((z+4.0)/13.0,2)*1.55)
-				dark = dark or (z>31.6 and y<.3+(z-31.6)*.15)
-			else:
-				# Far-side treatment plain where the October view is uninformative.
-				dark = false
-			image.set_pixel(xx,yy,Color("344452") if dark else Color("87999e"))
-	var material := _paint("ffffff")
-	material.albedo_texture = ImageTexture.create_from_image(image)
-	node.mesh = patched
-	node.material_override = material

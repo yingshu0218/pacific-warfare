@@ -22,14 +22,9 @@ func _deck_plan() -> Array[Vector2]:
 
 func _ready() -> void:
 	flight_y = 15.65 if kaga else 13.8
-	_steel = _paint("6d797a")
-	_hull_side = _paint("586769" if kaga else "617271")
-	_upper = _paint("8e9691")
-	_underbody = _paint("694842")
-	_dark = _paint("364245")
-	_deck = _paint("667270")
+	_fleet_paint(PALETTE.JP)
 	_edge = _paint("454e50")
-	_wood = _paint("858678" if kaga else "919080")
+	_wood = _deck
 	_glass = _paint("283739")
 	_mark = _paint("c0bfb1")
 	_canvas = _paint("9a9480")

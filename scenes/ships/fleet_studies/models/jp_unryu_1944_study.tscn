@@ -1,0 +1,33 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="jp_unryu_1944_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "jp",
+"kind": "carrier",
+"family": "unryu",
+"length": 227.35,
+"beam": 22,
+"freeboard": 7.5,
+"depth": 7.76,
+"sheer": 1.87,
+"entry": 1.18,
+"transom": 0.18,
+"bridge": 0.368,
+"house": 4.8,
+"mast": 9.5,
+"flight": 15.2,
+"span": 27,
+"run": 216.9,
+"lifts": [0.265, 0.728],
+"number": "",
+"stack": 0,
+"lift_outlines": [[14.0, 14.0, 0], [14.0, 14.0, 0]]
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

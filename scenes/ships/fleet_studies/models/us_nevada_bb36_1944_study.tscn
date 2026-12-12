@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_nevada_bb36_1944_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "battleship",
+"family": "nevada",
+"length": 177.7,
+"beam": 32.91,
+"freeboard": 6.14,
+"depth": 9.1,
+"sheer": 1.75,
+"entry": 0.95,
+"transom": 0.13,
+"bridge": 0.36,
+"house": 9.12,
+"mast": 12.9,
+"after": 0.622,
+"tiers": 6,
+"rake": 1.3,
+"rear_mast": 11.95,
+"funnels": [[0.483, 6.25, 14.2, 1.18]],
+"forms": [[0.154, 0, -3], [0.252, 3.23, -2], [0.743, 3.23, 2], [0.84, 0, 3]],
+"size_m": 9.55,
+"step": 0.63
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

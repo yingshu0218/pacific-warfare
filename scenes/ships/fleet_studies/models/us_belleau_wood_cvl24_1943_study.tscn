@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="us_belleau_wood_cvl24_1943_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "us",
+"kind": "carrier",
+"family": "langley",
+"length": 189.74,
+"beam": 21.79,
+"freeboard": 6.1,
+"depth": 7.85,
+"sheer": 2.21,
+"entry": 1.15,
+"transom": 0.28,
+"bridge": 0.316,
+"house": 3.8,
+"mast": 11.34,
+"flight": 13.3,
+"span": 22.26,
+"run": 168,
+"lifts": [0.248, 0.735],
+"number": "24",
+"stack": 8.5
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

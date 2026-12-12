@@ -1,4 +1,5 @@
 extends Node3D
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## AV03 pure G4M1 Model11 / Kasei11, 1942-07 combat configuration.
 ## Metres, +X right/+Y up/-Z forward, immutable body datum (not measured CG).
 ## No process/timer/physics, flight, ammunition, fire control or random damage.
@@ -94,12 +95,13 @@ func _ready() -> void:
 	set_meta("configuration","G4M1 Model11 / Kasei11 / 1942-07; land based; no carrier hook or folding wings")
 
 func _materials() -> void:
-	for row: Array in [["top","30483f"],["bottom","9b9e8d"],["glass","4d646b"],["frame","65725c"],["dark","202827"],["steel","606c6c"],["tyre","202322"],["red","a63831"],["prop","4a4139"],["bomb","4c5546"]]:
+	for row: Array in [["top",PALETTE.JP.top.to_html(false)],["bottom",PALETTE.JP.underside.to_html(false)],["glass","4d646b"],["frame",PALETTE.JP.frame.to_html(false)],["dark","202827"],["steel","606c6c"],["tyre","202322"],["red","a63831"],["prop","4a4139"],["bomb","4c5546"]]:
 		materials[row[0]] = G.material(Color(row[1]),0.25 if row[0]=="steel" else 0.0)
 	materials.glass.roughness = 0.41
 	materials.glass.vertex_color_use_as_albedo = true
 	materials.skin = G.material(Color.WHITE)
 	materials.skin.vertex_color_use_as_albedo = true
+	materials.skin.vertex_color_is_srgb = true
 
 func fixed(host: Node3D, id: String = "FixedSkin") -> Node3D:
 	var node: Node3D = G.group(host,id)

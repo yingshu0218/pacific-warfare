@@ -75,11 +75,8 @@ func _beam_at(z: float) -> float:
 			return lerpf(rows[i-1].y,rows[i].y,inverse_lerp(rows[i-1].x,rows[i].x,z))
 	return rows[-1].y
 
-func draw_reference(shell_paint: Color,deck_paint: Color) -> void:
-	_hull_side = _paint(shell_paint.to_html(false))
-	_dark = _paint("313940")
-	_underbody = _paint("633d40")
-	_deck = _paint(deck_paint.to_html(false))
+func draw_reference() -> void:
+	_fleet_paint(PALETTE.JP)
 	_group = _layer("Common Yamato-class shell")
 	_hull()
 

@@ -32,7 +32,7 @@ const FLOAT: Array = [[-4.18,.02,.035,.05,.07],[-4.03,.05,.13,.105,.13],[-3.77,.
 @export var display_gear_down: bool = false
 
 func _ready() -> void:
-	_set_batch_paint(Color("577186"),Color("a3b0b3"))
+	_set_batch_paint(PALETTE.US.top, PALETTE.US.underside)
 	paint.rubber = GEO.material(Color("252d31"))
 	var hull: Node3D = GEO.group(self,"SteppedAmphibianHull")
 	var wing: Node3D = GEO.group(self,"HighParasolWing")

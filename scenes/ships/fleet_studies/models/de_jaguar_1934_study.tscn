@@ -1,0 +1,42 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ships/fleet_studies/german_exhibit.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/presentation/models/archive_finish_hook.gd" id="2_finish"]
+
+[node name="de_jaguar_1934_study" type="Node3D"]
+script = ExtResource("1")
+metadata/archive_static_visual = true
+design = {
+"country": "de",
+"kind": "escort",
+"family": "jaguar",
+"tower": "boat",
+"length": 92.6,
+"beam": 8.65,
+"freeboard": 3.937,
+"depth": 2.81,
+"sheer": 1.619,
+"step": 0.354,
+"drop": 1.386,
+"entry": 1.331,
+"shoulder": 0.439,
+"transom": 0.163,
+"quarter": 0.677,
+"runout": 0.435,
+"stem": 0.399,
+"counter": 1.162,
+"bridge": 0.277,
+"house": 3.697,
+"after": 0.68,
+"pavilion": 1.83,
+"mast": 22.94,
+"rear_mast": 15.42,
+"yard": 6.92,
+"funnels": [[0.382, 2.415, 3.35, 14.529, 0.412, 0.026], [0.577, 2.08, 2.331, 12.041, 0.41, 0.025]],
+"boats": [0.429, 0.543, 2],
+"forms": [[0.127, 0, -1], [0.775, 1.458, 1], [0.867, 0, 1]],
+"size_m": 2.38
+}
+
+[node name="ArchiveFinish" type="Node" parent="."]
+script = ExtResource("2_finish")

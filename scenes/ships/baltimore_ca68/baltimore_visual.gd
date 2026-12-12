@@ -48,16 +48,10 @@ func _section(row: Vector4, side: float) -> PackedVector3Array:
 
 
 func _ready() -> void:
-	_hull_side = _paint("7c8a93")
-	_steel = _paint("77858c")
-	_upper = _paint("9ba5a8")
-	_deck = _paint("506371")
-	_dark = _paint("283644")
-	_underbody = _paint("784746")
+	_fleet_paint(PALETTE.US)
 	_light = _paint("bbc0bb")
 	_group = _layer("Hull and deck")
 	_hull()
-	_camo(_group.get_node("Hull plating"))
 	_group = _layer("Bridge and deckhouses")
 	_bridge()
 	_group = _layer("Funnels and mast silhouettes")
@@ -233,55 +227,3 @@ func _below() -> void:
 			var angle: float = TAU*float(i)/3.0
 			var dir := Vector3(cos(angle),sin(angle),0)
 			_spar("Underbody blade outline",p+dir*0.115,p+dir*1.08+Vector3.BACK*0.16,0.246,_underbody)
-
-
-func _camo(mesh_node: MeshInstance3D) -> void:
-	# Two opposing design-plate traces, not a photographic paint sample.
-	var img := Image.create_empty(1024,256,false,Image.FORMAT_RGBA8)
-	img.fill(Color("9ea9ad"))
-	_pattern(img,false,PackedVector2Array([Vector2(108,507),Vector2(345,467),Vector2(370,518),Vector2(108,520)]),Color("667984"))
-	_pattern(img,false,PackedVector2Array([Vector2(185,502),Vector2(331,465),Vector2(359,465),Vector2(358,486),Vector2(193,507)]),Color("334350"))
-	_pattern(img,false,PackedVector2Array([Vector2(349,470),Vector2(405,472),Vector2(509,520),Vector2(455,520)]),Color("334350"))
-	_pattern(img,false,PackedVector2Array([Vector2(529,472),Vector2(742,466),Vector2(557,520)]),Color("334350"))
-	_pattern(img,false,PackedVector2Array([Vector2(557,520),Vector2(782,471),Vector2(825,472),Vector2(731,520)]),Color("667984"))
-	_pattern(img,false,PackedVector2Array([Vector2(721,520),Vector2(804,473),Vector2(852,473),Vector2(893,520)]),Color("334350"))
-	_pattern(img,false,PackedVector2Array([Vector2(1062,472),Vector2(1209,473),Vector2(1226,497),Vector2(1117,520)]),Color("334350"))
-	_pattern(img,false,PackedVector2Array([Vector2(1300,473),Vector2(1399,468),Vector2(1399,520),Vector2(1216,520)]),Color("667984"))
-	_pattern(img,true,PackedVector2Array([Vector2(103,466),Vector2(196,466),Vector2(229,515),Vector2(102,518)]),Color("667984"))
-	_pattern(img,true,PackedVector2Array([Vector2(197,463),Vector2(280,463),Vector2(335,516),Vector2(228,516)]),Color("334350"))
-	_pattern(img,true,PackedVector2Array([Vector2(294,464),Vector2(345,465),Vector2(399,518),Vector2(345,518)]),Color("334350"))
-	_pattern(img,true,PackedVector2Array([Vector2(545,469),Vector2(628,466),Vector2(712,464),Vector2(937,470),Vector2(936,485),Vector2(710,516),Vector2(653,516)]),Color("334350"))
-	_pattern(img,true,PackedVector2Array([Vector2(830,516),Vector2(982,483),Vector2(978,516)]),Color("334350"))
-	_pattern(img,true,PackedVector2Array([Vector2(982,463),Vector2(1265,475),Vector2(1260,494),Vector2(1167,516),Vector2(978,516)]),Color("667984"))
-	_pattern(img,true,PackedVector2Array([Vector2(982,463),Vector2(1265,501),Vector2(1241,516),Vector2(982,487)]),Color("334350"))
-	_pattern(img,true,PackedVector2Array([Vector2(1309,484),Vector2(1403,498),Vector2(1403,514),Vector2(1300,499)]),Color("334350"))
-	img.generate_mipmaps()
-	var a: Array = mesh_node.mesh.surface_get_arrays(0)
-	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var uv := PackedVector2Array()
-	for p: Vector3 in verts:
-		uv.append(Vector2(clampf((p.z+HALF_LENGTH)/(2.0*HALF_LENGTH),0.001,0.999),
-			(0.01 if p.x < 0 else 0.51)+0.48*clampf(p.y/10.50,0.0,1.0)))
-	a[Mesh.ARRAY_TEX_UV] = uv
-	var updated := ArrayMesh.new()
-	updated.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
-	mesh_node.mesh = updated
-	var paint := StandardMaterial3D.new()
-	paint.albedo_texture = ImageTexture.create_from_image(img)
-	paint.roughness = 0.86
-	mesh_node.material_override = paint
-
-
-func _pattern(img: Image,starboard: bool,plate: PackedVector2Array,color: Color) -> void:
-	var poly := PackedVector2Array()
-	for p: Vector2 in plate:
-		var along: float = (1397.0-p.x)/1295.0 if starboard else (p.x-108.0)/1290.0
-		var up: float = (519.0-p.y)/70.0
-		poly.append(Vector2(along*1024.0,(130.56 if starboard else 2.56)+up*122.88))
-	var bound := Rect2(poly[0],Vector2.ZERO)
-	for p: Vector2 in poly:
-		bound = bound.expand(p)
-	for y: int in range(maxi(0,floori(bound.position.y)),mini(256,ceili(bound.end.y))):
-		for x: int in range(maxi(0,floori(bound.position.x)),mini(1024,ceili(bound.end.x))):
-			if Geometry2D.is_point_in_polygon(Vector2(x+0.5,y+0.5),poly):
-				img.set_pixel(x,y,color)

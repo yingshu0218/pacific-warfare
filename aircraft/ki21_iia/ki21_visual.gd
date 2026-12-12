@@ -1,4 +1,5 @@
 extends "res://aircraft/visual_study/airframe_geometry.gd"
+const PALETTE := preload("res://scripts/presentation/models/national_paint.gd")
 ## Rebuilt hand-lofted exterior for display. No behavior or mechanical assemblies.
 
 const BODY: Array[Vector4] = [
@@ -31,12 +32,12 @@ func _ready() -> void:
 	_glass = _paint(Color("465d63"))
 	_glass.roughness = .24
 	_glass.metallic = .25
-	_frame = _paint(Color("888775"))
-	_joint = _paint(Color("3e4837"))
+	_frame = _paint(PALETTE.JP.frame)
+	_joint = _paint(PALETTE.JP.frame)
 	_metal = _paint(Color("4e5149"))
 	_metal.metallic = .34
 	_dark = _paint(Color("252b29"))
-	_cowl = _paint(Color("606453"))
+	_cowl = _paint(PALETTE.JP.top)
 	_cowl.metallic = .16
 	_marking = _paint(Color("993b32"))
 	_loft("Fuselage",_body_rings(BODY),_skin)
@@ -277,7 +278,7 @@ func _side_code(side: float) -> String:
 
 func _vertex(surface: SurfaceTool,p: Vector3) -> void:
 	var t: float = smoothstep(-.48,-.05,p.y)
-	var color: Color = Color("9e9e90").srgb_to_linear().lerp(Color("525a3a").srgb_to_linear(),t)
+	var color: Color = PALETTE.JP.underside.lerp(PALETTE.JP.top,t)
 	var v: float = 1.0+.035*sin(p.z*2.7+p.x*5.1)+.021*cos(p.z*7.9-p.y*5.6)
 	surface.set_color(Color(color.r*v,color.g*v,color.b*v,1.0))
 	surface.add_vertex(p)

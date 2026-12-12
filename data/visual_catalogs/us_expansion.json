@@ -1,10 +1,10 @@
 [
-  {"id":"alaska","label":"阿拉斯加号 CB-1","date":"1944-11","kind":"ship","scene":"res://scenes/ships/alaska_cb1_1944/alaska_visual.tscn","expected_length_m":246.431},
-  {"id":"bb38","label":"宾夕法尼亚号 BB-38","date":"1944-07 · 关岛","kind":"ship","scene":"res://scenes/ships/bb38_guam/bb38_visual.tscn","expected_length_m":185.3184},
-  {"id":"sandiego","label":"圣迭戈号 CL-53","date":"1944-01","kind":"ship","scene":"res://scenes/ships/san_diego_cl53_1944/san_diego_visual.tscn","expected_length_m":165.049},
-  {"id":"saratoga","label":"萨拉托加号 CV-3","date":"1942-05","kind":"ship","scene":"res://scenes/ships/us_carrier_1942_visual/saratoga_visual.tscn","expected_length_m":270.6624},
-  {"id":"de413","label":"塞缪尔·B·罗伯茨号 DE-413","date":"1944-10","kind":"ship","scene":"res://scenes/ships/de413_1944/de413_visual.tscn","expected_length_m":93.2688},
-  {"id":"hornet","label":"大黄蜂号 CV-8","date":"1942-02","kind":"ship","scene":"res://scenes/ships/us_carrier_1942_visual/hornet_visual.tscn","expected_length_m":246.8118},
-  {"id":"f4u1a","label":"F4U-1A 海盗","date":"1944-02 · VF-17","kind":"aircraft","scene":"res://aircraft/us_archive/f4u1a.tscn","expected_length_m":10.24,"expected_width_m":12.497},
-  {"id":"p38j","label":"P-38J 闪电","date":"西南太平洋代表涂装","kind":"aircraft","scene":"res://aircraft/us_archive/p38j.tscn","expected_length_m":11.70,"expected_width_m":15.80}
+  {"id":"alaska","label":"阿拉斯加号 CB-1","date":"1944-11","kind":"ship","scene":"res://scenes/ships/alaska_cb1_1944/alaska_visual.tscn","expected_length_m":246.431,"fleet_key":"us10"},
+  {"id":"us_pennsylvania_bb38_1944_study","label":"宾夕法尼亚号 BB-38","date":"1944-07 · 关岛 · 外形研究","kind":"ship","scene":"res://scenes/ships/fleet_studies/models/us_pennsylvania_bb38_1944_study.tscn","display_type":"battleship","expected_length_m":185.32,"length_basis":"exhibit design envelope","fleet_key":"us11"},
+  {"id":"us_san_diego_cl53_1944_study","label":"圣迭戈号 CL-53","date":"1944-04-09 至 10 · 外形研究","kind":"ship","scene":"res://scenes/ships/fleet_studies/models/us_san_diego_cl53_1944_study.tscn","display_type":"cruiser","expected_length_m":165.05,"length_basis":"exhibit design envelope","fleet_key":"us12"},
+  {"id":"us_saratoga_cv3_1945_study","label":"萨拉托加号 CV-3","date":"1945-05-15 · 外形研究","kind":"ship","scene":"res://scenes/ships/fleet_studies/models/us_saratoga_cv3_1945_study.tscn","display_type":"carrier","expected_length_m":270.7,"length_basis":"exhibit design envelope","fleet_key":"us13"},
+  {"id":"de413","label":"塞缪尔·B·罗伯茨号 DE-413","date":"1944-10","kind":"ship","scene":"res://scenes/ships/de413_1944/de413_visual.tscn","expected_length_m":93.2688,"fleet_key":"us14"},
+  {"id":"us_hornet_cv8_1942_study","label":"大黄蜂号 CV-8","date":"1942-05-26 · 外形研究","kind":"ship","scene":"res://scenes/ships/fleet_studies/models/us_hornet_cv8_1942_study.tscn","display_type":"carrier","expected_length_m":251.38,"length_basis":"exhibit design envelope","fleet_key":"us15"},
+  {"id":"f4u1a","label":"F4U-1A 海盗","date":"1944-02 · VF-17","kind":"aircraft","scene":"res://aircraft/us_archive/f4u1a.tscn","expected_length_m":10.24,"expected_width_m":12.497,"air_key":"US-A06"},
+  {"id":"p38j","label":"P-38J 闪电","date":"西南太平洋代表涂装","kind":"aircraft","scene":"res://aircraft/us_archive/p38j.tscn","expected_length_m":11.7,"expected_width_m":15.8,"air_key":"US-A07"}
 ]
