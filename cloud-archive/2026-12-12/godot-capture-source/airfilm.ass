@@ -1,0 +1,23 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 896
+PlayResY: 504
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Title,Noto Sans CJK SC,64,&H00EBF3F4,&H00FFFFFF,&H80242A27,&H70090202,-1,0,0,0,100,100,11,0,1,1,2,5,16,16,20,1
+Style: Sub,Noto Sans CJK SC,20,&H00C4D9DF,&H00FFFFFF,&H60302F25,&H9014130C,0,0,0,0,100,100,4,0,1,1,2,5,16,16,20,1
+Style: Ch,Noto Sans CJK SC,22,&H00E8F1F3,&H00FFFFFF,&H8019140D,&H8015120D,-1,0,0,0,100,100,1,0,1,1.6,1,2,20,20,27,1
+Style: End,Noto Sans CJK SC,25,&H00E8F1F3,&H00FFFFFF,&H8019140D,&H8015120D,-1,0,0,0,100,100,2,0,1,1.4,1,5,16,16,20,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.65,0:00:04.65,Title,,0,0,0,,{\fad(340,370)\pos(448,234)}海空交锋
+Dialogue: 0,0:00:01.80,0:00:04.68,Sub,,0,0,0,,{\fad(340,370)\pos(448,294)}太平洋 · 实机空战短片
+Dialogue: 0,0:00:05.65,0:00:09.65,Ch,,0,0,0,,{\fad(340,370)}01  /  双机交锋
+Dialogue: 0,0:00:10.65,0:00:14.65,Ch,,0,0,0,,{\fad(340,370)}F6F-5 · 地狱猫
+Dialogue: 0,0:00:15.65,0:00:19.65,Ch,,0,0,0,,{\fad(340,370)}双方交错，拉开间距
+Dialogue: 0,0:00:20.65,0:00:25.65,Ch,,0,0,0,,{\fad(340,370)}转向，再寻找对手
+Dialogue: 0,0:00:33.65,0:00:39.65,Ch,,0,0,0,,{\fad(340,370)}02  /  F6F 截击一式陆攻
+Dialogue: 0,0:00:45.65,0:00:51.65,Ch,,0,0,0,,{\fad(340,370)}战斗机从下方接近
+Dialogue: 0,0:00:52.65,0:00:57.65,Ch,,0,0,0,,{\fad(340,370)}一式陆攻中弹拖烟
+Dialogue: 0,0:00:58.65,0:01:03.65,End,,0,0,0,,{\fad(340,370)}太 平 洋  /  PACIFIC WARFARE
