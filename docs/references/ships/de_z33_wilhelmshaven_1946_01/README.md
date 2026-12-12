@@ -1,6 +1,6 @@
 # Z33 号｜1946年1月 · 移交阶段静态外观
 
-> 以下为上游 [ec37f69 的原版检查及图版](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/de_z33_wilhelmshaven_1946_01)。图片文件留在上游，原版计数和尺寸仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
+> 本页保留 [ec37f69 的原版记录](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/de_z33_wilhelmshaven_1946_01)与配图。尺寸和检查结果仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
 
 恢复旧归档中的本舰原场景和对应船体／上层建筑，不做占位模型，也不修改战斗逻辑。和本舰照片对照了战后威廉港照片中可辨的舰艏、前桥和近舷。1945 年峡湾照与 1946 年移交外形分开，不作为同一版本。
 

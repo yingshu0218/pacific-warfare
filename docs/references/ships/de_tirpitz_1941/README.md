@@ -1,6 +1,6 @@
 # 提尔皮茨号｜约 1941 年 3 月试航静态外形
 
-> 以下为上游 [ec37f69 的原版检查及图版](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/de_tirpitz_1941)。图片文件留在上游，原版计数和尺寸仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
+> 本页保留 [ec37f69 的原版记录](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/de_tirpitz_1941)与配图。尺寸和检查结果仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
 
 恢复 118 艘原始外观归档的提尔皮茨专属场景及上层建筑。沿用原有舰级船壳基线，不用俾斯麦号场景改名。以本舰试航照核对上扬舰艏、两层前伸舰桥、单烟囱与后方高桅的相对顺序；补齐两层舰桥栏杆的侧向收尾，保持两层宽度和高度错落。
 

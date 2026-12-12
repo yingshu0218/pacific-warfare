@@ -1,6 +1,6 @@
 # 瑞鹤号｜约 1944 年 9 月静态外观
 
-> 以下为上游 [ec37f69 的原版检查及图版](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/jp_17_zuikaku)。图片文件留在上游，原版计数和尺寸仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
+> 本页保留 [ec37f69 的原版记录](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/jp_17_zuikaku)与配图。尺寸和检查结果仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
 
 本次恢复原日方展厅 JP-17，不用苍龙或翔鹤改名。用原 v0.1 / v0.2 两个归档源码补丁重建基础，只抽出瑞鹤需要的场景和外观函数，并移植 v1.3 中已经校过的艉部内收舷台、横梁、回接和护栏。在此基础上重新放圆艉肩，保留尖舰艏、低矮前段右舷舰岛、整段飞行甲板和四段舷廊。不新增武器或作战逻辑。
 

@@ -1,6 +1,6 @@
 # 俾斯麦号｜约 1940 年 8 月初成舰静态外观
 
-> 以下为上游 [ec37f69 的原版检查及图版](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/de_bismarck_1940)。图片文件留在上游，原版计数和尺寸仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
+> 本页保留 [ec37f69 的原版记录](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/de_bismarck_1940)与配图。尺寸和检查结果仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
 
 从 118 艘原始外观归档找回初成舰场景，提取俾斯麦自身的船体和建筑代码，没有替换为通用模型或复制提尔皮茨。保留渐抬的舰艏、长前甲板、低顶的层叠舰桥、单烟囱及原桅杆组合。旧版曾把艉端两个截面的肩部略放圆；不改全长或中段宽度。舰桥基座和烟囱保持与原甲板建筑相接。
 
@@ -37,4 +37,4 @@
 
 - 同阶段主证 [NH 59671](https://www.history.navy.mil/content/history/nhhc/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59671.html) 用于识别右舷前段的低矮外轮廓；[NH 85749](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-85000/NH-85749.html) 为同阶段艏部体量辅助。[德国联邦档案 DVM 10 Bild-23-63-41](https://commons.wikimedia.org/wiki/File:Bundesarchiv_DVM_10_Bild-23-63-41,_Schlachtschiff_%22Bismarck%22.jpg) 的试航照只辅助判断外形，不据此把试航配置移植到初成舰。
 - 只补一个独立、封闭的静态外壳。外廓取照片能辨认的大形，落点为本模型里的美术位置；这不是按实船测量复原，也不计为已核实的某型装备或完整配置。不猜背舷、遮挡区、炮管及其他侧舷部件。
-- [Godot 展厅实拍](https://github.com/yingshu0218/pacific-warfare/blob/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/de_bismarck_1940/starboard-housing-godot.jpg) 上为整舰、下为局部。护罩贴甲板、与邻近模型无穿插，1,248 项局部包围盒检查通过；舰壳和现有外装未动。中线部件、工作艇及艏锚回归检查通过。
+- [Godot 展厅实拍](starboard-housing-godot.jpg) 上为整舰、下为局部。护罩贴甲板、与邻近模型无穿插，1,248 项局部包围盒检查通过；舰壳和现有外装未动。中线部件、工作艇及艏锚回归检查通过。

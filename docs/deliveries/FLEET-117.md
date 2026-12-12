@@ -13,7 +13,7 @@
 | 德国 | 0 | 6 | 12 | 6 | 24 | 12 |
 | 合计 | 33 | 31 | 41 | 24 | 129 | 101 |
 
-沿用项目的展厅分类。美日采用 12 月 3 日的[美国清单](../references/fleet/2026-12-03-us-ship-appearance-readiness-zh.csv)和[日本清单](../references/fleet/2026-12-03-jp-ship-appearance-readiness-zh.csv)。德国沿用 [ec37f69 的 12 艘在展名单](https://github.com/yingshu0218/pacific-warfare/blob/ec37f69/docs/references/ships/german-static-gallery-review.md)，再补入 [12 艘德国舰](FLEET-DE24.md)，形成[德国 24 艘清单](../references/fleet/2026-12-12-de-ship-appearance-readiness-zh.csv)。未完工航母仍在范围外。归档国别按原建造国处理，Z33、T35、Z39 保留移交阶段。
+沿用项目的展厅分类。美日采用 12 月 3 日的[美国清单](../references/fleet/2026-12-03-us-ship-appearance-readiness-zh.csv)和[日本清单](../references/fleet/2026-12-03-jp-ship-appearance-readiness-zh.csv)。德国沿用 [ec37f69 的 12 艘在展名单](../references/ships/german-static-gallery-review.md)，再补入 [12 艘德国舰](FLEET-DE24.md)，形成[德国 24 艘清单](../references/fleet/2026-12-12-de-ship-appearance-readiness-zh.csv)。未完工航母仍在范围外。归档国别按原建造国处理，Z33、T35、Z39 保留移交阶段。
 
 ## 每舰一个模型
 

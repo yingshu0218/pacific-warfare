@@ -1,6 +1,6 @@
 # 苍龙号｜1939 年静态外观
 
-> 以下为上游 [ec37f69 的原版检查及图版](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/jp_soryu_1939)。图片文件留在上游，原版计数和尺寸仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
+> 本页保留 [ec37f69 的原版记录](https://github.com/yingshu0218/pacific-warfare/tree/ec37f69b2bc92f96a5e971e1e645a115044ea740/docs/references/ships/jp_soryu_1939)与配图。尺寸和检查结果仅适用于当时的展模。当前版本见[逐舰复核](../../fleet/exterior-review.json)与[交付记录](../../../deliveries/FLEET-117.md)。
 
 一艘、一版。锚定宿毛的 1939 年刊藏照片，不把其他年份的照片拼成精确 1939 实船配置。仅接入静态展厅，舰艏是 `-Z`，右舷是 `+X`。不接入战斗、起降或武器逻辑。
 
