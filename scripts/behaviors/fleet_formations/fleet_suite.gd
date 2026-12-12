@@ -1,7 +1,7 @@
 class_name FleetSuite
 extends RefCounted
 
-static func install(world: SimulationWorld, parameters: FleetConfig = null, enable_commanders: bool = true) -> PackedStringArray:
+static func install(world: SimulationWorld, parameters: FleetConfig = null, enable_commanders: bool = true, aircraft: AircraftPerformance = null) -> PackedStringArray:
 	if world.tick != 0:
 		return ["fleet_install_before_first_tick"]
 	var config: FleetConfig = FleetConfig.new()
@@ -29,7 +29,11 @@ static func install(world: SimulationWorld, parameters: FleetConfig = null, enab
 		return errors
 	var modules: Array[SimulationModule] = [FleetTasks.new(config), ShipMotion.new(config)]
 	if enable_commanders:
-		modules.append(FleetCommander.new(config))
+		var commander: FleetCommander = FleetCommander.new(config)
+		if aircraft != null:
+			commander.planner.aircraft = aircraft
+			commander.air_planner.aircraft = aircraft
+		modules.append(commander)
 	for module: SimulationModule in modules:
 		var receipt: Dictionary = world.register_module(module)
 		if not receipt.accepted:

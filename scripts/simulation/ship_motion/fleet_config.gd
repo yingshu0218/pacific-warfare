@@ -25,10 +25,15 @@ func load_data(record: Dictionary) -> PackedStringArray:
 		if not p is Dictionary:
 			errors.append("fleet_invalid_profile:" + id)
 			continue
-		for key: String in ["historical_max_knots", "cruise_mps", "acceleration_mps2", "braking_mps2", "coast_drag_mps2", "turn_radius_m", "yaw_acceleration_degps2", "engagement_range_m", "flag_rank"]:
+		var motion_only: bool = p.get("navigation_only", false) == true
+		var speed_key: String = "exercise_max_knots" if motion_only else "historical_max_knots"
+		var required: Array[String] = [speed_key, "cruise_mps", "acceleration_mps2", "braking_mps2", "coast_drag_mps2", "turn_radius_m", "yaw_acceleration_degps2", "flag_rank"]
+		if not motion_only:
+			required.append("engagement_range_m")
+		for key: String in required:
 			if not _positive(p.get(key)):
 				errors.append("fleet_invalid_profile:" + id + ":" + key)
-		if _positive(p.get("cruise_mps")) and _positive(p.get("historical_max_knots")) and float(p.cruise_mps) > float(p.historical_max_knots) * KNOT_MPS:
+		if _positive(p.get("cruise_mps")) and _positive(p.get(speed_key)) and float(p.cruise_mps) > float(p[speed_key]) * KNOT_MPS:
 			errors.append("fleet_cruise_exceeds_max:" + id)
 	for key: String in ["clearance_m", "prediction_s", "station_spacing_m", "reform_distance_m", "search_timeout_s"]:
 		if not _positive(record.navigation.get(key)):
@@ -76,7 +81,8 @@ func supports(id: String) -> bool:
 func profile(id: String) -> Dictionary:
 	var result: Dictionary = data.get("profiles", {}).get(id, {}).duplicate(true)
 	if not result.is_empty():
-		result["max_mps"] = float(result.historical_max_knots) * KNOT_MPS
+		var speed_key: String = "exercise_max_knots" if result.get("navigation_only", false) else "historical_max_knots"
+		result["max_mps"] = float(result[speed_key]) * KNOT_MPS
 	return result
 
 static func _positive(value: Variant) -> bool:

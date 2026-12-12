@@ -2,6 +2,19 @@
 
 默认进入「港湾实战观战」。打开根目录的 `project.godot` 后按 F5，或从仓库根目录运行下列脚本。脚本支持 macOS 和 Linux，需要 Python 3 和 Godot `4.7.2.stable.official.ed1daf0bf`。引擎路径见[验证说明](docs/validation.md)。
 
+## 北海编队演练
+
+[实机画面与操作说明](docs/deliveries/NORTH-SEA.md) · [编队与任务交接规则](docs/deliveries/UNIT-ACTIONS.md)
+
+从德国 24 艘舰中选一艘旗舰，再从 12 型飞机中选一种。每局四舰、双机，可切换编队巡航、伴随撤离和低油接替。选中单位可以单独下达撤离或返航指令。此场景只演练航行、飞行与任务交接，默认港湾入口保持原样。
+
+在 Godot 中打开 [north_sea.tscn](showcase/north_sea.tscn) 按 F6，或任选一种方式运行。
+
+```sh
+python3 tools/run_first_playable.py native --scene north-sea
+python3 tools/run_first_playable.py web --scene north-sea --build
+```
+
 ## 美、日、德海空展厅
 
 [三国涂装对照](docs/deliveries/NATIONAL-PAINT.md)展示美国、日本和德国的舰机配色。生成完整图册后，打开 `colours.html` 可选择舰机并同步切换视角。

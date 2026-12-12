@@ -56,6 +56,13 @@ def audit(pack):
             definition=json.loads(payloads[name]);model=definition.get('model_scene','').removeprefix('res://')
             assert model and exists(model),model
             models.append({'id':definition['id'],'scene':model})
+    # The exercise resolves its model scenes dynamically from the exterior catalog.
+    roster=json.loads(payloads['data/exercises/north_sea.json'])['roster']
+    gallery=json.loads(payloads['data/visual_catalogs/all_exteriors.json'])
+    exercise=[row for row in gallery if row['id'].startswith('de_')]
+    assert len(exercise)==len(roster) and {row['id'] for row in exercise}==set(roster), 'Exercise roster mismatch'
+    for row in exercise:
+        assert exists(row['scene'].removeprefix('res://')),('Missing exercise model',row['scene'])
     expected=set()
     for name in checked_json:
         if name.startswith('data/scenarios/'):
@@ -66,7 +73,7 @@ def audit(pack):
     assert expected and not missing,('Missing scenario unit definitions',sorted(missing))
     for name in ['scripts/presentation/environment/cloud_noise.png','scripts/presentation/environment/wave_slopes.png','assets/fonts/NotoSansCJKsc-Regular.otf','assets/fonts/LICENSE.txt']:assert exists(name),name
     assert f'run/main_scene="{runtime["entries"]["expanded"]}"' in (ROOT/'project.godot').read_text()
-    return {'pck_sha256':hashlib.sha256(data).hexdigest(),'pck_bytes':len(data),'entry':manifest['entry'],'engine':[major,minor,patch],'entry_count':count,'payload_md5_all_match':True,'output_sha256_all_match':True,'root_sources_all_match':True,'output_hashes':output_hashes,'json_files':checked_json,'models':models,'forbidden':forbidden,'remaps_checked':len(remaps),'entries':entries}
+    return {'pck_sha256':hashlib.sha256(data).hexdigest(),'pck_bytes':len(data),'entry':manifest['entry'],'engine':[major,minor,patch],'entry_count':count,'payload_md5_all_match':True,'output_sha256_all_match':True,'root_sources_all_match':True,'output_hashes':output_hashes,'json_files':checked_json,'models':models,'exercise_models':len(exercise),'forbidden':forbidden,'remaps_checked':len(remaps),'entries':entries}
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,default=ROOT/'.local/validation/pack_audit.json');args=parser.parse_args()

@@ -35,6 +35,8 @@ func accept_order(world_ref: RefCounted, order: BattleOrder, unit_ids: Array[Str
 			return {"accepted": false, "reason": "aircraft_performance_missing:" + id}
 	for id: String in unit_ids:
 		var profile: Dictionary = performance.profile(world.get_unit(id).definition_id)
+		if profile.get("navigation_only", false) and order.order_type not in ["patrol", "escort", "regroup", "retreat"]:
+			return {"accepted": false, "reason": "navigation_only"}
 		if profile.get("role","") in ["dive_bomber","level_bomber","strike_navigation_only"] and order.order_type not in ["patrol","regroup","retreat","bombing"]:
 			return {"accepted":false,"reason":"bomber_role_forbids_fighter_task:"+id}
 	if order.order_type == "aircraft_training":
@@ -209,7 +211,7 @@ func _update_unit(world: SimulationWorld, unit: UnitState, order: Dictionary, ow
 		var protect_radius: float = float(order.area.get("radius_m", 2500.0))
 		var limit: float = 0.80 if task.get("recalling", false) else 1.15
 		task["recalling"] = unit.position_m.distance_to(protected.position_m) > protect_radius * limit
-		if task.recalling:
+		if task.recalling or p.get("navigation_only", false):
 			AUTONOMOUS_MOTION.finish(unit, task, world.time_s(), "return_to_ward")
 			task.erase("motion_intent")
 			_hold_fire(world, unit)
@@ -562,6 +564,8 @@ func _exit_reason(unit: UnitState, p: Dictionary) -> String:
 	var need: float = unit.position_m.distance_to(home.center) / float(p.cruise_mps) * float(p.cruise_burn_kgps) * 1.5
 	if fuel < float(p.cruise_burn_kgps) * float(p.reserve_s) + need:
 		return "low_fuel"
+	if p.get("navigation_only", false):
+		return ""
 	var rounds: int = 0
 	for weapon: WeaponState in unit.weapons.values():
 		if weapon.enabled:

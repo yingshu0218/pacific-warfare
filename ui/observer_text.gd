@@ -16,7 +16,7 @@ static func time(seconds: float) -> String:
 	return "%02d:%02d" % [int(seconds) / 60, int(seconds) % 60]
 
 static func faction(id: String) -> String:
-	return "日方指挥官" if id == "jp" else "美方指挥官"
+	return {"jp": "日方指挥官", "us": "美方指挥官", "de": "德方指挥官"}.get(id, "指挥官")
 
 static func post_title(post: String) -> String:
 	return {"fleet": "舰队指挥官", "air": "航空指挥官"}.get(post, "战术指挥")
@@ -51,6 +51,7 @@ static func reason(code: String, phase_code: String = "") -> String:
 	if code == "fuel_exhausted": return "燃料耗尽，无法继续航行"
 	match code:
 		"cannot_escort_self": return "护航单位不能保护自己"
+		"navigation_only": return "限编队演练任务"
 		"withdrawal_escort": return "伴随受损舰撤离"
 		"withdrawal_escorted": return "受护舰已安全撤离"
 		"waiting_wingman": return "长机减速等待僚机"
@@ -129,7 +130,8 @@ static func timeline(entry: Dictionary, names: Dictionary) -> String:
 	return title + "\n" + STATUSES.get(order.get("status", ""), "已下达") + " · " + reason(order.get("intent", "") if entry.kind == "order_issued" else order.get("reason", ""))
 
 static func issuer_name(order: Dictionary) -> String:
-	return ("日方" if order.get("faction_id", "") == "jp" else "美方") + issuer(order)
+	var side: String = {"jp": "日方", "us": "美方", "de": "德方"}.get(order.get("faction_id", ""), "")
+	return side + issuer(order)
 
 static func formation(view: Dictionary, names: Dictionary) -> String:
 	if not view.active:

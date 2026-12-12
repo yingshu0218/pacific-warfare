@@ -52,7 +52,7 @@ func plan(view: Dictionary, post: String = "", mode: String = "balanced") -> Arr
 		var unit: Dictionary = view.units[id]
 		var unit_post: String = "fleet" if config.supports(unit.definition_id) else "air"
 		var flight_role: String = str(aircraft.profile(unit.definition_id).get("role", "")) if unit_post == "air" else ""
-		var role: String = unit_post if unit_post == "fleet" or flight_role == "fighter" else "strike"
+		var role: String = unit_post if unit_post == "fleet" or flight_role in ["fighter", "navigation"] else "strike"
 		var active: Dictionary = orders_by_id.get(unit.active_order_id, {})
 		var issuer: String = BattleOrder.post_issuer(faction, unit_post)
 		var available: bool = unit.active and not withdrawn.has(id) and not BattleOrder.unit_reserved(unit.module_data, unit.task)
@@ -145,10 +145,11 @@ func plan(view: Dictionary, post: String = "", mode: String = "balanced") -> Arr
 		var main: Array[String] = [core]
 		var current: Dictionary = orders_by_id.get(view.units[core].active_order_id, {})
 		var committed: String = str(current.get("target_id", "")) if current.get("order_type", "") == "engage" else ""
-		var range_m: float = float(config.data.profiles[view.units[core].definition_id].engagement_range_m)
+		var core_profile: Dictionary = config.data.profiles[view.units[core].definition_id]
+		var range_m: float = float(core_profile.get("engagement_range_m", 0.0))
 		var current_track: Dictionary = known.get(committed, {})
 		var current_fresh: bool = bool(current_track.get("fresh", false))
-		var surface: Dictionary = select_surface_contact(fresh, anchor, anchor, range_m, committed, true, posture)
+		var surface: Dictionary = {} if core_profile.get("navigation_only", false) else select_surface_contact(fresh, anchor, anchor, range_m, committed, true, posture)
 		if not surface.is_empty():
 			state.last_surface_s = surface.observed_time_s
 			state.had_contact = true
@@ -348,12 +349,16 @@ func _withdraw_reason(unit: Dictionary, policy: Dictionary) -> String:
 	if config.supports(unit.definition_id):
 		if float(unit.module_data.get("ship_motion", {}).get("fuel_fraction", 1.0)) < 0.08:
 			return "low_fuel"
+		if config.data.profiles[unit.definition_id].get("navigation_only", false):
+			return ""
 	else:
 		var p: Dictionary = aircraft.profile(unit.definition_id)
 		var fuel: float = float(unit.module_data.get("aircraft_motion", {}).get("fuel_kg", p.fuel_capacity_kg))
 		var distance: float = (unit.position_m as Vector3).distance_to(SimData.vec3(policy.air_retreat_center_m))
 		if fuel < float(p.cruise_burn_kgps) * (float(p.reserve_s) + distance / float(p.cruise_mps) * 1.5):
 			return "low_fuel"
+		if p.get("navigation_only", false):
+			return ""
 	if unit.module_data.has("bomb_rack"):
 		return "no_ammunition" if int(unit.module_data.bomb_rack.get("remaining", 0)) <= 0 else ""
 	var ammunition: int = 0

@@ -28,6 +28,8 @@ func accept_order(world_ref: RefCounted, order: BattleOrder, unit_ids: Array[Str
 	for id: String in unit_ids:
 		if not config.supports(world.get_unit(id).definition_id):
 			return {"accepted": false, "reason": "ship_performance_missing:" + id}
+		if order.order_type == "engage" and config.profile(world.get_unit(id).definition_id).get("navigation_only", false):
+			return {"accepted": false, "reason": "navigation_only"}
 	if order.order_type in ["regroup", "retreat"] and order.area.is_empty() and order.waypoints_m.is_empty():
 		return {"accepted": false, "reason": "ship_destination_required"}
 	# Structural capability check only, exactly like S01 target-kind validation.
@@ -157,7 +159,7 @@ func _update_unit(world: SimulationWorld, unit: UnitState, order: Dictionary, ow
 				# A blocked retreat remains the same owned mission: no false arrival,
 				# no repeated failed orders. Available self-defence still works.
 				_steer(unit, center, 0.0)
-				var threat: Dictionary = _surface_threat(world, unit, unit.position_m, float(p.engagement_range_m))
+				var threat: Dictionary = {} if p.get("navigation_only", false) else _surface_threat(world, unit, unit.position_m, float(p.engagement_range_m))
 				_fire(world, unit, str(threat.get("entity_id", "")), true)
 				_progress(world, unit, task, "blocked", "propulsion_unavailable" if no_propulsion else "fuel_exhausted", center)
 				return
@@ -242,7 +244,7 @@ func _update_unit(world: SimulationWorld, unit: UnitState, order: Dictionary, ow
 			reason = "withdrawal_escort"
 		elif task.rejoining:
 			reason = "rejoining_station"
-		var defending: Dictionary = _surface_threat(world, unit, core.position_m, float(p.engagement_range_m))
+		var defending: Dictionary = {} if p.get("navigation_only", false) else _surface_threat(world, unit, core.position_m, float(p.engagement_range_m))
 		_fire(world, unit, str(defending.get("entity_id", "")), true)
 	else:
 		_fire(world, unit, "", true)
@@ -295,6 +297,8 @@ static func _steer(unit: UnitState, goal: Vector3, speed: float) -> void:
 	unit.module_data["ship_control"] = {"goal_m": goal, "speed_mps": speed}
 
 func _fire(world: SimulationWorld, unit: UnitState, target: String, allow_aa: bool) -> void:
+	if config.data.profiles[unit.definition_id].get("navigation_only", false):
+		return
 	unit.module_data["combat_intent"] = {"fire": not target.is_empty(), "allow_aa": allow_aa}
 	_set_target(world, unit, target)
 

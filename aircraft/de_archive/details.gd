@@ -209,6 +209,8 @@ func powerplants() -> void:
 			layer("Propeller "+tag)
 			var paint: Color = PALETTE.DE.frame
 			propeller(hub,engine[6],int(engine[9]),s*.338+i*.853,nose,paint)
+			flush()
+			_host.get_child(-1).set_meta("propeller_center_m", hub)
 
 func wheel(center: Vector3,r: float,half: float) -> void:
 	rod(center-Vector3.RIGHT*half,center+Vector3.RIGHT*half,r,RUBBER,1.,30)

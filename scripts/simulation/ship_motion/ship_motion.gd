@@ -182,8 +182,15 @@ func _neighbors(unit: UnitState, p: Dictionary, peers: Dictionary, heading: floa
 		var close: bool = delta.length() < safety * 1.5 and delta.dot(relative) < 0.0
 		var original_forward: Vector3 = Basis(Vector3.UP, float(avoidance[unit.id].original_yaw)) * Vector3.FORWARD if locked else forward
 		if locked and delta.length() < 5000.0 and delta.dot(original_forward) > -safety:
-			threat = id
-			break
+			# A station moves with its leader. A faster leader on a parallel
+			# course may never pass astern of our original heading. Release
+			# only when both the current track and the requested one are clear.
+			var intended: Vector3 = peer.velocity - Basis(Vector3.UP, heading) * Vector3.FORWARD * speed
+			var eta: float = clampf(-delta.dot(intended) / maxf(0.01, intended.length_squared()), 0.0, float(config.data.navigation.prediction_s))
+			var clear: bool = delta.dot(relative) >= 0.0 and miss > safety * 2.5 and (delta + intended * eta).length() > safety * 2.0
+			if not clear:
+				threat = id
+				break
 		if ((time > 0.0 and time < float(config.data.navigation.prediction_s) and miss < safety and yielding) or close) and time < earliest:
 			threat = id
 			earliest = time
