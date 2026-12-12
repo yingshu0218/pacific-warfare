@@ -1,6 +1,6 @@
 # 三国舰机的游戏配置覆盖检查
 
-2026-12-12 · [被测版本 7aaef99](https://github.com/yingshu0218/pacific-warfare/commit/7aaef996607445f5297eb97a2f9cf63de1c1472b) · Godot 4.7.2 Stable · Linux x86-64
+2026-12-12 · [目录检查 7aaef99](https://github.com/yingshu0218/pacific-warfare/commit/7aaef996607445f5297eb97a2f9cf63de1c1472b) · [实例检查 6b45270](https://github.com/yingshu0218/pacific-warfare/commit/6b452702b02a5b2f04952806ceeea9380e15933c) · Godot 4.7.2 Stable · Linux x86-64
 
 **全量同版检查未通过。** 162 个在展条目中，只有 8 个与对局定义的编号、时期、模型路径、国家和类别全部相符。其余 154 个分为以下三种情况。对局中使用的 12 份舰机定义都标为 `provisional`，仍待核实。
 
@@ -16,16 +16,45 @@
 | 德国 | 飞机 | 0 | 0 | 12 | 0 | 12 |
 | **总计** | | **8** | **4** | **36** | **114** | **162** |
 
+## 模型实例检查
+
+[实例测试](../../tests/model_audit/test_model_scene_bindings.gd)在原生工程中加载游戏场景，把时钟保持在第 0 步。逐个比对场景指定的单位、模拟状态、画面数据和界面标识，核实每个单位都有独立的模型实例、正确的场景路径和网格节点。统计只计入场景登记的舰机，排除地面单位和港口布景。
+
+完整检查加载了全部 36 个场景，逐项核对 511 个舰机实例。实例均符合各自的场景定义。其中 98 个实例按场景指定加载了较早的模型。同一型号可以在多个场景中重复出现，实例数与展品数分开统计。
+
+| 类别 | 同版实例 | 早期版本实例 | 实例总数 |
+| --- | ---: | ---: | ---: |
+| 军舰 | 39 | 98 | 137 |
+| 飞机 | 374 | 0 | 374 |
+| **合计** | **413** | **98** | **511** |
+
+快速检查用两个场景创建了 25 个实例，覆盖全部 12 种对局舰机定义。21 个实例与展厅同版，4 个使用早期版本。新增定义如果没有在这两个场景中出现，快速检查会报出遗漏的编号。
+
+在独立副本中先核对未改动的实例，再临时改错界面编号、画面编号和场景路径，让两个单位共用模型，并移除一个实例引用。测试识别了全部五类异常。这些改动只存在于测试进程的内存中。
+
+### 展示与演练
+
+- [外观检视](../../tests/model_audit/test_exterior_inspection.gd)逐项切换国家、类别和展品。162 个展品的根节点均保持暂停。每个展品检查六个相机视角，共 972 次取景范围检查。无窗口运行，未截图。
+- 全览入口逐个切换 162 个条目，检查旧实例释放、当前场景、可见几何和页面标题。下表只统计界面实际显示的文字，未触发同步演示。
+- [北海演练](../../tests/test_north_sea_view.gd)通过编组界面轮换加载德国 24 艘舰和 12 型飞机，检查场景路径和初始姿态等，208 项检查全部通过。
+
+| 全览界面文字 | 军舰 | 飞机 | 合计 | 其中与对局同版 |
+| --- | ---: | ---: | ---: | ---: |
+| 静态外观对照 | 113 | 33 | 146 | 6 |
+| 同步演示 | 16 | 0 | 16 | 2 |
+
+展厅标签和对局版本是两个独立的检查项。以上结果只说明游戏模型的加载和版本关系，无法据此确认武器功能或历史配装。
+
 ## 版本差异
 
 [展厅](TRI-AUDIT.md)按现行规则只显示同一单位的一版。1 个被替代的飞机条目仍可加载供兼容使用，不计入 162 个在展条目。下表四艘舰的对局记录对应更早的模型，脚本按两边的固定编号关联，单独统计。
 
-| 展厅编号 | 舰名 | 在展时期 | 对局时期 |
-| --- | --- | --- | --- |
-| US01 | 埃塞克斯号 | 1945-05-20 | 1944-04-15 |
-| US03 | 衣阿华号 | 1945-03 | 1944-12-28 |
-| JP02 | 大和号 | 1945-04 | 1944-04 |
-| JP03 | 雪风号 | 1945-04 | 1942-06-04 |
+| 展厅编号 | 舰名 | 在展时期 | 对局时期 | 早期版本实例数 |
+| --- | --- | --- | --- | ---: |
+| US01 | 埃塞克斯号 | 1945-05-20 | 1944-04-15 | 10 |
+| US03 | 衣阿华号 | 1945-03 | 1944-12-28 | 28 |
+| JP02 | 大和号 | 1945-04 | 1944-04 | 28 |
+| JP03 | 雪风号 | 1945-04 | 1942-06-04 | 32 |
 
 [北海演练](NORTH-SEA.md)使用单独的目录，36 个德国条目可在该场景中加载。其余 114 个条目在本次核对的两个运行目录中均没有对应定义。
 
@@ -56,6 +85,11 @@
 set -e
 out="$(mktemp -d)"
 python3 tools/verify.py --owner CatalogReview --timeout 360 import
+python3 tools/verify.py --owner CatalogReview --timeout 420 test \
+  res://tests/model_audit/test_exterior_inspection.gd res://tests/test_north_sea_view.gd \
+  res://tests/model_audit/test_model_scene_bindings.gd
+python3 tools/verify.py --owner CatalogReview --timeout 1200 godot -- \
+  --script res://tests/model_audit/test_model_scene_bindings.gd --audio-driver Dummy -- --all-scenarios
 python3 tools/verify.py --owner CatalogReview --timeout 360 test \
   res://tests/test_simulation_definitions.gd res://tests/test_configuration_label.gd \
   res://tests/model_audit/test_archive_finish.gd

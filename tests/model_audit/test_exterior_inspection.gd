@@ -47,6 +47,7 @@ func _run() -> void:
 				seen[item.id]=true
 				_check((category==0)==(item.kind=="ship") and not item.has("superseded_by"),key+" category")
 				_check(display.exhibit.scene_file_path==item.scene and not display.vertices.is_empty(),key+" loaded")
+				_check(not display.exhibit.can_process(),key+" inspection must keep the exhibit paused")
 				_check(display.view_buttons[-1].get_global_rect().end.x<viewport.size.x-65,key+" controls clipped")
 				for j: int in 6:
 					display.view_buttons[j].pressed.emit()
