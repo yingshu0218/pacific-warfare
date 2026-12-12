@@ -19,7 +19,7 @@ func _paint(hex: String) -> StandardMaterial3D:
 	return material
 
 func _shell(label: String, bottom: float, top: float, width: float, depth: float, cut: float,
-		taper: float, material: StandardMaterial3D) -> void:
+		taper: float, material: StandardMaterial3D, flat_faces: bool = false) -> void:
 	var a := width * 0.5
 	var b := depth * 0.5
 	var section := PackedVector2Array([
@@ -33,6 +33,8 @@ func _shell(label: String, bottom: float, top: float, width: float, depth: float
 		hi.append(Vector3(p.x * taper, top, p.y * taper))
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if flat_faces:
+		surface.set_smooth_group(-1)
 	for i: int in range(lo.size()):
 		var j := (i + 1) % lo.size()
 		for p: Vector3 in [lo[i], lo[j], hi[j], lo[i], hi[j], hi[i],

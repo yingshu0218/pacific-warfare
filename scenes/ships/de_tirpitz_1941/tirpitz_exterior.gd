@@ -2,6 +2,7 @@ extends "res://scenes/ships/visual_study/ship_exterior_geometry.gd"
 ## Static gallery silhouettes in display units, based on the selected photographs.
 
 const CENTERLINE_DISPLAY := preload("res://assets/naval/weapons/shared_exterior/de/centerline_twin_display.tscn")
+const SIDE_TWIN_DISPLAY := preload("res://assets/naval/weapons/shared_exterior/de/side_twin_display.tscn")
 const STOWED_ANCHOR := preload("res://assets/naval/deck_fittings/stowed_anchor.tscn")
 
 const CAPITAL_HULL: Array[Vector4] = [
@@ -37,8 +38,11 @@ func _ready() -> void:
 	_build_portlights()
 	_build_tirpitz()
 	_build_weather_fittings()
+	_build_trials_bow_staff()
 	_build_weather_rails()
+	_build_stern_rail_return()
 	_build_centerline_displays()
+	_build_side_displays()
 	_build_stern_fitting()
 
 
@@ -63,6 +67,19 @@ func _build_centerline_displays() -> void:
 			_pipe(placement.label + " plinth", Vector3(0, deck + rise * 0.5 - 0.10, z),
 				rise + 0.12, 5.85, 5.85, 1.0, _steel)
 		mounts.add_child(unit)
+
+
+func _build_side_displays() -> void:
+	var layer := _layer("SideExteriorDisplays")
+	# Game-art placements from the low assemblies visible in profile.
+	# Symmetry and precise seats are visual assumptions, not archival measurements.
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-33.0, -6.0, 32.0]:
+			var unit := SIDE_TWIN_DISPLAY.instantiate() as Node3D
+			unit.name = "%sSide%d" % ["Port" if side < 0.0 else "Starboard", roundi(z + 40.0)]
+			unit.position = Vector3(side * 14.3, _deck_height(z) - 0.035, z)
+			unit.rotation.y = PI if z > 0.0 else 0.0
+			layer.add_child(unit)
 
 
 func _build_stern_fitting() -> void:
@@ -133,6 +150,7 @@ func _build_tirpitz() -> void:
 		10.95, 3.04, 11.35, 1.42, _steel, 0.91)
 	_boats(10.5, roof, -3.1, 3.22, 9.66)
 	_boats(10.5, roof, 18.05, 2.9, 9.05)
+	_build_archival_upperwork(roof)
 
 
 func _add_gallery_returns(p: Vector3, width: float, length: float) -> void:
@@ -209,12 +227,35 @@ func _funnel(label: String, z: float, base: float, height: float, radius: float,
 			Vector3(radius * 0.30, 0.40, radius * 0.42), _steel)
 	_pipe(label + " stool", Vector3(0.0, base + 0.29, z), 0.82,
 		radius * 1.13, radius * 1.08, extent, _upper)
-	_pipe(label + " casing", Vector3(0.0, base + height * 0.5, z), height,
-		radius, radius * 0.87, extent, _steel)
-	_pipe(label + " rim support", Vector3(0.0, base + height - 0.21, z),
-		0.62, radius * 0.89, radius * 0.99, extent * 1.02, _upper)
-	_pipe(label + " dark cap", Vector3(0.0, base + height + lip_height * 0.38, z),
-		lip_height, radius, radius * 0.88, extent * 1.03, _dark)
+	# NH 59655 shows the terminal silhouette rising toward the bow.
+	# These are cosmetic display proportions, not measured construction data.
+	var rim_y := base + height
+	_funnel_band(label + " casing", z, base - 0.04, rim_y - 0.32,
+		radius, radius * 0.87, extent, 0.0, -0.10, _steel)
+	_funnel_band(label + " rim support", z, rim_y - 0.35, rim_y + 0.21,
+		radius * 0.869, radius * 1.02, extent, -0.10, -0.10, _upper)
+	_funnel_band(label + " dark cap", z, rim_y + 0.19, rim_y + lip_height,
+		radius * 1.02, radius * 0.89, extent, -0.10, -0.24, _dark)
+
+
+func _funnel_band(label: String, z: float, bottom: float, top: float,
+		lower_radius: float, upper_radius: float, length_scale: float,
+		bottom_slope: float, top_slope: float, paint: Material) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SEGMENTS := 32
+	for index in range(SEGMENTS):
+		var a := Vector2.from_angle(TAU * index / SEGMENTS)
+		var b := Vector2.from_angle(TAU * (index + 1) / SEGMENTS)
+		var al := Vector3(a.x * lower_radius, bottom + a.y * lower_radius * length_scale * bottom_slope, a.y * lower_radius * length_scale)
+		var bl := Vector3(b.x * lower_radius, bottom + b.y * lower_radius * length_scale * bottom_slope, b.y * lower_radius * length_scale)
+		var at := Vector3(a.x * upper_radius, top + a.y * upper_radius * length_scale * top_slope, a.y * upper_radius * length_scale)
+		var bt := Vector3(b.x * upper_radius, top + b.y * upper_radius * length_scale * top_slope, b.y * upper_radius * length_scale)
+		_quad(surface, al, bl, bt, at, Vector3(a.x + b.x, 0.0, a.y + b.y))
+		_tri(surface, Vector3(0.0, bottom, 0.0), al, bl, Vector3.DOWN)
+		_tri(surface, Vector3(0.0, top, 0.0), at, bt, Vector3.UP)
+	surface.generate_normals()
+	_instance(label, surface.commit(), paint, Vector3(0.0, 0.0, z))
 
 
 func _signal_mast(label: String, foot: Vector3, rise: float, yard: float, width: float, rake: float) -> void:
@@ -291,6 +332,18 @@ func _build_weather_fittings() -> void:
 		3.6 * scale_ratio, 0.55 * scale_ratio, 0.15, 0.40)
 
 
+func _build_trials_bow_staff() -> void:
+	# NH 59668 shows the slender foredeck staff in the trials silhouette.
+	# The 26 April photograph corroborates the form, not precise dimensions.
+	_group = _layer("TrialsBowStaff")
+	var z := -_half_length() + 3.3
+	var y := _deck_height(z)
+	_pipe("Bow staff socket", Vector3(0.0, y + 0.13, z),
+		0.45, 0.29, 0.25, 1.0, _steel)
+	_spar("Bow staff", Vector3(0.0, y + 0.17, z),
+		Vector3(0.0, y + 4.95, z + 0.11), 0.13, _trim)
+
+
 func _section_at(z: float, side: float) -> PackedVector3Array:
 	var stations: Array[Vector4] = _stations()
 	for index: int in range(stations.size() - 1):
@@ -340,3 +393,112 @@ func _build_weather_rails() -> void:
 				_spar("Rail middle line", previous - Vector3.UP * height * 0.48,
 					top - Vector3.UP * height * 0.48, 0.10, _trim)
 			previous = top
+
+
+func _build_stern_rail_return() -> void:
+	# Continue the existing weather rail around the tapering deck edge.
+	# The photograph resolves the low silhouette, not the spacing of posts.
+	_group = _layer("SternRailReturn")
+	var start: float = _half_length() * 0.968
+	var height := 1.02
+	var points := PackedVector3Array()
+	for side: float in [-1.0, 1.0]:
+		var side_points := PackedVector3Array()
+		for z: float in [start, 122.75, 124.3, 125.05]:
+			var p: Vector3 = _section_at(z, side)[5]
+			p.x -= side * 0.25
+			side_points.append(p)
+		if side > 0.0:
+			side_points.reverse()
+		points.append_array(side_points)
+	var top := Vector3.UP * height
+	var middle := Vector3.UP * height * 0.52
+	for index: int in range(1, points.size()):
+		var a: Vector3 = points[index - 1]
+		var b: Vector3 = points[index]
+		_spar("Stern upper rail return", a + top, b + top, 0.14, _trim)
+		_spar("Stern middle rail return", a + middle, b + middle, 0.10, _trim)
+		if index < points.size() - 1:
+			_spar("Stern seated rail post", b - Vector3.UP * 0.13, b + top, 0.13, _trim)
+
+
+func _side_platform_rail(p: Vector3, side: float) -> void:
+	# Short returns follow the clipped deck corners; exact historical rail spacing is unverified.
+	var rim := PackedVector2Array([
+		Vector2(1.25, -1.97), Vector2(2.17, -1.14), Vector2(2.17, 0.0),
+		Vector2(2.17, 1.14), Vector2(1.25, 1.97),
+	])
+	var previous := Vector3.ZERO
+	for i: int in range(rim.size()):
+		var foot := p + Vector3(side * rim[i].x, 0.20, rim[i].y)
+		_spar("Platform stanchion", foot, foot + Vector3.UP * 0.76, 0.095, _trim)
+		_group.get_child(-1).set_meta("side_platform_detail", "post")
+		if i > 0:
+			for rise: float in [0.40, 0.76]:
+				_spar("Platform return rail", previous + Vector3.UP * rise,
+					foot + Vector3.UP * rise, 0.10, _trim)
+				_group.get_child(-1).set_meta("side_platform_detail", "rail")
+		previous = foot
+
+
+func _build_archival_upperwork(roof: float) -> void:
+	# Circa-1941 photos establish these silhouettes; local scale is illustrative.
+	_group = _layer("UpperworkDetails")
+	var crown := Vector3(0.0, roof + 21.38, -20.9)
+	_octagon("Bridge crown sill", crown + Vector3.UP * 0.22,
+		5.9, 0.44, 4.8, 0.83, _steel, 0.90)
+	_octagon("Bridge crown enclosure", crown + Vector3.UP * 1.06,
+		4.6, 1.42, 3.7, 0.75, _upper, 0.77)
+	_box("Bridge crown dark face", crown + Vector3(0.0, 1.37, -1.73),
+		Vector3(2.27, 0.40, 0.18), _glass)
+	_octagon("Bridge crown cap", crown + Vector3.UP * 1.85,
+		4.1, 0.29, 3.5, 0.81, _upper, 0.86)
+	for side: float in [-1.0, 1.0]:
+		for row: Vector2 in [Vector2(-31.4, 4.0), Vector2(-12.0, 6.1), Vector2(17.1, 3.0)]:
+			var p := Vector3(side * 9.2, roof + row.y, row.x)
+			_octagon("Upperwork side platform", p,
+				5.16, 0.43, 4.7, 0.84, _upper, 0.92)
+			_octagon("Stepped side casing", Vector3(side * 8.05, roof + row.y * 0.5 - 0.08, row.x),
+				4.28, row.y, 3.72, 0.65, _steel, 0.88)
+			_side_platform_rail(p, side)
+
+		# The prominent diagonal booms are unmistakable on the early photos.
+		var foot := Vector3(side * 7.45, roof + 0.05, 11.8)
+		_pipe("Boat crane base", foot + Vector3.UP * 0.22,
+			0.52, 1.55, 1.49, 0.96, _upper)
+		_pipe("Boat crane pedestal", foot + Vector3.UP * 1.59,
+			2.55, 1.20, 0.98, 1.0, _steel)
+		var low := foot + Vector3(0.0, 3.0, -0.7)
+		var high := Vector3(side * 13.0, roof + 13.15, -10.1)
+		_spar("Stowed crane boom lower edge", low, high, 0.33, _steel)
+		_spar("Stowed crane boom upper edge", low + Vector3.UP * 0.85,
+			high + Vector3.UP * 0.24, 0.32, _trim)
+		for i: int in range(5):
+			var a := float(i) / 5.0
+			var b := float(i + 1) / 5.0
+			_spar("Crane boom lattice", low.lerp(high, a),
+				(low + Vector3.UP * 0.85).lerp(high + Vector3.UP * 0.24, b), 0.14, _steel)
+
+	_group = _layer("AftDeckDetail")
+	var aft := Vector3(0.0, roof + 2.90, 28.1)
+	_octagon("Aft navigation cabin roof", aft,
+		11.25, 0.31, 11.61, 1.3, _upper, 0.99)
+	for side: float in [-1.0, 1.0]:
+		_box("Aft cabin side lights", aft + Vector3(side * 5.44, -0.74, -0.30),
+			Vector3(0.14, 0.50, 4.50), _glass)
+		for offset: float in [-1.55, -0.52, 0.52, 1.55]:
+			_box("Aft cabin window mullion", aft + Vector3(side * 5.54, -0.74, offset - 0.30),
+				Vector3(0.09, 0.59, 0.14), _trim)
+		var p := Vector3(side * 7.4, roof - 0.07, 31.4)
+		_octagon("Aft side locker", p + Vector3.UP * 0.67,
+			2.52, 1.34, 2.10, 0.32, _steel, 0.92)
+		_octagon("Aft side locker lid", p + Vector3.UP * 1.40,
+			2.43, 0.23, 2.02, 0.31, _upper, 0.96)
+		for z: float in [-92.0, 94.0, 111.0]:
+			var x: float = side * absf(_section_at(z, side)[5].x) * 0.69
+			var on_deck := Vector3(x, _deck_height(z), z)
+			_box("Mooring fairlead bed", on_deck + Vector3.UP * 0.17,
+				Vector3(1.25, 0.37, 1.66), _steel)
+			for off: float in [-0.43, 0.43]:
+				_pipe("Mooring fairlead horn", on_deck + Vector3(0.0, 0.51, off),
+					0.57, 0.31, 0.29, 0.9, _trim)
