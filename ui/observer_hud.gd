@@ -311,6 +311,9 @@ func refresh(session: FirstPlayableSession, camera_mode: String, camera_label: S
 		var definition: UnitDefinition = session.catalog.unit(view.definition_id)
 		var domain: String = session.definition_index[view.definition_id].domain
 		var title: String = names[id] + " · " + ConfigurationLabel.format_year(definition.configuration_date if definition != null else "")
+		var station: String = ObserverText.formation(view, names)
+		if not station.is_empty():
+			title += " · " + station
 		var task: Dictionary = view.task.get(domain, {})
 		var damage: Dictionary = view.module_data.get("damage", {})
 		var ammo: int = 0
@@ -321,8 +324,9 @@ func refresh(session: FirstPlayableSession, camera_mode: String, camera_label: S
 		unit_detail.text = "%s · %s · 航速 %.0f 节%s\n%s · %s\n弹药 %d 发 · 结构 %.0f%% · 火情 %.0f%% / 进水 %.0f%%" % [title, condition, (view.velocity_mps as Vector3).length() / 0.514444, " · 余油 %.0f 千克" % float(fuel.fuel_kg) if fuel.has("fuel_kg") else "", ObserverText.phase(task.get("phase", "")), ObserverText.reason(task.get("reason", "")), ammo, 100.0 * float(damage.get("structure", 1)) / maxf(1.0, float(damage.get("structure_max", 1))), 100.0 * float(damage.get("fire", 0)), 100.0 * float(damage.get("flooding", 0))]
 		if domain=="ship":
 			var ship: Dictionary=damage.get("ship",{})
+			var ship_status: String = "已撤离" if view.module_data.get("ship_motion", {}).get("exited", false) else ObserverText.ship_condition(damage)
 			var flotation: float=100.0*float(ship.get("flotation",damage.get("structure",1)))/maxf(1,float(ship.get("flotation_max",damage.get("structure_max",1))))
-			unit_detail.text="%s · %s · 航速%.0f节\n%s · %s · 余弹%d\n浮力%.0f%% · 结构%.0f%% · 火情%.0f%% / 进水%.0f%%\n%s"%[title,ObserverText.ship_condition(damage),(view.velocity_mps as Vector3).length()/.514444,ObserverText.phase(task.get("phase","")),ObserverText.reason(task.get("reason","")),ammo,flotation,100.0*float(damage.get("structure",1))/maxf(1,float(damage.get("structure_max",1))),100.0*float(damage.get("fire",0)),100.0*float(damage.get("flooding",0)),ObserverText.ship_functions(view)]
+			unit_detail.text="%s · %s · 航速%.0f节\n%s · %s · 余弹%d\n浮力%.0f%% · 结构%.0f%% · 火情%.0f%% / 进水%.0f%%\n%s"%[title,ship_status,(view.velocity_mps as Vector3).length()/.514444,ObserverText.phase(task.get("phase","")),ObserverText.reason(task.get("reason","")),ammo,flotation,100.0*float(damage.get("structure",1))/maxf(1,float(damage.get("structure_max",1))),100.0*float(damage.get("fire",0)),100.0*float(damage.get("flooding",0)),ObserverText.ship_functions(view)]
 			var summary: String = ObserverText.ship_gun_groups(view, session.definition_index[view.definition_id].get("gun_groups", {}), names)
 			if not summary.is_empty(): unit_detail.text += "\n" + summary
 		if domain=="ground":

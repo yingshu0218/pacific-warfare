@@ -4,6 +4,7 @@ extends SimulationModule
 var config: FleetConfig
 var tasks: Dictionary = {}
 var fleets: Dictionary = {}
+var escort_slots_by_core: Dictionary = {}
 var submitted_targets: Dictionary = {}
 var serial: int = 0
 
@@ -22,6 +23,8 @@ func accept_order(world_ref: RefCounted, order: BattleOrder, unit_ids: Array[Str
 	var world: SimulationWorld = world_ref as SimulationWorld
 	if order.order_type == "intercept":
 		return {"accepted": false, "reason": "ship_intercept_unsupported"}
+	if order.order_type == "escort" and unit_ids.has(order.target_id):
+		return {"accepted": false, "reason": "cannot_escort_self"}
 	for id: String in unit_ids:
 		if not config.supports(world.get_unit(id).definition_id):
 			return {"accepted": false, "reason": "ship_performance_missing:" + id}
@@ -37,6 +40,7 @@ func reset(world_ref: RefCounted) -> void:
 	var world: SimulationWorld = world_ref as SimulationWorld
 	tasks.clear()
 	fleets.clear()
+	escort_slots_by_core.clear()
 	submitted_targets.clear()
 	serial = 0
 	for id: String in world.unit_ids():
@@ -61,24 +65,52 @@ func on_order_ended(_world_ref: RefCounted, order: BattleOrder) -> void:
 
 func fixed_update(world_ref: RefCounted, _dt: float) -> void:
 	var world: SimulationWorld = world_ref as SimulationWorld
+	var orders: Array[Dictionary] = []
+	var by_order: Dictionary = {}
+	var screens: Dictionary = {}
 	for record: Dictionary in world.orders_snapshot():
 		var owned: Array[String] = world.owned_order_unit_ids(record.order_id, "ship")
 		if owned.is_empty():
 			continue
+		orders.append(record)
+		by_order[record.order_id] = owned
+		if record.order_type == "escort":
+			if not screens.has(record.target_id):
+				screens[record.target_id] = []
+			screens[record.target_id].append_array(owned)
+	var slots: Dictionary = {}
+	for core_id: String in screens:
+		slots[core_id] = FleetFormations.escort_slots(world, world.get_unit(core_id), screens[core_id], escort_slots_by_core.get(core_id, {}))
+	escort_slots_by_core = slots
+	for record: Dictionary in orders:
+		var owned: Array[String] = by_order[record.order_id]
+		var escort: bool = record.order_type == "escort"
 		if not fleets.has(record.order_id):
-			fleets[record.order_id] = {"leader_id": "", "roster": owned.duplicate(), "settled_s": -1.0}
+			fleets[record.order_id] = {"leader_id": "", "roster": owned.duplicate(), "settled_s": -1.0, "waypoint": 0, "reforming": false}
 		var fleet: Dictionary = fleets[record.order_id]
 		var previous: String = str(fleet.leader_id)
-		fleet.leader_id = FleetFormations.elect(world, owned, config, previous)
-		if str(fleet.leader_id) != previous:
+		fleet.leader_id = record.target_id if escort else FleetFormations.elect(world, owned, config, previous)
+		if not escort and str(fleet.leader_id) != previous:
 			world.emit_event("fleet_flagship_changed", str(fleet.leader_id), "", world.get_unit(fleet.leader_id).position_m,
 				{"order_id": record.order_id, "previous_id": previous, "reason": "flagship_selected" if previous.is_empty() else "flagship_replacement"})
 		var leader: UnitState = world.get_unit(fleet.leader_id)
 		var speed: float = FleetFormations.speed_limit(world, owned, config)
+		var followers: Array[String] = owned.duplicate()
+		followers.erase(leader.id)
 		var reform: bool = false
-		for id: String in owned:
-			if world.get_unit(id).position_m.distance_to(leader.position_m) > float(config.data.navigation.reform_distance_m):
-				reform = true
+		if record.order_type == "patrol":
+			# A long column can be intact even when its tail is far from the leader.
+			var threshold: float = float(config.data.navigation.reform_distance_m) * (0.5 if fleet.reforming else 1.0)
+			var heading: Vector3 = -Basis(Vector3.UP, leader.rotation_rad.y).z
+			for index: int in followers.size():
+				var point: Vector3 = FleetFormations.station(leader, index, "patrol", float(config.data.navigation.station_spacing_m))
+				var error: Vector3 = point - world.get_unit(followers[index]).position_m
+				# The leader should not slow down to wait for someone ahead.
+				error -= heading * minf(0.0, error.dot(heading))
+				if error.length() > threshold:
+					reform = true
+					break
+			fleet.reforming = reform
 		if reform:
 			speed *= 0.45
 		# One group-wide settlement clock, checked before releasing any member.
@@ -96,9 +128,7 @@ func fixed_update(world_ref: RefCounted, _dt: float) -> void:
 					"last_point": _destination(record) if not record.area.is_empty() or not record.waypoints_m.is_empty() else unit.position_m,
 					"seen": false, "broadside_sign": 0.0}
 				world.report_order_unit_status(record.order_id, id, "executing", "ship_task_received", "forming")
-			var followers: Array[String] = owned.duplicate()
-			followers.erase(leader.id)
-			var slot: int = followers.find(id)
+			var slot: int = slots[leader.id][id] if escort else followers.find(id)
 			unit.module_data["fleet_formation"] = {"leader_id": leader.id, "slot": slot, "role": "leader" if slot < 0 else "screen", "reforming": reform}
 			_update_unit(world, unit, record, owned, leader, slot, speed, reform, fleet)
 
@@ -192,33 +222,54 @@ func _update_unit(world: SimulationWorld, unit: UnitState, order: Dictionary, ow
 	var phase: String = "cruise"
 	var reason: String = "following_route"
 	if order.order_type == "escort":
-		var core: UnitState = world.get_unit(order.target_id) # validated friendly
+		var core: UnitState = leader
 		if not core.active:
-			world.report_order_unit_status(order.order_id, unit.id, "failed", "protected_unit_lost", "protection_ended")
+			if bool(core.module_data.get("ship_motion", {}).get("exited", false)):
+				world.report_order_unit_status(order.order_id, unit.id, "completed", "withdrawal_escorted", "protection_ended")
+			else:
+				world.report_order_unit_status(order.order_id, unit.id, "failed", "protected_unit_lost", "protection_ended")
 			return
-		goal = FleetFormations.station(core, owned.find(unit.id), "escort", float(config.data.navigation.station_spacing_m))
-		speed = minf(float(p.max_mps), core.velocity_mps.length() + (unit.position_m.distance_to(goal) - 80.0) * 0.015)
-		goal += core.velocity_mps * 12.0
+		var posture: String = order.intent if order.intent in ["air_defence_cover", "withdrawal_escort"] else "escort"
+		var guidance: Dictionary = _follow(unit, core, slot, posture, p)
+		goal = guidance.goal_m
+		speed = guidance.speed_mps
 		phase = "air_defence" if order.intent == "air_defence_cover" else "guard"
 		reason = "air_defence_screen" if phase == "air_defence" else "core_protection"
+		var limit: float = float(config.data.navigation.reform_distance_m) * (0.5 if task.get("rejoining", false) else 1.0)
+		task["rejoining"] = guidance.error_m > limit
+		unit.module_data.fleet_formation.reforming = task.rejoining
+		if posture == "withdrawal_escort":
+			reason = "withdrawal_escort"
+		elif task.rejoining:
+			reason = "rejoining_station"
 		var defending: Dictionary = _surface_threat(world, unit, core.position_m, float(p.engagement_range_m))
 		_fire(world, unit, str(defending.get("entity_id", "")), true)
 	else:
 		_fire(world, unit, "", true)
 		if unit.id == leader.id:
+			task.waypoint = fleet.waypoint
 			goal = _patrol_goal(unit, order, task)
+			fleet.waypoint = task.waypoint
 			if reform:
 				phase = "regroup"
 				reason = "slow_member_reform"
 		else:
-			goal = FleetFormations.station(leader, slot, "patrol", float(config.data.navigation.station_spacing_m))
-			var error: float = unit.position_m.distance_to(goal)
-			speed = clampf(leader.velocity_mps.length() + (error - 70.0) * 0.015, 0.0, float(p.max_mps))
-			goal += leader.velocity_mps * 12.0
+			var guidance: Dictionary = _follow(unit, leader, slot, "patrol", p)
+			goal = guidance.goal_m
+			speed = guidance.speed_mps
+			var error: float = guidance.error_m
 			phase = "forming" if error > 300.0 else "cruise"
 			reason = "rejoining_station" if error > 300.0 else "station_keeping"
 	_steer(unit, goal, maxf(0.0, speed))
 	_progress(world, unit, task, phase, reason, goal)
+
+func _follow(unit: UnitState, leader: UnitState, slot: int, kind: String, profile: Dictionary) -> Dictionary:
+	var point: Vector3 = FleetFormations.station(leader, slot, kind, float(config.data.navigation.station_spacing_m))
+	var guidance: Dictionary = FleetFormations.follow(unit, leader, point, profile)
+	unit.module_data.fleet_formation["posture"] = kind
+	unit.module_data.fleet_formation["station_m"] = point
+	unit.module_data.fleet_formation["station_error_m"] = guidance.error_m
+	return guidance
 
 func _patrol_goal(unit: UnitState, order: Dictionary, task: Dictionary) -> Vector3:
 	var route: Array = order.waypoints_m
@@ -278,4 +329,5 @@ func _progress(world: SimulationWorld, unit: UnitState, task: Dictionary, phase:
 		world.report_order_unit_progress(task.order_id, unit.id, phase, reason)
 
 func snapshot_state() -> Dictionary:
-	return {"tasks": tasks.duplicate(true), "fleets": fleets.duplicate(true), "targets": submitted_targets.duplicate(true), "serial": serial}
+	return {"tasks": tasks.duplicate(true), "fleets": fleets.duplicate(true), "escort_slots_by_core": escort_slots_by_core.duplicate(true),
+		"targets": submitted_targets.duplicate(true), "serial": serial}

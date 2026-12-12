@@ -59,7 +59,9 @@ static func sortie(world: SimulationWorld, ids: Array, order_id: String = "carri
 	order.order_id = order_id; order.issuer_id = "carrier_commander"; order.faction_id = "us"
 	order.source = source
 	order.recipient_ids.assign(ids); order.order_type = "patrol"; order.target_id = "essex"
-	order.area = {"center_m":[-1000,700,-3500],"radius_m":1200.0}
+	# Match the harbor patrol-and-return order. With no station duration
+	# the pilot correctly stays on patrol until recalled or low on fuel.
+	order.area = {"center_m":[-1000,700,-3500],"radius_m":1200.0,"on_station_duration_s":110.0}
 	order.intent = "carrier_sortie_patrol_return"
 	return world.submit_order(order)
 

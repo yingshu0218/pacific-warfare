@@ -27,6 +27,14 @@ func run_test() -> void:
 	if restore != null:
 		restore.pressed.emit()
 	game._refresh_guide_ui()
+	hud.map.unit_selected.emit("jp_dd")
+	hud.refresh(game.session, game.camera.mode, game.camera.shot_label)
+	var escort: Dictionary = game.session.units.jp_dd.module_data.get("fleet_formation", {})
+	var ward: String = str(hud.names.get(escort.get("leader_id", ""), ""))
+	expect(not ward.is_empty() and hud.unit_detail.text.contains(ward) and hud.unit_detail.text.contains("舷护航"),
+		"Selecting an escort shows its actual ward and side in the harbor")
+	expect(hud.unit_detail.text.contains("距站位 %.0f 米" % float(escort.get("station_error_m", -1.0))),
+		"Observer shows the live station error instead of distance to the lead point")
 	var selected_index: int = -1
 	for index: int in hud.selector.item_count:
 		if hud.selector.get_item_metadata(index) == "jp_bb":

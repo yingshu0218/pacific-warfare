@@ -14,14 +14,18 @@ static func assignment(roster: Array, owned: Array[String], id: String) -> Dicti
 		if owned.has(candidate):
 			flight_lead = candidate
 			break
+	var lead_pair: int = roster.find(flight_lead) / 2
 	return {"slot": slot, "pair_index": pair_index, "pair_leader_id": pair[0] if not pair.is_empty() else id,
+		"wingman_id": pair[1] if pair.size() == 2 else "", "lead_pair_index": lead_pair, "flight_size": owned.size(),
 		"flight_leader_id": flight_lead, "role": "leader" if pair.is_empty() or pair[0] == id else "wingman",
-		"section_role": "attack" if pair_index == 0 else "support"}
+		"section_role": "attack" if pair_index == lead_pair else "support"}
 
 static func station(leader: UnitState, assignment_data: Dictionary, pair_station: bool = false) -> Vector3:
 	var offset: Vector3 = Vector3(90.0, 120.0, 180.0)
 	if pair_station:
-		offset = Vector3(-350.0, 300.0, 360.0)
+		var rank: int = maxi(1, int(assignment_data.get("pair_index", 1)) - int(assignment_data.get("lead_pair_index", 0)))
+		var row: int = (rank + 1) / 2
+		offset = Vector3(-350.0 if rank % 2 == 1 else 350.0, 300.0, 360.0 * row)
 	var forward: Vector3 = -Basis.from_euler(leader.rotation_rad).z
 	var heading: float = AircraftFlightMath.heading(forward,leader.rotation_rad.y)
 	return leader.position_m + Basis(Vector3.UP,heading) * offset

@@ -27,6 +27,8 @@ func order_domains() -> PackedStringArray:
 
 func accept_order(world_ref: RefCounted, order: BattleOrder, unit_ids: Array[String]) -> Dictionary:
 	var world: SimulationWorld = world_ref as SimulationWorld
+	if order.order_type == "escort" and unit_ids.has(order.target_id):
+		return {"accepted": false, "reason": "cannot_escort_self"}
 	if bombing_delegate != null and bombing_delegate.supports(order.order_type): return bombing_delegate.accept(world,order,unit_ids)
 	for id: String in unit_ids:
 		if not performance.supports(world.get_unit(id).definition_id):
@@ -109,6 +111,9 @@ func _same_fighter_order(previous: BattleOrder, replacement: Dictionary) -> bool
 		and replacement.get("intent","") == previous.intent and replacement.get("waypoints_m",[]) == previous.waypoints_m \
 		and replacement.get("area",{}).get("radius_m",0.0) == previous.area.get("radius_m",0.0)
 
+func on_order_ended(_world_ref: RefCounted, order: BattleOrder) -> void:
+	rosters.erase(order.order_id)
+
 func fixed_update(world_ref: RefCounted, _delta_s: float) -> void:
 	var world: SimulationWorld = world_ref as SimulationWorld
 	_collect_target_lock_results(world)
@@ -118,6 +123,9 @@ func fixed_update(world_ref: RefCounted, _delta_s: float) -> void:
 			continue
 		if not rosters.has(record.order_id):
 			rosters[record.order_id] = owned.duplicate()
+		# A returning aircraft still owns its order until it exits the map.
+		# Settle participation before anyone looks up a leader this tick.
+		var flying: Array[String] = []
 		for id: String in owned:
 			var unit: UnitState = world.get_unit(id)
 			if not tasks.has(id) or str(tasks[id].order_id) != str(record.order_id):
@@ -131,9 +139,50 @@ func fixed_update(world_ref: RefCounted, _delta_s: float) -> void:
 					for field: String in ["autonomous_motion","has_seen","last_seen_s","last_point","selected_target"]:
 						tasks[id][field] = previous[field]
 				world.report_order_unit_status(record.order_id, id, "executing", "flight_task_received", "forming")
-			var formation: Dictionary = AirFormations.assignment(rosters[record.order_id], owned, id)
+			var task: Dictionary = tasks[id]
+			# Carrier operations own aircraft until they join the mission.
+			# A parked or recovering aircraft must not be elected flight leader.
+			if unit.module_data.get("carrier_ops", {}).get("phase", "mission") != "mission" and record.order_type != "bombing":
+				continue
+			if record.order_type not in ["bombing", "aircraft_training"] and str(task.withdraw_reason).is_empty():
+				task.withdraw_reason = _exit_reason(unit, performance.profile(unit.definition_id))
+			if str(task.withdraw_reason).is_empty() and record.order_type != "retreat":
+				flying.append(id)
+		var contacts: Array = world.shared_state.get("combat_contacts", {}).get(record.faction_id, {}).values()
+		if contacts.size() >= 3 and record.order_type not in ["bombing", "aircraft_training"]:
+			# Evaluate all decisions against the same group, then detach together.
+			var leaving: Array[String] = []
+			for id: String in flying:
+				if _needs_group_exit(world, world.get_unit(id), flying, contacts):
+					leaving.append(id)
+			for id: String in leaving:
+				tasks[id].withdraw_reason = "outnumbered_low_energy"
+				flying.erase(id)
+		for id: String in owned:
+			var unit: UnitState = world.get_unit(id)
+			var members: Array[String] = flying
+			if not flying.has(id):
+				members = [id]
+			var formation: Dictionary = AirFormations.assignment(rosters[record.order_id], members, id)
 			unit.module_data["air_formation"] = formation
-			_update_unit(world, unit, record, owned, formation)
+			_update_unit(world, unit, record, members, formation)
+		# A replacement takes over the current route leg, even after a release.
+		if record.order_type in ["patrol", "escort"] and not flying.is_empty() and tasks.has(flying[0]):
+			var waypoint: int = tasks[flying[0]].waypoint
+			for id: String in flying:
+				if tasks.has(id):
+					tasks[id].waypoint = waypoint
+
+func _needs_group_exit(world: SimulationWorld, unit: UnitState, members: Array[String], contacts: Array) -> bool:
+	var local_foes: int = 0
+	var local_friends: int = 0
+	for contact: Dictionary in contacts:
+		if contact.domain == "aircraft" and bool(contact.fresh) and bool(contact.valid) and unit.position_m.distance_to(contact.position_m) < 2200.0:
+			local_foes += 1
+	for friend_id: String in members:
+		if world.get_unit(friend_id).position_m.distance_to(unit.position_m) < 2200.0:
+			local_friends += 1
+	return local_foes >= 3 and local_foes > local_friends * 2 and unit.velocity_mps.length() < float(performance.profile(unit.definition_id).cruise_mps) * 0.85
 
 func _update_unit(world: SimulationWorld, unit: UnitState, order: Dictionary, owned: Array[String], formation: Dictionary) -> void:
 	if bombing_delegate != null and bombing_delegate.supports(str(order.order_type)):
@@ -144,25 +193,10 @@ func _update_unit(world: SimulationWorld, unit: UnitState, order: Dictionary, ow
 	if order.order_type == "aircraft_training":
 		_training(world,unit,order,task,p)
 		return
-	var danger: String = _exit_reason(unit, p)
-	if not danger.is_empty() and str(task.withdraw_reason).is_empty():
-		task.withdraw_reason = danger
 	if order.order_type == "retreat" or not str(task.withdraw_reason).is_empty():
 		_withdraw(world, unit, order, task, p)
 		return
 	var contacts: Array = world.shared_state.get("combat_contacts", {}).get(unit.faction_id, {}).values()
-	var local_foes: int = 0
-	var local_friends: int = 0
-	for contact: Dictionary in contacts:
-		if contact.domain == "aircraft" and bool(contact.fresh) and bool(contact.valid) and unit.position_m.distance_to(contact.position_m) < 2200.0:
-			local_foes += 1
-	for friend_id: String in owned:
-		if world.get_unit(friend_id).position_m.distance_to(unit.position_m) < 2200.0:
-			local_friends += 1
-	if local_foes >= 3 and local_foes > local_friends * 2 and unit.velocity_mps.length() < float(p.cruise_mps) * 0.85:
-		task.withdraw_reason = "outnumbered_low_energy"
-		_withdraw(world, unit, order, task, p)
-		return
 	var target: Dictionary = {}
 	var protected: UnitState
 	if order.order_type == "escort":
@@ -173,9 +207,15 @@ func _update_unit(world: SimulationWorld, unit: UnitState, order: Dictionary, ow
 			_withdraw(world, unit, order, task, p)
 			return
 		var protect_radius: float = float(order.area.get("radius_m", 2500.0))
+		var limit: float = 0.80 if task.get("recalling", false) else 1.15
+		task["recalling"] = unit.position_m.distance_to(protected.position_m) > protect_radius * limit
+		if task.recalling:
+			AUTONOMOUS_MOTION.finish(unit, task, world.time_s(), "return_to_ward")
+			task.erase("motion_intent")
+			_hold_fire(world, unit)
+			_navigation(world, unit, order, owned, formation, task, p, protected)
+			return
 		target = _select_contact(unit, contacts, formation, world, protected.position_m, protect_radius)
-		if unit.position_m.distance_to(protected.position_m) > protect_radius * 1.15:
-			target.clear()
 		# The support pair (or the wingman of a single pair) stays with the ward.
 		var guard: bool = (str(formation.section_role) == "support" if owned.size() > 2 else str(formation.role) == "wingman")
 		if guard and not target.is_empty() and (target.position_m as Vector3).distance_to(protected.position_m) > protect_radius * 0.45:
@@ -274,7 +314,15 @@ func _navigation(world: SimulationWorld, unit: UnitState, order: Dictionary, own
 	var speed: float = float(p.cruise_mps)
 	var phase: String = "patrol"
 	var reason: String = "following_route"
-	if str(formation.role) == "wingman":
+	var guard_radius: float = float(order.area.get("radius_m", 2500.0))
+	var guard_center: Vector3 = Vector3.ZERO
+	if protected != null:
+		guard_center = protected.position_m + Vector3.UP * minf(700.0, guard_radius * 0.28)
+	if protected != null and task.get("recalling", false):
+		goal = guard_center
+		phase = "guard"
+		reason = "return_to_ward"
+	elif str(formation.role) == "wingman":
 		var leader: UnitState = world.get_unit(formation.pair_leader_id)
 		goal = AirFormations.station(leader, formation)
 		speed = clampf(leader.velocity_mps.length() + (unit.position_m.distance_to(goal) - 80.0) * 0.035, float(p.stall_mps) * 1.35, float(p.combat_mps))
@@ -290,7 +338,7 @@ func _navigation(world: SimulationWorld, unit: UnitState, order: Dictionary, own
 		phase = "support"
 		reason = "support_pair_station"
 	elif protected != null:
-		goal = _route_point(protected.position_m + Vector3(0, 700, 0), 1000.0, task, unit)
+		goal = _route_point(guard_center, minf(1000.0, guard_radius * 0.4), task, unit)
 		phase = "guard"
 		reason = "escort_protection_area"
 	else:
@@ -321,6 +369,16 @@ func _navigation(world: SimulationWorld, unit: UnitState, order: Dictionary, own
 		goal = center + Vector3(float(formation.slot) * 130.0, 0, 0)
 		phase = "regroup"
 		reason = "gathering_surviving_members"
+	if phase in ["patrol", "guard", "support"] and order.order_type in ["patrol", "escort"] and not task.get("recalling", false):
+		var wingman: UnitState = world.get_unit(formation.wingman_id) if not str(formation.wingman_id).is_empty() else null
+		var lag: float = 0.0
+		if wingman != null and formation.role == "leader":
+			var delta: Vector3 = AirFormations.station(unit, formation) - wingman.position_m
+			lag = delta.dot(-Basis(Vector3.UP, unit.rotation_rad.y).z)
+		task["waiting"] = lag > (300.0 if task.get("waiting", false) else 750.0)
+		if task.waiting:
+			speed = maxf(float(p.stall_mps) * 1.35, minf(speed, float(p.cruise_mps) * 0.8))
+			reason = "waiting_wingman"
 	var vertical_rejoin: bool = phase in ["formation","cover","support"] and absf(goal.y-unit.position_m.y) > 90.0
 	task["maneuver_phase"] = "vertical_rejoin" if vertical_rejoin else ("high_cover" if phase in ["cover","support"] else "track")
 	task["maneuver_reason"] = reason
@@ -610,6 +668,7 @@ func _progress(world: SimulationWorld, unit: UnitState, task: Dictionary, phase:
 	task.reason = reason
 	unit.task["aircraft"] = {"phase": phase, "reason": reason, "target_id": task.selected_target,
 		"distance_m": distance, "pair_index": unit.module_data.air_formation.pair_index,
+		"flight_leader_id": unit.module_data.air_formation.flight_leader_id, "pair_leader_id": unit.module_data.air_formation.pair_leader_id,
 		"role": unit.module_data.air_formation.role, "section_role": unit.module_data.air_formation.section_role,
 		"maneuver_phase":task.get("maneuver_phase","track"),"maneuver_reason":task.get("maneuver_reason",reason),
 		"spatial_geometry":task.get("spatial_geometry",{}).duplicate(true)}

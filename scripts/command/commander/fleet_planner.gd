@@ -28,6 +28,7 @@ func plan(view: Dictionary, post: String = "", mode: String = "balanced") -> Arr
 	var ids: Array = view.units.keys()
 	ids.sort()
 	var ships: Array[String] = []
+	var casualties: Array[String] = []
 	var carriers: Array[String] = []
 	var planes: Array[String] = []
 	var protectable: Array[String] = []
@@ -61,6 +62,15 @@ func plan(view: Dictionary, post: String = "", mode: String = "balanced") -> Arr
 			air_defence_anchors.append(unit.position_m)
 		if unit_post == "fleet":
 			own_ship_count += 1
+			# A retreat stays owned until arrival. Keep its escort eligible on
+			# later decisions even though the retreat itself cannot be replaced.
+			var withdrawing: bool = active.get("order_type", "") == "retreat" and active.get("intent", "") == "severe_damage" \
+				and active.get("source", "") == "ai" and active.get("issuer_id", "") == issuer
+			if post != "air" and unit.active and (withdrawing or (may_assign and reason == "severe_damage")):
+				var damage: Dictionary = unit.module_data.get("damage", {})
+				if float(damage.get("propulsion_factor", 1.0)) > 0.001 and float(damage.get("control_factor", 1.0)) > 0.0 \
+						and float(unit.module_data.get("ship_motion", {}).get("fuel_fraction", 1.0)) > 0.0:
+					casualties.append(id)
 			if unit.active and not withdrawn.has(id) and reason.is_empty():
 				protectable.append(id)
 				air_defence_anchors.append(unit.position_m)
@@ -162,6 +172,7 @@ func plan(view: Dictionary, post: String = "", mode: String = "balanced") -> Arr
 			_offer(result, view, state, main, "patrol", "", policy.patrol_center_m, float(policy.patrol_radius_m), "flagship_replacement" if flag_changed else "search_no_contact", flag_changed, orders_by_id)
 		var escorts: Array[String] = ships.duplicate()
 		escorts.erase(core)
+		_assign_withdrawal_escorts(result, view, state, orders_by_id, escorts, casualties, air_threat)
 		_offer(result, view, state, escorts, "escort", core, SimData.array3(anchor), 3500.0, "air_defence_cover" if air_threat else "protect_core", flag_changed or new_air_threat, orders_by_id)
 	if post != "air" and not carriers.is_empty():
 		_offer(result, view, state, carriers, "patrol", "", carrier_station.center_m, float(carrier_station.radius_m), "carrier_station", false, orders_by_id)
@@ -172,6 +183,35 @@ func plan(view: Dictionary, post: String = "", mode: String = "balanced") -> Arr
 		return result
 	_plan_air(result, view, state, orders_by_id, planes, known, bombers, air_contacts, air_defence_anchors, ward, anchor, policy, posture, flag_changed)
 	return result
+
+## Reserve the flagship and, when needed, its last air-cover assignment.
+## Reuse existing pairs before matching new casualties to nearby free ships.
+func _assign_withdrawal_escorts(result: Array[BattleOrder], view: Dictionary, state: Dictionary, orders: Dictionary,
+		escorts: Array[String], casualties: Array[String], air_threat: bool) -> void:
+	var reserve: int = 1 if air_threat else 0
+	var pending: Array[String] = casualties.duplicate()
+	for id: String in escorts.duplicate():
+		if escorts.size() <= reserve or pending.is_empty():
+			return
+		var active: Dictionary = orders.get(view.units[id].active_order_id, {})
+		if active.get("order_type", "") == "escort" and active.get("intent", "") == "withdrawal_escort" and pending.has(active.target_id):
+			escorts.erase(id)
+			pending.erase(active.target_id)
+	for id: String in pending:
+		if escorts.size() <= reserve:
+			return
+		var position: Vector3 = view.units[id].position_m
+		var nearest: String = ""
+		var best: float = float(config.data.navigation.reform_distance_m) * 2.0
+		for candidate: String in escorts:
+			var distance: float = position.distance_to(view.units[candidate].position_m)
+			if distance < best:
+				nearest = candidate
+				best = distance
+		if not nearest.is_empty():
+			_offer(result, view, state, [nearest], "escort", id, SimData.array3(position),
+				float(config.data.navigation.station_spacing_m) * 2.0, "withdrawal_escort", true, orders)
+			escorts.erase(nearest)
 
 func _update_posture(view: Dictionary, state: Dictionary, post: String, mode: String, ready: int, total: int, has_contacts: bool) -> void:
 	var previous: Dictionary = state.get("posture", {})
@@ -265,7 +305,8 @@ func _offer(result: Array[BattleOrder], view: Dictionary, state: Dictionary, ids
 		var active: Dictionary = orders.get(view.units[id].active_order_id, {})
 		if str(active.get("order_type", "")) == kind and str(active.get("target_id", "")) == target and (kind != "escort" or str(active.get("intent", "")) == reason):
 			continue
-		if not urgent and float(view.time_s) - float(state.last_issue.get(id, -INF)) < float(config.data.policy.order_cooldown_s):
+		var returning: bool = state.signatures.get(id, "") == "escort:withdrawal_escort"
+		if not urgent and not returning and float(view.time_s) - float(state.last_issue.get(id, -INF)) < float(config.data.policy.order_cooldown_s):
 			continue
 		# A completed regroup is followed by patrol instead of repeated regroup.
 		if kind == "regroup" and str(state.signatures.get(id, "")) == "regroup:" + reason:

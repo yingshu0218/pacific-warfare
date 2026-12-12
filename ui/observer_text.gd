@@ -50,6 +50,11 @@ static func reason(code: String, phase_code: String = "") -> String:
 	if code == "propulsion_unavailable": return "动力失效，无法驶向撤离区"
 	if code == "fuel_exhausted": return "燃料耗尽，无法继续航行"
 	match code:
+		"cannot_escort_self": return "护航单位不能保护自己"
+		"withdrawal_escort": return "伴随受损舰撤离"
+		"withdrawal_escorted": return "受护舰已安全撤离"
+		"waiting_wingman": return "长机减速等待僚机"
+		"return_to_ward": return "离开护航范围，正在归队"
 		"posture_initial": return "等待态势更新"
 		"posture_fixed": return "按预设执行"
 		"posture_limited_force": return "可调兵力有限"
@@ -94,6 +99,7 @@ static func order_title(order: Dictionary, names: Dictionary) -> String:
 		"intercept_bomber": kind = "拦截轰炸机"
 		"intercept_fighter_cover": kind = "迎战战斗机"
 		"carrier_station": kind = "外海警戒"
+		"withdrawal_escort": kind = "伴随撤离"
 	return source_tag + recipients(order, names) + " → " + kind + (" · " + target if not target.is_empty() else "")
 
 static func execution(order: Dictionary, names: Dictionary) -> String:
@@ -124,6 +130,23 @@ static func timeline(entry: Dictionary, names: Dictionary) -> String:
 
 static func issuer_name(order: Dictionary) -> String:
 	return ("日方" if order.get("faction_id", "") == "jp" else "美方") + issuer(order)
+
+static func formation(view: Dictionary, names: Dictionary) -> String:
+	if not view.active:
+		return ""
+	var fleet: Dictionary = view.module_data.get("fleet_formation", {})
+	if fleet.has("station_error_m"):
+		var reference: String = names.get(fleet.leader_id, "领舰")
+		var station: String = "跟随" if fleet.posture == "patrol" else ("左舷护航" if int(fleet.slot) % 2 == 0 else "右舷护航")
+		return "%s · %s · 距站位 %.0f 米" % [station, reference, fleet.station_error_m]
+	var flight: Dictionary = view.module_data.get("air_formation", {})
+	if int(flight.get("flight_size", 0)) > 1:
+		if flight.role == "wingman":
+			return "僚机 · 跟随" + str(names.get(flight.pair_leader_id, "长机"))
+		if flight.flight_leader_id == view.id:
+			return "编队领机"
+		return "分队长机 · 跟随" + str(names.get(flight.flight_leader_id, "领机"))
+	return ""
 
 static func maneuver(task: Dictionary, motion: Dictionary) -> String:
 	if task.has("bombing"):
