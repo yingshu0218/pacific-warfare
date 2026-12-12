@@ -1,0 +1,181 @@
+From 725472be67dbfb2478d96e3c20a68b53d9089929 Mon Sep 17 00:00:00 2001
+From: Dot <dot@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 23:23:41 -0800
+Subject: [PATCH 1/2] Refine Tirpitz trials funnel silhouette from archive
+ photo
+
+---
+ .../ships/de_tirpitz_1941/README.md           |  4 +++
+ .../ships/de_tirpitz_1941/tirpitz_exterior.gd | 35 +++++++++++++++----
+ 2 files changed, 33 insertions(+), 6 deletions(-)
+
+diff --git a/docs/references/ships/de_tirpitz_1941/README.md b/docs/references/ships/de_tirpitz_1941/README.md
+index 23cba06..3e53ca2 100644
+--- a/docs/references/ships/de_tirpitz_1941/README.md
++++ b/docs/references/ships/de_tirpitz_1941/README.md
+@@ -12,3 +12,7 @@
+ - 原有试航照 NH 59668 保留为版本基准；[NH 59655](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h59000/h59655.jpg) 为约 1941 年侧视，核对前后两高两低的静态轮廓。四处由本舰场景放置并复用既有德舰展厅资产；视觉位置为估算，不是实物测绘。没有运行时功能。
+ - [NH 59672 现行美国海军历史档案](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59672.html) 标为提尔皮茨、约 1940–41 年，而旧镜像印了俾斯麦。依现行编目作为次级外观依据，只取相对艉部的可见锚形，不声称拍于同一次试航。复用现有惰性锚具，不开真实孔洞。`tirpitz-stern-concept.jpg` 是由该图生成的外观草案，不是史证。
+ - `tirpitz-centerline-stern-godot.jpg` 为 Godot 实际截图。4 处静态件通过相邻包围盒检查，艉锚朝向与场景结构核验通过，船壳约 251.00 × 35.92 m（项目尺度）未改。侧舷细件及武装仍未定稿。
++
++## 试航版烟囱外轮廓复核
++
++重新读 NH 59655 的侧影：单烟囱帽在朝艏方向抬高，原场景画成平顶。本轮仅调整外壳、帽沿和深色顶盖之间的外观曲面；坡度为视觉估算。保持舰壳、舰桥、甲板、桅杆与其余场景不变。作废的 AI 装备图不作为任何点位依据。
+diff --git a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+index a574896..792d574 100644
+--- a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
++++ b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+@@ -209,12 +209,35 @@ func _funnel(label: String, z: float, base: float, height: float, radius: float,
+ 			Vector3(radius * 0.30, 0.40, radius * 0.42), _steel)
+ 	_pipe(label + " stool", Vector3(0.0, base + 0.29, z), 0.82,
+ 		radius * 1.13, radius * 1.08, extent, _upper)
+-	_pipe(label + " casing", Vector3(0.0, base + height * 0.5, z), height,
+-		radius, radius * 0.87, extent, _steel)
+-	_pipe(label + " rim support", Vector3(0.0, base + height - 0.21, z),
+-		0.62, radius * 0.89, radius * 0.99, extent * 1.02, _upper)
+-	_pipe(label + " dark cap", Vector3(0.0, base + height + lip_height * 0.38, z),
+-		lip_height, radius, radius * 0.88, extent * 1.03, _dark)
++	# NH 59655 shows the terminal silhouette rising toward the bow.
++	# These are cosmetic display proportions, not measured construction data.
++	var rim_y := base + height
++	_funnel_band(label + " casing", z, base - 0.04, rim_y - 0.32,
++		radius, radius * 0.87, extent, 0.0, -0.10, _steel)
++	_funnel_band(label + " rim support", z, rim_y - 0.35, rim_y + 0.21,
++		radius * 0.869, radius * 1.02, extent, -0.10, -0.10, _upper)
++	_funnel_band(label + " dark cap", z, rim_y + 0.19, rim_y + lip_height,
++		radius * 1.02, radius * 0.89, extent, -0.10, -0.24, _dark)
++
++
++func _funnel_band(label: String, z: float, bottom: float, top: float,
++		lower_radius: float, upper_radius: float, length_scale: float,
++		bottom_slope: float, top_slope: float, paint: Material) -> void:
++	var surface := SurfaceTool.new()
++	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
++	const SEGMENTS := 32
++	for index in range(SEGMENTS):
++		var a := Vector2.from_angle(TAU * index / SEGMENTS)
++		var b := Vector2.from_angle(TAU * (index + 1) / SEGMENTS)
++		var al := Vector3(a.x * lower_radius, bottom + a.y * lower_radius * length_scale * bottom_slope, a.y * lower_radius * length_scale)
++		var bl := Vector3(b.x * lower_radius, bottom + b.y * lower_radius * length_scale * bottom_slope, b.y * lower_radius * length_scale)
++		var at := Vector3(a.x * upper_radius, top + a.y * upper_radius * length_scale * top_slope, a.y * upper_radius * length_scale)
++		var bt := Vector3(b.x * upper_radius, top + b.y * upper_radius * length_scale * top_slope, b.y * upper_radius * length_scale)
++		_quad(surface, al, bl, bt, at, Vector3(a.x + b.x, 0.0, a.y + b.y))
++		_tri(surface, Vector3(0.0, bottom, 0.0), al, bl, Vector3.DOWN)
++		_tri(surface, Vector3(0.0, top, 0.0), at, bt, Vector3.UP)
++	surface.generate_normals()
++	_instance(label, surface.commit(), paint, Vector3(0.0, 0.0, z))
+ 
+ 
+ func _signal_mast(label: String, foot: Vector3, rise: float, yard: float, width: float, rake: float) -> void:
+-- 
+2.56.1
+
+
+From a5d3a8ffecffa6400ad194e5587636ac6358cdec Mon Sep 17 00:00:00 2001
+From: Dot <dot@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 23:33:29 -0800
+Subject: [PATCH 2/2] Refine Tirpitz trial-edition static upperworks
+
+---
+ .../ships/de_tirpitz_1941/README.md           |  4 ++
+ .../ships/de_tirpitz_1941/tirpitz_exterior.gd | 68 +++++++++++++++++++
+ 2 files changed, 72 insertions(+)
+
+diff --git a/docs/references/ships/de_tirpitz_1941/README.md b/docs/references/ships/de_tirpitz_1941/README.md
+index 3e53ca2..97c4211 100644
+--- a/docs/references/ships/de_tirpitz_1941/README.md
++++ b/docs/references/ships/de_tirpitz_1941/README.md
+@@ -16,3 +16,7 @@
+ ## 试航版烟囱外轮廓复核
+ 
+ 重新读 NH 59655 的侧影：单烟囱帽在朝艏方向抬高，原场景画成平顶。本轮仅调整外壳、帽沿和深色顶盖之间的外观曲面；坡度为视觉估算。保持舰壳、舰桥、甲板、桅杆与其余场景不变。作废的 AI 装备图不作为任何点位依据。
++
++## 上层建筑与系泊外观复核
++
++以 NH 59668 与 NH 59655 可见外轮廓完善舰桥顶层、阶梯式侧平台、收纳吊艇臂、后舱窗及系泊件。细节几何为游戏外观估算；背舷、防空炮和副炮没有逐座核实，不写作历史定稿。不更改舰壳、作战或碰撞系统。
+diff --git a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+index 792d574..43d4569 100644
+--- a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
++++ b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+@@ -133,6 +133,7 @@ func _build_tirpitz() -> void:
+ 		10.95, 3.04, 11.35, 1.42, _steel, 0.91)
+ 	_boats(10.5, roof, -3.1, 3.22, 9.66)
+ 	_boats(10.5, roof, 18.05, 2.9, 9.05)
++	_build_archival_upperwork(roof)
+ 
+ 
+ func _add_gallery_returns(p: Vector3, width: float, length: float) -> void:
+@@ -363,3 +364,70 @@ func _build_weather_rails() -> void:
+ 				_spar("Rail middle line", previous - Vector3.UP * height * 0.48,
+ 					top - Vector3.UP * height * 0.48, 0.10, _trim)
+ 			previous = top
++
++
++func _build_archival_upperwork(roof: float) -> void:
++	# Circa-1941 photos establish these silhouettes; local scale is illustrative.
++	_group = _layer("UpperworkDetails")
++	var crown := Vector3(0.0, roof + 21.38, -20.9)
++	_octagon("Bridge crown sill", crown + Vector3.UP * 0.22,
++		5.9, 0.44, 4.8, 0.83, _steel, 0.90)
++	_octagon("Bridge crown enclosure", crown + Vector3.UP * 1.06,
++		4.6, 1.42, 3.7, 0.75, _upper, 0.77)
++	_box("Bridge crown dark face", crown + Vector3(0.0, 1.37, -1.73),
++		Vector3(2.27, 0.40, 0.18), _glass)
++	_octagon("Bridge crown cap", crown + Vector3.UP * 1.85,
++		4.1, 0.29, 3.5, 0.81, _upper, 0.86)
++	for side: float in [-1.0, 1.0]:
++		for row: Vector2 in [Vector2(-31.4, 4.0), Vector2(-12.0, 6.1), Vector2(17.1, 3.0)]:
++			var p := Vector3(side * 9.2, roof + row.y, row.x)
++			_octagon("Upperwork side platform", p,
++				5.16, 0.43, 4.7, 0.84, _upper, 0.92)
++			_octagon("Stepped side casing", Vector3(side * 8.05, roof + row.y * 0.5 - 0.08, row.x),
++				4.28, row.y, 3.72, 0.65, _steel, 0.88)
++			for q: float in [-1.51, 0.0, 1.51]:
++				_spar("Platform stanchion", p + Vector3(side * 2.24, 0.21, q),
++					p + Vector3(side * 2.24, 1.01, q), 0.095, _trim)
++			_spar("Platform outer handrail", p + Vector3(side * 2.24, 1.01, -1.51),
++				p + Vector3(side * 2.24, 1.01, 1.51), 0.105, _trim)
++
++		# The prominent diagonal booms are unmistakable on the early photos.
++		var foot := Vector3(side * 7.45, roof + 0.05, 11.8)
++		_pipe("Boat crane base", foot + Vector3.UP * 0.22,
++			0.52, 1.55, 1.49, 0.96, _upper)
++		_pipe("Boat crane pedestal", foot + Vector3.UP * 1.59,
++			2.55, 1.20, 0.98, 1.0, _steel)
++		var low := foot + Vector3(0.0, 3.0, -0.7)
++		var high := Vector3(side * 13.0, roof + 13.15, -10.1)
++		_spar("Stowed crane boom lower edge", low, high, 0.33, _steel)
++		_spar("Stowed crane boom upper edge", low + Vector3.UP * 0.85,
++			high + Vector3.UP * 0.24, 0.32, _trim)
++		for i: int in range(5):
++			var a := float(i) / 5.0
++			var b := float(i + 1) / 5.0
++			_spar("Crane boom lattice", low.lerp(high, a),
++				(low + Vector3.UP * 0.85).lerp(high + Vector3.UP * 0.24, b), 0.14, _steel)
++
++	_group = _layer("AftDeckDetail")
++	var aft := Vector3(0.0, roof + 2.90, 28.1)
++	_octagon("Aft navigation cabin roof", aft,
++		11.25, 0.31, 11.61, 1.3, _upper, 0.99)
++	for side: float in [-1.0, 1.0]:
++		_box("Aft cabin side lights", aft + Vector3(side * 5.44, -0.74, -0.30),
++			Vector3(0.14, 0.50, 4.50), _glass)
++		for offset: float in [-1.55, -0.52, 0.52, 1.55]:
++			_box("Aft cabin window mullion", aft + Vector3(side * 5.54, -0.74, offset - 0.30),
++				Vector3(0.09, 0.59, 0.14), _trim)
++		var p := Vector3(side * 7.4, roof - 0.07, 31.4)
++		_octagon("Aft side locker", p + Vector3.UP * 0.67,
++			2.52, 1.34, 2.10, 0.32, _steel, 0.92)
++		_octagon("Aft side locker lid", p + Vector3.UP * 1.40,
++			2.43, 0.23, 2.02, 0.31, _upper, 0.96)
++		for z: float in [-92.0, 94.0, 111.0]:
++			var x: float = side * absf(_section_at(z, side)[5].x) * 0.69
++			var on_deck := Vector3(x, _deck_height(z), z)
++			_box("Mooring fairlead bed", on_deck + Vector3.UP * 0.17,
++				Vector3(1.25, 0.37, 1.66), _steel)
++			for off: float in [-0.43, 0.43]:
++				_pipe("Mooring fairlead horn", on_deck + Vector3(0.0, 0.51, off),
++					0.57, 0.31, 0.29, 0.9, _trim)
+-- 
+2.56.1
+

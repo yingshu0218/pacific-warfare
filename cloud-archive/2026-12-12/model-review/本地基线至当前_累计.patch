@@ -1,0 +1,872 @@
+From ede3705698990cb5ddecbbee3a0ed42574f3b8d5 Mon Sep 17 00:00:00 2001
+From: dot <dot@users.noreply.github.com>
+Date: Thu, 26 Nov 2026 09:57:48 -0800
+Subject: [PATCH 1/3] =?UTF-8?q?=E6=94=AF=E6=8C=81=20Linux=20=E4=BA=91?=
+ =?UTF-8?q?=E7=AB=AF=E4=BD=BF=E7=94=A8=E5=9B=BA=E5=AE=9A=20Godot=20?=
+ =?UTF-8?q?=E7=89=88=E6=9C=AC=E9=AA=8C=E8=AF=81?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ docs/validation.md | 14 ++++++++++++++
+ tools/verify.py    | 18 ++++++++++++++++--
+ 2 files changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/docs/validation.md b/docs/validation.md
+index e545e23..7f81c66 100644
+--- a/docs/validation.md
++++ b/docs/validation.md
+@@ -9,6 +9,20 @@ python3 tools/verify.py --owner S02 --timeout 60 test res://tests/test_weapon_mo
+ python3 tools/verify.py --owner S02 --project iowa test res://tests/test_mount_assembly.gd
+ ```
+ 
++macOS 优先使用可执行的 `/Applications/Godot.app/Contents/MacOS/Godot`；Linux 从 `PATH` 查找 `godot` 或 `godot4`。多版本并存或可执行文件未加入 `PATH` 时，使用 `--godot /path/to/godot`，放在子命令前。路径发现不会放宽下方的版本检查。
++
++Linux 云沙箱的用户目录不可写时，在同一个终端会话显式指定可写的 XDG 目录（不改 HOME；导出模板仍需另行按固定版本准备）：
++
++```sh
++GODOT_USER_DIR="$(mktemp -d)"
++export XDG_CONFIG_HOME="$GODOT_USER_DIR/config"
++export XDG_DATA_HOME="$GODOT_USER_DIR/data"
++export XDG_CACHE_HOME="$GODOT_USER_DIR/cache"
++mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
++python3 tools/verify.py --owner cloud-baseline --timeout 180 import
++python3 tools/verify.py --owner cloud-baseline --timeout 120 test res://tests/qingjia/test_observer_menu.gd
++```
++
+ 每个 Godot 操作先检查完整版本字符串 `4.7.2.stable.official.ed1daf0bf`。默认 headless；包装器的 `import` 使用 headless editor 模式导入，不创建编辑器窗口。固定 Compatibility 的工程配置保持不动。
+ 
+ 锁位于 `.local/validation/godot-render.lock`，使用内核 `flock`；PID、所有者、调用身份、获取与释放时间可核验。沙箱禁止 `ps` 时保留 PID、调用参数、启动时间与随机 token，内核锁仍有效。锁文件保留，但进程退出后内核自动解锁，不按文件存在或 PID 文本阻塞。禁止删除锁文件或换路径绕过互斥。等待默认 15 秒，`--lock-timeout` 可调整；等待超时退出 2，不启动子进程。
+diff --git a/tools/verify.py b/tools/verify.py
+index 10bd6aa..8461b88 100644
+--- a/tools/verify.py
++++ b/tools/verify.py
+@@ -11,6 +11,7 @@ import os
+ from pathlib import Path
+ import re
+ import signal
++import shutil
+ import subprocess
+ import sys
+ import time
+@@ -19,12 +20,24 @@ import uuid
+ ROOT = Path(__file__).resolve().parents[1]
+ RUN_ROOT = ROOT / ".local" / "validation"
+ LOCK_PATH = RUN_ROOT / "godot-render.lock"
+-GODOT = Path("/Applications/Godot.app/Contents/MacOS/Godot")
++MACOS_GODOT = Path("/Applications/Godot.app/Contents/MacOS/Godot")
+ VERSION = "4.7.2.stable.official.ed1daf0bf"
+ WRAPPER_STARTED_UTC = dt.datetime.now(dt.timezone.utc).isoformat()
+ DIAGNOSTIC = re.compile(r"(?:^|\n)\s*(?:SCRIPT ERROR|ERROR|USER ERROR|FATAL ERROR):", re.I)
+ 
+ 
++def default_godot() -> Path:
++    """Use the native Mac app when installed, otherwise use a Godot on PATH."""
++    if sys.platform == "darwin" and MACOS_GODOT.is_file() and os.access(MACOS_GODOT, os.X_OK):
++        return MACOS_GODOT
++    for name in ("godot", "godot4"):
++        installed = shutil.which(name)
++        if installed:
++            return Path(installed)
++    # Let the existing subprocess/reporting path surface the missing executable.
++    return Path("godot")
++
++
+ class LockTimeout(Exception):
+     pass
+ 
+@@ -188,7 +201,8 @@ def main(argv=None) -> int:
+     parser.add_argument("--timeout", type=positive_float, default=60.0, help="seconds per subprocess")
+     parser.add_argument("--lock-timeout", type=positive_float, default=15.0)
+     parser.add_argument("--project", type=Path, default=ROOT, help="explicit Godot project root")
+-    parser.add_argument("--godot", type=Path, default=GODOT)
++    parser.add_argument("--godot", type=Path, default=default_godot(),
++                        help="Godot binary; defaults to the Mac app or godot/godot4 on PATH")
+     sub = parser.add_subparsers(dest="action", required=True)
+     sub.add_parser("version")
+     sub.add_parser("import")
+-- 
+2.56.1
+
+
+From 999862679a41786b8e8ec4452a9d8481c3f35ac8 Mon Sep 17 00:00:00 2001
+From: dot <dot@users.noreply.github.com>
+Date: Thu, 26 Nov 2026 10:13:00 -0800
+Subject: [PATCH 2/3] =?UTF-8?q?=E5=9C=A8=20Linux=20=E4=BA=91=E7=AB=AF?=
+ =?UTF-8?q?=E5=AF=BC=E5=87=BA=E5=9B=BA=E5=AE=9A=E7=89=88=E6=9C=AC=20Godot?=
+ =?UTF-8?q?=20=E7=BD=91=E9=A1=B5=E5=8C=85?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ tools/build_first_playable.py |  3 ++-
+ tools/fetch_web_templates.py  |  3 ++-
+ tools/godot_paths.py          | 19 +++++++++++++++++++
+ 3 files changed, 23 insertions(+), 2 deletions(-)
+ create mode 100644 tools/godot_paths.py
+
+diff --git a/tools/build_first_playable.py b/tools/build_first_playable.py
+index b1a3cbe..2eb24f3 100644
+--- a/tools/build_first_playable.py
++++ b/tools/build_first_playable.py
+@@ -5,6 +5,7 @@ import argparse
+ import hashlib
+ import json
+ from pathlib import Path
++from godot_paths import web_template_dir
+ import re
+ import shutil
+ import subprocess
+@@ -50,7 +51,7 @@ def main():
+     project = re.sub(r'viewport_width=\d+', 'viewport_width=1280', project)
+     project = re.sub(r'viewport_height=\d+', 'viewport_height=720', project)
+     (STAGE / 'project.godot').write_text(project)
+-    templates = Path.home() / 'Library/Application Support/Godot/export_templates/4.7.2.stable'
++    templates = web_template_dir('4.7.2.stable')
+     if (templates / 'version.txt').read_text().strip() != '4.7.2.stable': raise RuntimeError('Template version mismatch')
+     template_hashes = {}
+     for name in ['web_nothreads_release.zip', 'web_nothreads_debug.zip']:
+diff --git a/tools/fetch_web_templates.py b/tools/fetch_web_templates.py
+index 414b4e5..828bbd8 100644
+--- a/tools/fetch_web_templates.py
++++ b/tools/fetch_web_templates.py
+@@ -1,6 +1,7 @@
+ """Fetch only web template ZIP members from the official same-version TPZ."""
+ import io, struct, urllib.request, zipfile, zlib
+ from pathlib import Path
++from godot_paths import web_template_dir
+ URL = 'https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz'
+ 
+ def fetch(start, end):
+@@ -20,7 +21,7 @@ central = fetch(central_offset, central_offset+central_size-1)
+ eocd = bytearray(tail[pos:])
+ struct.pack_into('<I', eocd, 16, 0)
+ archive = zipfile.ZipFile(io.BytesIO(central+eocd))
+-out = Path.home()/'Library/Application Support/Godot/export_templates/4.7.2.stable'
++out = web_template_dir('4.7.2.stable')
+ out.mkdir(parents=True, exist_ok=True)
+ for member in archive.infolist():
+     name = Path(member.filename).name
+diff --git a/tools/godot_paths.py b/tools/godot_paths.py
+new file mode 100644
+index 0000000..9527707
+--- /dev/null
++++ b/tools/godot_paths.py
+@@ -0,0 +1,19 @@
++"""Platform paths shared by the pinned Godot Web export tools."""
++from __future__ import annotations
++
++import os
++from pathlib import Path
++import sys
++
++
++def web_template_dir(version: str) -> Path:
++    if sys.platform == "darwin":
++        root = Path.home() / "Library" / "Application Support" / "Godot"
++    elif sys.platform.startswith("linux"):
++        xdg_data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
++        if not xdg_data.is_absolute():
++            raise ValueError("XDG_DATA_HOME must be an absolute path")
++        root = xdg_data / "godot"
++    else:
++        raise RuntimeError(f"Web template tools do not support {sys.platform}")
++    return root / "export_templates" / version
+-- 
+2.56.1
+
+
+From 3042f3335ccd584743955313efdc1de408749944 Mon Sep 17 00:00:00 2001
+From: dot <dot@users.noreply.github.com>
+Date: Thu, 26 Nov 2026 10:37:51 -0800
+Subject: [PATCH 3/3] =?UTF-8?q?=E5=A4=8D=E6=A0=B8=E6=AD=A3=E5=BC=8F?=
+ =?UTF-8?q?=E6=A8=A1=E5=9E=8B=E5=B0=BA=E5=AF=B8=E5=B9=B6=E4=BF=AE=E6=AD=A3?=
+ =?UTF-8?q?=E4=B8=89=E5=9E=8B=E9=A3=9E=E6=9C=BA=E5=88=9D=E5=A7=8B=E9=A3=9E?=
+ =?UTF-8?q?=E8=A1=8C=E5=A4=96=E8=A7=82?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ docs/deliveries/cloud-model-audit-20261126.md |  25 +++
+ scripts/showcase/bombing/aircraft_adapter.gd  |   3 +
+ tests/model_audit/measure_models.gd           | 155 ++++++++++++++++++
+ tests/model_audit/test_bomber_flight_pose.gd  |  46 ++++++
+ 4 files changed, 229 insertions(+)
+ create mode 100644 docs/deliveries/cloud-model-audit-20261126.md
+ create mode 100644 tests/model_audit/measure_models.gd
+ create mode 100644 tests/model_audit/test_bomber_flight_pose.gd
+
+diff --git a/docs/deliveries/cloud-model-audit-20261126.md b/docs/deliveries/cloud-model-audit-20261126.md
+new file mode 100644
+index 0000000..177fb4d
+--- /dev/null
++++ b/docs/deliveries/cloud-model-audit-20261126.md
+@@ -0,0 +1,25 @@
++# 云端模型复核 · 第一轮（2026-11-26）
++
++基线：GitHub `bf7b424`，Godot `4.7.2.stable.official.ed1daf0bf`。此轮核正式场景装配，不以已渲好的历史截图代替。可重复入口：
++
++```sh
++python3 tools/verify.py --owner model-audit --timeout 120 test res://tests/model_audit/test_bomber_flight_pose.gd res://tests/map02/test_map02_terrain.gd
++python3 tools/verify.py --owner model-audit --timeout 180 godot -- --script res://tests/model_audit/measure_models.gd -- /absolute/output glb res://scenes/map02/facilities.tscn res://scenes/map02/expanded_map.tscn
++```
++
++## 已实测与修正
++
++- 逐一实例化全 14 个全单位清单模型（6 舰、6 机、2 项地面布景）。以模型根坐标测可见三角网格；舰体和附属结构分别测。对舰体另记录 Godot 本地 `Y=0` 截面；仅在原作者注明该截面是设计水线时用它核历史水线值。高度、舷外最大宽、船体最大宽、水线宽、停放高度、飞行轮廓均非同一口径。
++- D4Y2、G4M1、B-25J 的独立飞行入口在拿到首个世界状态前会沿用地面检视的放轮姿态。现在在装配完成时呈现初始收轮飞行外观；原地面检视场景照常放轮，后续战场状态仍完全由模拟驱动。三机前后翼展和机长未改变。未碰物理、碰撞定义、历史参数或武器/任务规则。
++- Godot 实际装配导出仅包含参与本次量测的可见网格；由另一渲染器做同方向视图。因此图只供轮廓及装配复核，不用来确认 Godot 着色器、实时表现、精确材质或尺度相同。
++- 港湾 12 类设施检视和扩展地图实例化通过；99 处设施的落地与模块边界等由 MAP02 回归覆盖（1015 次断言、0 失败），不是 99 处独立历史建筑认证。独立沃莱艾机场、衣阿华子项目导入及短启动通过，不等于对其版本所有细节作历史重验。
++- 首轮尺寸/装配与场景回归：战列舰、驱逐舰、舰体、飞机、地面布景、AV02/03/04/05、正式全单位场景；新三机收轮测试与 MAP02 测试通过。云端修订后的港湾 Web 包重新导出成功；当前 Chromium 可执行文件缺失、另取测试浏览器失败，未取得浏览器运行画面或帧率。
++
++## 口径差异，未据此整体缩放
++
++- 大和量得舰体长 263.00 m、最宽 38.90 m，与[呉市海事历史科学馆](https://yamato-museum.com/yamato-data/)的两项尺度一致。
++- 衣阿华舰体最大宽 33.00 m、长 270.40 m，接近[美国海军舰史](https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/i/iowa-iii.html)给出的 32.97 m、270.43 m。整个装备展开包围盒测得 38.66 m，极值在两舷模型附属件，不是舰体宽。
++- 弗莱彻舰体长 114.76 m、最大宽 12.07 m，接近[美国海军舰史](https://www.history.navy.mil/research/histories/ship-histories/danfs/f/fletcher.html)的 114.68 m、12.09 m；该量级差异不作为改比例理由。
++- 埃塞克斯：实际设计水线宽 28.3464 m 与[美国海军舰史](https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/e/essex-iv.html)的 93 英尺相同。整个模型宽约 44.88 m，非舰体宽。翔鹤设计水线宽/长测得 26.00 / 249.99 m，和仓库[参考任务卡](../references/ships/shokaku_1941_08_23/modeling-brief.md)采用的 26.00 / 250.00 m 数值一致；这条是仓库资料口径交叉核对，不作为外部独立史料复审。
++- SB2C-4 的 11.110 m 飞行轮廓包含桨毂等端部，原[准入交付](SB2C-admission.md)已注明名义机长 11.049 m 与可见包围盒不等；先不改。
++- 尚未严证：埃塞克斯从龙骨到最高装备的量测与数据高度是否采用同一端点；个别飞机停放高度不能拿收轮飞行高直接验；地面组件数据可能含基座/姿态使用包络。区分“数据口径待核”与“确定错形”。此轮未逐项复审历史照片/图纸，未覆盖所有未准入样件、复刻部件与试验场景，不宣称项目级历史外观全验收。
+diff --git a/scripts/showcase/bombing/aircraft_adapter.gd b/scripts/showcase/bombing/aircraft_adapter.gd
+index 3184f40..7067d04 100644
+--- a/scripts/showcase/bombing/aircraft_adapter.gd
++++ b/scripts/showcase/bombing/aircraft_adapter.gd
+@@ -8,6 +8,9 @@ func _ready() -> void:
+ 	visual = BombingAircraftView.new(definition_id)
+ 	add_child(visual)
+ 	preload("res://scripts/showcase/bombing/live_model_batch.gd").apply(visual.model,"s14_bombing_live_"+definition_id)
++	# The shared models default to an inspection (gear-down) pose. A flight scene
++	# is also instantiated standalone by model viewers, without a world snapshot.
++	visual.apply(sample)
+ 
+ func apply_state(state: Dictionary) -> void:
+ 	position = state.position_m
+diff --git a/tests/model_audit/measure_models.gd b/tests/model_audit/measure_models.gd
+new file mode 100644
+index 0000000..04226f2
+--- /dev/null
++++ b/tests/model_audit/measure_models.gd
+@@ -0,0 +1,155 @@
++extends SceneTree
++## Measurements come from visible triangulated geometry of each assembled scene.
++## X = transverse/spans, Y = vertical extent, Z = longitudinal.
++const UNIT_DIR: String = "res://data/units"
++var results: Array[Dictionary] = []
++var failing: bool = false
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func _run() -> void:
++	var args: PackedStringArray = OS.get_cmdline_user_args()
++	if args.is_empty():
++		push_error("usage: -- <absolute output directory> [glb] [additional res://scene.tscn ...]")
++		quit(2)
++		return
++	var out: String = args[0]
++	var err: Error = DirAccess.make_dir_recursive_absolute(out)
++	if err != OK:
++		push_error("cannot create output directory")
++		quit(2)
++		return
++	for filename: String in DirAccess.get_files_at(UNIT_DIR):
++		if not filename.ends_with(".json"):
++			continue
++		var unit: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UNIT_DIR.path_join(filename)))
++		await _measure(str(unit.id), str(unit.domain), str(unit.model_scene), unit.dimensions_m, out, args.has("glb"))
++	for entry: String in args:
++		if entry.begins_with("res://") and entry.ends_with(".tscn"):
++			await _measure(entry.get_file().get_basename(), "environment", entry, [], out,
++				args.has("glb") and entry.ends_with("/facilities.tscn"))
++	var handle: FileAccess = FileAccess.open(out.path_join("measured.json"), FileAccess.WRITE)
++	if handle == null:
++		push_error("cannot open measurement report")
++		quit(2)
++		return
++	handle.store_string(JSON.stringify(results, "\t") + "\n")
++	handle.close()
++	print("MODEL_AUDIT records=", results.size())
++	quit(1 if failing else 0)
++
++func _measure(id: String, domain: String, path: String, stated: Array, out: String, export_glb: bool) -> void:
++	var scene: PackedScene = load(path) as PackedScene
++	if scene == null:
++		push_error("could not load " + path)
++		failing = true
++		return
++	var model: Node3D = scene.instantiate() as Node3D
++	if model == null:
++		push_error("not a Node3D " + path)
++		failing = true
++		return
++	root.add_child(model)
++	await process_frame
++	var origin_inv: Transform3D = model.global_transform.affine_inverse()
++	var mins: Vector3 = Vector3(INF, INF, INF)
++	var maxs: Vector3 = Vector3(-INF, -INF, -INF)
++	var hull_min: Vector3 = Vector3(INF, INF, INF)
++	var hull_max: Vector3 = Vector3(-INF, -INF, -INF)
++	var plane_min: Vector2 = Vector2(INF, INF)
++	var plane_max: Vector2 = Vector2(-INF, -INF)
++	var min_paths: Array[String] = ["", "", ""]
++	var max_paths: Array[String] = ["", "", ""]
++	var visual_root: Node3D = Node3D.new() if export_glb else null
++	var n: int = 0
++	var meshes: int = 0
++	for child: Node in model.find_children("*", "MeshInstance3D", true, false):
++		var m: MeshInstance3D = child as MeshInstance3D
++		if m.mesh == null or not m.is_visible_in_tree():
++			continue
++		var tr: Transform3D = origin_inv * m.global_transform
++		var local_path: String = str(model.get_path_to(m))
++		var hull: bool = domain == "ship" and _hull_surface(id, local_path)
++		var vertices: PackedVector3Array = m.mesh.get_faces()
++		if vertices.is_empty():
++			continue
++		if visual_root != null:
++			var view_mesh: MeshInstance3D = MeshInstance3D.new()
++			view_mesh.mesh = m.mesh
++			view_mesh.transform = tr
++			visual_root.add_child(view_mesh)
++			view_mesh.owner = visual_root
++			for surface: int in range(m.mesh.get_surface_count()):
++				view_mesh.set_surface_override_material(surface, m.get_active_material(surface))
++		meshes += 1
++		n += vertices.size()
++		if hull:
++			for j: int in range(0, vertices.size() - 2, 3):
++				var tri: Array[Vector3] = [tr * vertices[j], tr * vertices[j+1], tr * vertices[j+2]]
++				for k: int in range(3):
++					var a: Vector3 = tri[k]
++					var b: Vector3 = tri[(k+1)%3]
++					if absf(a.y) <= 0.00001:
++						var flat: Vector2 = Vector2(a.x, a.z)
++						plane_min = plane_min.min(flat)
++						plane_max = plane_max.max(flat)
++					elif a.y * b.y < 0.0:
++						var at: Vector3 = a.lerp(b, -a.y / (b.y - a.y))
++						var flat: Vector2 = Vector2(at.x, at.z)
++						plane_min = plane_min.min(flat)
++						plane_max = plane_max.max(flat)
++		for raw_v: Vector3 in vertices:
++			var v: Vector3 = tr * raw_v
++			if hull:
++				hull_min = hull_min.min(v)
++				hull_max = hull_max.max(v)
++			for i: int in range(3):
++				if v[i] < mins[i]:
++					mins[i] = v[i]
++					min_paths[i] = local_path
++				if v[i] > maxs[i]:
++					maxs[i] = v[i]
++					max_paths[i] = local_path
++	if meshes == 0:
++		push_error("no visible triangles in " + path)
++		failing = true
++		if visual_root != null:
++			visual_root.free()
++		model.free()
++		return
++	var size: Vector3 = maxs - mins
++	results.append({"id": id, "domain": domain, "scene": path, "stated_m": stated,
++		"measured_m": _arr(size), "minimum_m": _arr(mins), "maximum_m": _arr(maxs),
++		"hull_m": _arr(hull_max-hull_min) if hull_min.is_finite() else [],
++		"hull_y0_m": [plane_max.x-plane_min.x, plane_max.y-plane_min.y] if plane_min.is_finite() else [],
++		"min_paths": min_paths, "max_paths": max_paths, "meshes": meshes, "triangle_vertices": n})
++	print("MODEL ", id, " size=", size, " meshes=", meshes)
++	if export_glb:
++		var document: GLTFDocument = GLTFDocument.new()
++		var state: GLTFState = GLTFState.new()
++		var e: Error = document.append_from_scene(visual_root, state)
++		if e == OK:
++			e = document.write_to_filesystem(state, out.path_join(id + ".glb"))
++		if e != OK:
++			push_error("failed exporting native geometry for " + id + " code=" + str(e))
++			failing = true
++		visual_root.free()
++	model.free()
++
++func _arr(v: Vector3) -> Array[float]:
++	return [v.x, v.y, v.z]
++
++# Report the hull separately: a flight-deck overhang or a visible prop/fixture
++# is not part of the navy's hull beam or waterline. These are model paths,
++# not assumptions about which parts compare with an external source.
++func _hull_surface(id: String, path: String) -> bool:
++	if id.begins_with("us_iowa"):
++		return path.ends_with("/Hull/Hull")
++	if id.begins_with("us_essex"):
++		return path.ends_with("/Hull/ContinuousHull")
++	if id.begins_with("jp_yamato"):
++		return "/Hull/Static_" in path
++	if id.begins_with("jp_shokaku"):
++		return "/Hull/StaticBatch_" in path
++	return path == "Hull/ShellAndSheer" or path == "Hull/UnderwaterHull"
+diff --git a/tests/model_audit/test_bomber_flight_pose.gd b/tests/model_audit/test_bomber_flight_pose.gd
+new file mode 100644
+index 0000000..1061a37
+--- /dev/null
++++ b/tests/model_audit/test_bomber_flight_pose.gd
+@@ -0,0 +1,46 @@
++extends SceneTree
++const IDS: PackedStringArray = [
++	"jp_d4y2_model12_1944_10",
++	"jp_g4m1_1942_07",
++	"us_b25j_1944_07",
++]
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func _run() -> void:
++	for id: String in IDS:
++		var flight: PackedScene = load("res://scenes/units/aircraft/" + id + ".tscn") as PackedScene
++		var model: Node3D = flight.instantiate() as Node3D
++		root.add_child(model)
++		var aircraft: Node3D = model.get("visual").model
++		var groups: Variant = aircraft.get("gear_axes")
++		var gears: Array = groups.values() if groups is Dictionary else groups
++		if gears.is_empty():
++			_fail(id + ": gear nodes missing in flight model")
++			return
++		for gear: Node3D in gears:
++			if gear.is_visible_in_tree():
++				_fail(id + ": gear visible before any simulation snapshot")
++				return
++		model.free()
++		var short: String = "d4y2" if "d4y2" in id else "g4m1" if "g4m1" in id else "b25j"
++		var inspection: PackedScene = load("res://aircraft/%s/%s.tscn" % [short, short]) as PackedScene
++		var parked: Node3D = inspection.instantiate() as Node3D
++		root.add_child(parked)
++		groups = parked.get("gear_axes")
++		gears = groups.values() if groups is Dictionary else groups
++		if gears.is_empty():
++			_fail(id + ": gear nodes missing in parked model")
++			return
++		for gear: Node3D in gears:
++			if not gear.is_visible_in_tree():
++				_fail(id + ": existing parked model no longer shows gear")
++				return
++		parked.free()
++	print("PASS initial flight pose for D4Y2, G4M1 and B-25J; parked geometry unchanged")
++	quit()
++
++func _fail(message: String) -> void:
++	push_error(message)
++	quit(1)
+-- 
+2.56.1
+
+From 51444aae98c57b3cba5a6e924fc4f027a006f857 Mon Sep 17 00:00:00 2001
+From: Dot <dot@local.invalid>
+Date: Thu, 26 Nov 2026 14:08:47 -0800
+Subject: [PATCH 1/3] =?UTF-8?q?=E5=90=8C=E6=AD=A5=E8=A1=A3=E9=98=BF?=
+ =?UTF-8?q?=E5=8D=8E=E7=8B=AC=E7=AB=8B=E6=A3=80=E8=A7=86=E7=95=8C=E9=9D=A2?=
+ =?UTF-8?q?=E4=B8=8E=E5=AE=9E=E9=99=85=E6=A8=A1=E5=9E=8B=E8=A3=85=E9=85=8D?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ iowa/README.md                |  6 ++++--
+ iowa/scripts/iowa_viewer.gd   |  9 ++++++++-
+ iowa/tests/test_viewer_hud.gd | 33 +++++++++++++++++++++++++++++++++
+ 3 files changed, 45 insertions(+), 3 deletions(-)
+ create mode 100644 iowa/tests/test_viewer_hud.gd
+
+diff --git a/iowa/README.md b/iowa/README.md
+index 62264ca..3e34b9c 100644
+--- a/iowa/README.md
++++ b/iowa/README.md
+@@ -40,7 +40,9 @@ The first representation is USS Iowa (BB-61) on **28 December 1944**, the date o
+ | 16-inch/50 three-gun turret | 3 | One reusable scene resource; separate barbette foundation; one train axis and three independent gun-elevation pivots. |
+ | 5-inch/38 twin turret | 10 | One reusable scene; each station has its own foundation, train axis, and elevation axis. |
+ | 40 mm quad Bofors | 19 | One reusable scene; each station has its own foundation, train axis, and elevation axis. |
+-| 20 mm single Oerlikon | 52 | One reusable scene; each station has its own foundation, train axis, and elevation axis. |
++| 20 mm single Oerlikon | 26 | One reusable scene; each station has its own foundation, train axis, and elevation axis. |
++
++The table describes the current digital model (58 mounts total), not a dated inventory of the real ship. The standalone HUD derives its counts from the instantiated assembly.
+ 
+ The runtime ship hierarchy groups `Hull`, `Superstructure`, `MountFoundations`, and `Equipment`; the superstructure is split into bridge, platforms, mast, funnel, and after-tower modules. Every station marker records its host module, local position, interface name, source status, and confidence. Each weapon family has a reusable scene and a separate foundation with a named `WeaponSeat`; light-AA foundations are children of their station markers, so roof mounts continue to follow their host turret. The hierarchy is now inspectable, while most Hull, Superstructure, and Equipment geometry is still generated by `iowa_ship.gd` rather than reusable external scenes.
+ 
+@@ -50,4 +52,4 @@ The current weapon-module pass and close views are recorded in [weapon module pa
+ 
+ ## Visual scope
+ 
+-The current viewer uses neutral gray hull and structure, simple painted metal, a flat low-detail ocean, and low-poly part shapes to make connections and arrangement readable. It does not reproduce the Measure 32 camouflage, exact deck planking, rivets, welds, internal compartments, or production-level weapon mechanisms. No third-party 3D models, photographs, scanned plans, textures, or generated images are included in this project.
++The viewer uses neutral inspection lighting, an approximation of the Measure 32 camouflage, a flat low-detail ocean, and simplified part shapes to make the exterior readable. It does not reproduce an exact surveyed paint pattern, exact deck planking, rivets, welds, internal compartments, or production-level weapon mechanisms. No third-party 3D models, photographs, scanned plans, textures, or generated images are included in this project.
+diff --git a/iowa/scripts/iowa_viewer.gd b/iowa/scripts/iowa_viewer.gd
+index 04fe8a6..ca3d713 100644
+--- a/iowa/scripts/iowa_viewer.gd
++++ b/iowa/scripts/iowa_viewer.gd
+@@ -21,6 +21,8 @@ var hide_hud_on_capture: bool = false
+ var view_name: String = "overview"
+ var capture_path: String = ""
+ var refresh_timer: float = 0.0
++var mount_summary: String = ""
++var mount_total: int = 0
+ 
+ func _ready() -> void:
+ 	_build_environment()
+@@ -29,6 +31,11 @@ func _ready() -> void:
+ 	ship.name = "USS_Iowa_BB61_1944_12_28"
+ 	add_child(ship)
+ 	ship_simulation = ship.simulation
++	var counts: Dictionary = ship.get_weapon_counts()
++	mount_summary = "%d × 16-inch turrets   ·   %d × twin 5-inch mounts\n%d × quad 40 mm   ·   %d × single 20 mm" % [
++		counts["main_16in"], counts["secondary_5in"], counts["bofors_40mm"], counts["oerlikon_20mm"]
++	]
++	mount_total = ship.get_weapon_mounts().size()
+ 	_build_camera()
+ 	_build_hud()
+ 	_parse_user_arguments()
+@@ -320,7 +327,7 @@ func _update_hud() -> void:
+ 		selected_text = "%s   |   train %+.1f°   |   gun %d/%d %+.1f°" % [selected_mount.display_name, angles.x, selected_gun_index + 1, elevations.size(), gun_elevation]
+ 	var fps: int = int(roundf(Performance.get_monitor(Performance.TIME_FPS)))
+ 	var draw_calls: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+-	hud_label.text = "USS IOWA · BB-61\nConfiguration: 28 December 1944   |   View: %s\n\n270.4 m overall   ·   33.0 m beam   ·   11.3 m max draft\n3 × 16-inch turrets   ·   10 × twin 5-inch mounts\n19 × quad 40 mm   ·   52 × single 20 mm\n\nIndependent weapon mounts: %d\nSelected: %s\nRender: %d FPS · %d draw calls\nWeapon placement and display rates are estimates where noted in data and docs." % [heading_text, ship.get_weapon_mounts().size(), selected_text, fps, draw_calls]
++	hud_label.text = "USS IOWA · BB-61\nConfiguration: 28 December 1944   |   View: %s\n\n270.4 m overall   ·   33.0 m beam   ·   11.3 m max draft\nDigital model mounts:\n%s\n\nIndependent weapon mounts: %d\nSelected: %s\nRender: %d FPS · %d draw calls\nWeapon placement and display rates are estimates where noted in data and docs." % [heading_text, mount_summary, mount_total, selected_text, fps, draw_calls]
+ 	status_label.text = "Drag: orbit / pan   Wheel: zoom   Tab: select mount   Q/E: select gun\nA/D: train   W/S: elevate selected gun   Space: pause   1–9: views   H: hide HUD"
+ 
+ func _capture_after_frame(path: String) -> void:
+diff --git a/iowa/tests/test_viewer_hud.gd b/iowa/tests/test_viewer_hud.gd
+new file mode 100644
+index 0000000..ffe9377
+--- /dev/null
++++ b/iowa/tests/test_viewer_hud.gd
+@@ -0,0 +1,33 @@
++extends SceneTree
++## Check the standalone scene, not the literal source of the label.
++
++const VIEWER: PackedScene = preload("res://scenes/iowa_viewer.tscn")
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++func _run() -> void:
++	var viewer: Node3D = VIEWER.instantiate() as Node3D
++	root.add_child(viewer)
++	var ship: IowaShip = viewer.get("ship") as IowaShip
++	var label: Label = viewer.get_node_or_null("InspectionHUD/InfoPanel/ModelStatus") as Label
++	if ship == null or label == null:
++		push_error("Standalone Iowa ship or HUD did not load")
++		quit(1)
++		return
++	var counts: Dictionary = ship.get_weapon_counts()
++	var phrases: PackedStringArray = [
++		"Digital model mounts:",
++		"%d × 16-inch turrets" % counts["main_16in"],
++		"%d × twin 5-inch mounts" % counts["secondary_5in"],
++		"%d × quad 40 mm" % counts["bofors_40mm"],
++		"%d × single 20 mm" % counts["oerlikon_20mm"],
++		"Independent weapon mounts: %d" % ship.get_weapon_mounts().size()
++	]
++	for phrase: String in phrases:
++		if not label.text.contains(phrase):
++			push_error("Missing live Iowa readout: " + phrase)
++			quit(1)
++			return
++	print("IOWA_VIEWER_HUD passed")
++	quit(0)
+-- 
+2.56.1
+
+
+From 26a381823f9f997dbefe3f83f495399a3acd1eb1 Mon Sep 17 00:00:00 2001
+From: Dot <dot@local.invalid>
+Date: Thu, 26 Nov 2026 15:08:43 -0800
+Subject: [PATCH 2/3] =?UTF-8?q?=E8=A1=A5=E5=85=85=20SB2C=20=E4=B8=89?=
+ =?UTF-8?q?=E8=A7=86=E6=A1=A3=E6=A1=88=E4=B8=8E=20Godot=20=E5=B0=BA?=
+ =?UTF-8?q?=E5=AF=B8=E5=A4=8D=E6=A0=B8?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ docs/references/bombers/sb2c/README.md | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/docs/references/bombers/sb2c/README.md b/docs/references/bombers/sb2c/README.md
+index 6a3fba6..f125964 100644
+--- a/docs/references/bombers/sb2c/README.md
++++ b/docs/references/bombers/sb2c/README.md
+@@ -58,3 +58,13 @@
+ 模型尺寸采用长 11.049 m、翼展 15.164 m；机高 4.496 m 参考同系列 -5 资料并标为估值，不宣称是 SB2C-4 的测绘值。HVAR 与 500 lb 炸弹是可视化示例挂载；其站位/数量没有作为 SB2C-4 的标准作战载荷断言。驾驶舱内部、炮架、翼型厚度、面板线和活动减速板的安装位置包含照片估算。
+ 
+ 原资料检索日期：2026-11-05；精选原图复看、实机公开预览补充与模型准入更新：2026-11-11。同子型实机严格正前、正投影俯视与精确枪架/尾轮尺寸仍缺，不用 AI 风格图补作史实。
++
++## 2026-11-26 补充复核：有尺度的近型三视图
++
++[NACA-RM-L7D04，NASA NTRS](https://ntrs.nasa.gov/citations/20050019399)，PDF 第 14 页图 1。已实际查看原始扫描页，确认是 1947 年风洞研究的 **SB2C-4E**，不能当成所有 SB2C-4 的制造图。用它交叉核对共通的大形，与 Wright State 的同子型侧照和原有 Godot 三视图分别对看。
++
++- 图 1 翼展 49 ft 8⅝ in（约 15.15 m），Godot 现有飞行及三点停放网格均为 15.164 m。水平尾翼跨度约 5.80 m，模型相应两片水平安定面为 5.86 m。未发现据此整体放大、缩小或改尾展的理由。
++- 现有可见网格：水平收轮飞行高 4.0699 m（最低是桨尖）；独立检视三点停放高 4.4648 m。图 1 侧视同时使用竖向标注和倾斜基准线，并且显示放轮，不能用它直接替换飞行包围盒高度，也不能反证旧 4.496 m 是精确史料。
++- 俯视翼尖附近的前缘轮廓与图 1 存在肉眼可见差异：档案的前缘较直，当前模型的外翼前缘后收明显。以 Godot 实际飞行翼面量测，距中心 1.0 m 与 6.7 m 的前缘，后者约后移 1.22 m。先标为待修候选；修改前用同子型前上方影像或已确认共通外翼的资料交叉确认，并在改后逐项验证副翼连续、表面标识不脱离、现有装配仍对齐。此轮不动几何或飞行逻辑。
++
++原有 SB2C 准入脚本在 Godot 4.7.2 重跑通过；对照图取自仓库冻结的 Godot 多视角记录，不是本次新截帧。
+-- 
+2.56.1
+
+
+From a6599c06e2f00b5d1e757f6c733f74182c081cc8 Mon Sep 17 00:00:00 2001
+From: dot <dot@users.noreply.github.com>
+Date: Thu, 26 Nov 2026 16:43:12 -0800
+Subject: [PATCH 3/3] =?UTF-8?q?=E4=BF=AE=E5=A4=8D=E6=B2=83=E8=8E=B1?=
+ =?UTF-8?q?=E8=89=BE=E6=BC=94=E7=A4=BA=E9=93=BA=E9=9D=A2=E6=8B=BC=E6=8E=A5?=
+ =?UTF-8?q?=E4=B8=8E=E8=BF=9C=E6=99=AF=E6=B7=B1=E5=BA=A6=E7=B2=BE=E5=BA=A6?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ island_airfield/README.md                     | 11 ++-
+ island_airfield/docs/historical_basis.md      |  6 ++
+ island_airfield/scripts/airfield_demo.gd      |  9 +-
+ island_airfield/scripts/woleai_environment.gd | 29 ++++--
+ .../tests/test_surface_geometry.gd            | 94 +++++++++++++++++++
+ .../tests/test_surface_geometry.gd.uid        |  1 +
+ 6 files changed, 141 insertions(+), 9 deletions(-)
+ create mode 100644 island_airfield/tests/test_surface_geometry.gd
+ create mode 100644 island_airfield/tests/test_surface_geometry.gd.uid
+
+diff --git a/island_airfield/README.md b/island_airfield/README.md
+index 9596f6a..7e20fc5 100644
+--- a/island_airfield/README.md
++++ b/island_airfield/README.md
+@@ -1,6 +1,6 @@
+ # 沃莱艾环礁机场场景
+ 
+-独立 Godot 项目，主场景为 1944 年沃莱艾环礁法拉拉普岛日军机场。场景以米和秒组织，Compatibility 渲染器运行；不依赖根目录主场景或共享项目设置。
++独立 Godot 项目，主场景为 1944 年沃莱艾环礁法拉拉普岛日军机场的概略演示，并非按某一期档案逐点复原。场景以米和秒组织，Compatibility 渲染器运行；不依赖根目录主场景或共享项目设置。
+ 
+ ## 启动
+ 
+@@ -43,3 +43,12 @@ python3 -m http.server 8008 --directory island_airfield
+ - `docs/historical_basis.md`：装备、尺度、资料来源和场景推定。
+ - `screenshots/`：Godot Compatibility 渲染器实机截图。
+ 
++
++## 表面几何回归
++
++```sh
++godot --headless --path island_airfield --editor --import --quit
++godot --headless --path island_airfield --fixed-fps 60 --script res://tests/test_surface_geometry.gd
++```
++
++检查铺面拼边、地形遮挡、默认镜头的 24 位深度预算和完整返场信号，不代替实际截图验收。
+diff --git a/island_airfield/docs/historical_basis.md b/island_airfield/docs/historical_basis.md
+index 742fc4e..9f936ef 100644
+--- a/island_airfield/docs/historical_basis.md
++++ b/island_airfield/docs/historical_basis.md
+@@ -40,3 +40,9 @@
+ 11. [CINCPAC-CINCPOA Bulletin SS-45 (1945)：25 mm Automatic Cannon Model 96](https://www.bulletpicker.com/pdf/CINCPAC-CINCPOA-Bulletin-55-45.pdf) — 58.5 英寸炮管、箱式弹匣和液压弹簧复进系统。
+ 12. [Australian War Memorial：25 mm Type 96 Triple Mount Anti-Aircraft Gun](https://www.awm.gov.au/collection/C238576) — 保存实物照片与炮架细节，可对照炮管冷却环、炮手座椅和转台构造。
+ 
++
++## 1944 年调查复核与本轮修订
++
++[1944 年 JICPOA 沃莱艾调查原件](https://upload.wikimedia.org/wikipedia/commons/f/ff/NDL4009823_No._36-44%2C_10_March_1944%2C_supplement_to_above%2C_Woleai_target_survey._Report_No._11-b%288%29%2C_USSBS_Index_Section_6.pdf) 的 PDF 第 2–4 页包含平面示意、4 月空照拼图和文字。该版记录的**完工硬面**主跑道约 930 × 91 m，走向 048°/228°；东侧滑行道约 526 × 46 m，大致南北向，与主跑道不平行。另见东西向在建条带，不应画成第二条已完成硬面。北侧宽、南侧收尖的岸线也不同于现有椭圆示意。这里比较的是当期记录与游戏大形，不据此断言整个 1944 年布局相同。
++
++当前入口仍为**可运行的概略演示**，没有用新档案尺寸替换旧 1,000 × 58 m 主跑道或 625 × 16 m 滑行硬面，也未改岸线或路线。本轮修正确认存在的几何交叠与遮挡：两条联络道硬面边界贴合跑道和滑行道，硬面统一为 3.72 m；机坪联络道与中央机坪拼边，两处停机坪下的地形留出铺面余量。远景镜头按离地和缩放距离动态调整近裁面，改善 Compatibility 透视深度精度；近地和近景维持 0.12 m。图像表现仍需在有渲染器的窗口复查。脚本 `tests/test_surface_geometry.gd` 能复查实际网格、默认镜头深度预算，并等待原演示完整返场。
+diff --git a/island_airfield/scripts/airfield_demo.gd b/island_airfield/scripts/airfield_demo.gd
+index 7adbc15..9bf99d0 100644
+--- a/island_airfield/scripts/airfield_demo.gd
++++ b/island_airfield/scripts/airfield_demo.gd
+@@ -190,7 +190,7 @@ func _build_hud() -> void:
+ 	info_panel.add_child(column)
+ 	var title := _make_label("沃莱艾环礁 · 法拉拉普岛", 25, Color("f0eadb"))
+ 	column.add_child(title)
+-	column.add_child(_make_label("日军机场展示  /  1944 年  /  海拔约 3.5 m", 15, Color("c7cfbf")))
++	column.add_child(_make_label("1944 年机场 · 概略布局  /  海拔约 3.5 m", 15, Color("c7cfbf")))
+ 	column.add_child(_make_label("跑道 1,000 × 100 m 清障带  ·  滑行道 625 m  ·  1:1 米制", 15, Color("c7cfbf")))
+ 	var divider := HSeparator.new()
+ 	column.add_child(divider)
+@@ -298,12 +298,19 @@ func _update_camera(delta: float, snap: bool = false) -> void:
+ 			var ease: float = 1.0 - exp(-delta * 4.0)
+ 			camera.global_position = camera.global_position.lerp(desired_position, ease)
+ 		camera.look_at(aircraft_target + sortie.aircraft.global_basis.z * -28.0, Vector3.UP)
++		camera.near = 0.12
+ 		return
+ 
+ 	var direction := Vector3(sin(_camera_yaw) * cos(_camera_pitch), sin(_camera_pitch), cos(_camera_yaw) * cos(_camera_pitch))
+ 	var desired := _camera_target + direction * _camera_distance
+ 	camera.global_position = desired
+ 	camera.look_at(_camera_target, Vector3.UP)
++	# Compatibility depth is sensitive to a 12 cm near plane at island scale.
++	# Keep it for close views and zoom/pan near the ground; recover depth
++	# precision only when the overview/runway camera has vertical clearance.
++	camera.near = 0.12
++	if _camera_mode == "overview" or _camera_mode == "runway":
++		camera.near = clampf(minf(_camera_distance * 0.025, (desired.y - 60.0) * 0.25), 0.12, 40.0)
+ 
+ 
+ func _on_telemetry_updated(phase_name: String, speed: float, altitude: float, elapsed: float) -> void:
+diff --git a/island_airfield/scripts/woleai_environment.gd b/island_airfield/scripts/woleai_environment.gd
+index c5210cc..bfd7abf 100644
+--- a/island_airfield/scripts/woleai_environment.gd
++++ b/island_airfield/scripts/woleai_environment.gd
+@@ -158,6 +158,12 @@ func _is_flat_airfield_surface(x: float, z: float) -> bool:
+ 		return true
+ 	if absf(x + 273.0) < 150.0 and absf(z - 82.0) < 132.0:
+ 		return true
++	# Keep the connector and dispersal stands clear of adjacent terrain
++	# vertices too: the triangulated ground has 12.5–12.9 m spacing.
++	if absf(x + 397.75) < 34.0 and absf(z - 82.0) < 42.0:
++		return true
++	if absf(x - 175.0) < 51.0 and absf(absf(z) - 130.0) < 46.0:
++		return true
+ 	if absf(x + 430.0) < 35.0 and absf(z) < 220.0:
+ 		return true
+ 	if absf(x + 207.0) < 24.0 and absf(z + 182.0) < 24.0:
+@@ -213,6 +219,8 @@ func _build_vegetation() -> void:
+ 
+ 
+ func _inside_airfield_clearance(x: float, z: float) -> bool:
++	if absf(x - 175.0) < 44.0 and absf(absf(z) - 130.0) < 40.0:
++		return true
+ 	if absf(x) < 83.0 and absf(z) < 535.0:
+ 		return true
+ 	if absf(x + 103.0) < 38.0 and absf(z) < 355.0:
+@@ -329,15 +337,22 @@ func _build_runway_and_taxiways() -> void:
+ 			threshold_bars.append(Transform3D(Basis.IDENTITY, Vector3(x, field_y + 0.255, z)))
+ 	_add_box_multimesh("Runway threshold bars", Vector3(2.8, 0.04, 27.0), _white_material, threshold_bars)
+ 
+-	_add_box("Taxiway · 625 m cleared width envelope", Vector3(50.0, 0.12, 625.0), Vector3(-104.0, field_y + 0.12, 0.0), _sand_material)
+-	_add_box("Taxiway surface", Vector3(16.0, 0.08, 625.0), Vector3(-104.0, field_y + 0.22, 0.0), _concrete_material)
+-	_add_box("Taxiway connector north", Vector3(94.0, 0.12, 18.0), Vector3(-57.0, field_y + 0.12, -270.0), _sand_material)
+-	_add_box("Taxiway connector north surface", Vector3(94.0, 0.08, 14.0), Vector3(-57.0, field_y + 0.22, -270.0), _concrete_material)
+-	_add_box("Taxiway connector south", Vector3(94.0, 0.12, 18.0), Vector3(-57.0, field_y + 0.12, 260.0), _sand_material)
+-	_add_box("Taxiway connector south surface", Vector3(94.0, 0.08, 14.0), Vector3(-57.0, field_y + 0.22, 260.0), _concrete_material)
++	_add_box("Taxiway · 625 m cleared length envelope", Vector3(50.0, 0.12, 625.0), Vector3(-104.0, field_y + 0.12, 0.0), _sand_material)
++	_add_box("Taxiway surface", Vector3(16.0, 0.14, 625.0), Vector3(-104.0, field_y + 0.15, 0.0), _concrete_material)
++	# Share the paved edges at x=-96 and x=-29 rather than drawing two
++	# overlapping tops. Keep the same usable footprint and y=3.72 grade.
++	var connector_width_m: float = 67.0
++	var connector_x_m: float = -62.5
++	# The shoulder starts at the outer taxiway-clearance edge (x=-79).
++	var shoulder_width_m: float = 50.0
++	var shoulder_x_m: float = -54.0
++	_add_box("Taxiway connector north", Vector3(shoulder_width_m, 0.12, 18.0), Vector3(shoulder_x_m, field_y + 0.12, -270.0), _sand_material)
++	_add_box("Taxiway connector north surface", Vector3(connector_width_m, 0.14, 14.0), Vector3(connector_x_m, field_y + 0.15, -270.0), _concrete_material)
++	_add_box("Taxiway connector south", Vector3(shoulder_width_m, 0.12, 18.0), Vector3(shoulder_x_m, field_y + 0.12, 260.0), _sand_material)
++	_add_box("Taxiway connector south surface", Vector3(connector_width_m, 0.14, 14.0), Vector3(connector_x_m, field_y + 0.15, 260.0), _concrete_material)
+ 	_add_box("Aircraft dispersal apron · coral", Vector3(270.0, 0.2, 235.0), Vector3(-273.0, field_y - 0.02, 82.0), _sand_material)
+ 	_add_box("Aircraft dispersal apron · central hardstand", Vector3(210.0, 0.12, 176.0), Vector3(-273.0, field_y + 0.14, 82.0), _concrete_material)
+-	_add_box("Hangar apron connector", Vector3(115.0, 0.1, 55.0), Vector3(-360.0, field_y + 0.13, 82.0), _concrete_material)
++	_add_box("Hangar apron connector", Vector3(39.5, 0.12, 55.0), Vector3(-397.75, field_y + 0.14, 82.0), _concrete_material)
+ 
+ 	var stand_material := _material(Color("777667"), 0.92)
+ 	_add_box("North dispersal stand", Vector3(74.0, 0.12, 65.0), Vector3(175.0, field_y + 0.03, -130.0), stand_material)
+diff --git a/island_airfield/tests/test_surface_geometry.gd b/island_airfield/tests/test_surface_geometry.gd
+new file mode 100644
+index 0000000..66b9d92
+--- /dev/null
++++ b/island_airfield/tests/test_surface_geometry.gd
+@@ -0,0 +1,94 @@
++extends SceneTree
++
++var _failures: int = 0
++
++
++func _initialize() -> void:
++	call_deferred("_run")
++
++
++func _expect(condition: bool, description: String) -> void:
++	if not condition:
++		printerr("FAIL: ", description)
++		_failures += 1
++
++
++func _run() -> void:
++	var demo := (load("res://scenes/woleai_1944.tscn") as PackedScene).instantiate()
++	root.add_child(demo)
++	var field := demo.get("airfield_geometry") as Node3D
++	var land := field.get_node("Falalap · coral island terrain") as MeshInstance3D
++	var vertices: PackedVector3Array = land.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
++	var runway := _bounds(field, "Runway · hard-packed coral")
++	var taxiway := _bounds(field, "Taxiway surface")
++	_expect(Vector2(runway.size.x, runway.size.z).is_equal_approx(Vector2(58, 1000)), "runway footprint")
++	_expect(Vector2(taxiway.size.x, taxiway.size.z).is_equal_approx(Vector2(16, 625)), "taxiway footprint")
++	for suffix: String in ["north", "south"]:
++		var spur := _bounds(field, "Taxiway connector %s surface" % suffix)
++		_expect(is_equal_approx(spur.position.x, taxiway.end.x), "taxiway seam " + suffix)
++		_expect(is_equal_approx(spur.end.x, runway.position.x), "runway seam " + suffix)
++		_expect(is_equal_approx(spur.end.y, 3.72) and is_equal_approx(taxiway.end.y, runway.end.y), "common surface grade " + suffix)
++		var shoulder := _bounds(field, "Taxiway connector " + suffix)
++		var cleared := _bounds(field, "Taxiway · 625 m cleared length envelope", "Taxiway · 625 m cleared width envelope")
++		_expect(is_equal_approx(shoulder.position.x, cleared.end.x), "no coplanar shoulder overlap " + suffix)
++	var apron := _bounds(field, "Aircraft dispersal apron · central hardstand")
++	var apron_spur := _bounds(field, "Hangar apron connector")
++	_expect(is_equal_approx(apron_spur.end.x, apron.position.x) and is_equal_approx(apron_spur.end.y, apron.end.y), "flush non-overlapping apron seam")
++	for plate_name: String in ["North dispersal stand", "South dispersal stand", "Hangar apron connector"]:
++		var plate := _bounds(field, plate_name)
++		var max_ground: float = -INF
++		var max_interior: float = -INF
++		# A triangle touching a footprint can only draw from its adjacent grid vertices.
++		for point: Vector3 in vertices:
++			if point.x >= plate.position.x - 12.5 and point.x <= plate.end.x + 12.5 and point.z >= plate.position.z - 13.0 and point.z <= plate.end.z + 13.0:
++				max_ground = maxf(max_ground, point.y)
++			if point.x >= plate.position.x and point.x <= plate.end.x and point.z >= plate.position.z and point.z <= plate.end.z:
++				max_interior = maxf(max_interior, point.y)
++		print("SURFACE | %s | top %.3f m | highest inside %.3f m | highest nearby %.3f m" % [plate_name, plate.end.y, max_interior, max_ground])
++		_expect(is_finite(max_ground) and plate.end.y - max_ground >= 0.07, "terrain does not intersect " + plate_name)
++	var camera := demo.get("camera") as Camera3D
++	for mode: String in ["overview", "runway"]:
++		demo.call("_set_camera_mode", mode)
++		var forward: Vector3 = -camera.global_basis.z
++		var closest_depth_steps: float = INF
++		for x: float in [-29.0, 29.0]:
++			for z: float in [-500.0, 500.0]:
++				var deck: Vector3 = Vector3(x, runway.end.y, z)
++				var below: Vector3 = deck - Vector3.UP * 0.14
++				var depth: float = (deck - camera.global_position).dot(forward)
++				var below_depth: float = (below - camera.global_position).dot(forward)
++				if depth <= camera.near:
++					continue
++				var steps: float = absf(1.0 / depth - 1.0 / below_depth) * camera.far * camera.near / (camera.far - camera.near) * 16777215.0
++				closest_depth_steps = minf(steps, closest_depth_steps)
++		print("CAMERA | %s | near %.3f m | minimum 24-bit depth separation %.2f steps" % [mode, camera.near, closest_depth_steps])
++		_expect(is_finite(closest_depth_steps) and closest_depth_steps >= 2.0, "default broad view resolves paved surface depth: " + mode)
++	for mode: String in ["aircraft", "antiaircraft", "machinegun", "comparison"]:
++		demo.call("_set_camera_mode", mode)
++		_expect(is_equal_approx(camera.near, 0.12), "close-up clipping plane unchanged: " + mode)
++	demo.call("_set_camera_mode", "overview")
++	demo.set("_camera_target", Vector3.ZERO)
++	demo.set("_camera_distance", 4.0)
++	demo.call("_update_camera", 0.0, true)
++	_expect(is_equal_approx(camera.near, 0.12), "overview zoom near ground restores close plane")
++	if _failures:
++		quit(1)
++		return
++	demo.call("_set_camera_mode", "overview")
++	var sortie := demo.get("sortie") as AirfieldSortieController
++	sortie.playback_rate = 10.0
++	sortie.sortie_completed.connect(func() -> void:
++		_expect(sortie.phase == "返场停机" and absf(sortie.elapsed_seconds - 500.0) < 1.0, "existing route finishes unchanged")
++		print("SORTIE | %s | %.3f s" % [sortie.phase, sortie.elapsed_seconds])
++		quit(int(_failures > 0)))
++	create_timer(60.0).timeout.connect(func() -> void:
++		printerr("FAIL: timed out waiting for independent demo to finish")
++		quit(1))
++
++
++func _bounds(field: Node3D, node_name: String, previous_name: String = "") -> AABB:
++	var mesh := field.get_node_or_null(NodePath(node_name)) as MeshInstance3D
++	if mesh == null and not previous_name.is_empty():
++		mesh = field.get_node_or_null(NodePath(previous_name)) as MeshInstance3D
++	assert(mesh != null)
++	return mesh.transform * mesh.mesh.get_aabb()
+diff --git a/island_airfield/tests/test_surface_geometry.gd.uid b/island_airfield/tests/test_surface_geometry.gd.uid
+new file mode 100644
+index 0000000..353f927
+--- /dev/null
++++ b/island_airfield/tests/test_surface_geometry.gd.uid
+@@ -0,0 +1 @@
++uid://cmexkjkmntjrs
+-- 
+2.56.1
+

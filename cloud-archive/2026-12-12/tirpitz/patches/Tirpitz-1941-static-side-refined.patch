@@ -1,0 +1,788 @@
+From 52005c5922592f925260507096c6fc4b2bc976de Mon Sep 17 00:00:00 2001
+From: Dot <dot@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 23:23:41 -0800
+Subject: [PATCH 1/6] Refine Tirpitz trials funnel silhouette from archive
+ photo
+
+---
+ .../ships/de_tirpitz_1941/README.md           |  4 +++
+ .../ships/de_tirpitz_1941/tirpitz_exterior.gd | 35 +++++++++++++++----
+ 2 files changed, 33 insertions(+), 6 deletions(-)
+
+diff --git a/docs/references/ships/de_tirpitz_1941/README.md b/docs/references/ships/de_tirpitz_1941/README.md
+index 23cba06..3e53ca2 100644
+--- a/docs/references/ships/de_tirpitz_1941/README.md
++++ b/docs/references/ships/de_tirpitz_1941/README.md
+@@ -12,3 +12,7 @@
+ - 原有试航照 NH 59668 保留为版本基准；[NH 59655](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h59000/h59655.jpg) 为约 1941 年侧视，核对前后两高两低的静态轮廓。四处由本舰场景放置并复用既有德舰展厅资产；视觉位置为估算，不是实物测绘。没有运行时功能。
+ - [NH 59672 现行美国海军历史档案](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59672.html) 标为提尔皮茨、约 1940–41 年，而旧镜像印了俾斯麦。依现行编目作为次级外观依据，只取相对艉部的可见锚形，不声称拍于同一次试航。复用现有惰性锚具，不开真实孔洞。`tirpitz-stern-concept.jpg` 是由该图生成的外观草案，不是史证。
+ - `tirpitz-centerline-stern-godot.jpg` 为 Godot 实际截图。4 处静态件通过相邻包围盒检查，艉锚朝向与场景结构核验通过，船壳约 251.00 × 35.92 m（项目尺度）未改。侧舷细件及武装仍未定稿。
++
++## 试航版烟囱外轮廓复核
++
++重新读 NH 59655 的侧影：单烟囱帽在朝艏方向抬高，原场景画成平顶。本轮仅调整外壳、帽沿和深色顶盖之间的外观曲面；坡度为视觉估算。保持舰壳、舰桥、甲板、桅杆与其余场景不变。作废的 AI 装备图不作为任何点位依据。
+diff --git a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+index a574896..792d574 100644
+--- a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
++++ b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+@@ -209,12 +209,35 @@ func _funnel(label: String, z: float, base: float, height: float, radius: float,
+ 			Vector3(radius * 0.30, 0.40, radius * 0.42), _steel)
+ 	_pipe(label + " stool", Vector3(0.0, base + 0.29, z), 0.82,
+ 		radius * 1.13, radius * 1.08, extent, _upper)
+-	_pipe(label + " casing", Vector3(0.0, base + height * 0.5, z), height,
+-		radius, radius * 0.87, extent, _steel)
+-	_pipe(label + " rim support", Vector3(0.0, base + height - 0.21, z),
+-		0.62, radius * 0.89, radius * 0.99, extent * 1.02, _upper)
+-	_pipe(label + " dark cap", Vector3(0.0, base + height + lip_height * 0.38, z),
+-		lip_height, radius, radius * 0.88, extent * 1.03, _dark)
++	# NH 59655 shows the terminal silhouette rising toward the bow.
++	# These are cosmetic display proportions, not measured construction data.
++	var rim_y := base + height
++	_funnel_band(label + " casing", z, base - 0.04, rim_y - 0.32,
++		radius, radius * 0.87, extent, 0.0, -0.10, _steel)
++	_funnel_band(label + " rim support", z, rim_y - 0.35, rim_y + 0.21,
++		radius * 0.869, radius * 1.02, extent, -0.10, -0.10, _upper)
++	_funnel_band(label + " dark cap", z, rim_y + 0.19, rim_y + lip_height,
++		radius * 1.02, radius * 0.89, extent, -0.10, -0.24, _dark)
++
++
++func _funnel_band(label: String, z: float, bottom: float, top: float,
++		lower_radius: float, upper_radius: float, length_scale: float,
++		bottom_slope: float, top_slope: float, paint: Material) -> void:
++	var surface := SurfaceTool.new()
++	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
++	const SEGMENTS := 32
++	for index in range(SEGMENTS):
++		var a := Vector2.from_angle(TAU * index / SEGMENTS)
++		var b := Vector2.from_angle(TAU * (index + 1) / SEGMENTS)
++		var al := Vector3(a.x * lower_radius, bottom + a.y * lower_radius * length_scale * bottom_slope, a.y * lower_radius * length_scale)
++		var bl := Vector3(b.x * lower_radius, bottom + b.y * lower_radius * length_scale * bottom_slope, b.y * lower_radius * length_scale)
++		var at := Vector3(a.x * upper_radius, top + a.y * upper_radius * length_scale * top_slope, a.y * upper_radius * length_scale)
++		var bt := Vector3(b.x * upper_radius, top + b.y * upper_radius * length_scale * top_slope, b.y * upper_radius * length_scale)
++		_quad(surface, al, bl, bt, at, Vector3(a.x + b.x, 0.0, a.y + b.y))
++		_tri(surface, Vector3(0.0, bottom, 0.0), al, bl, Vector3.DOWN)
++		_tri(surface, Vector3(0.0, top, 0.0), at, bt, Vector3.UP)
++	surface.generate_normals()
++	_instance(label, surface.commit(), paint, Vector3(0.0, 0.0, z))
+ 
+ 
+ func _signal_mast(label: String, foot: Vector3, rise: float, yard: float, width: float, rake: float) -> void:
+-- 
+2.56.1
+
+
+From 75dd21229bd43ce7017f8c12519e950f7c331c48 Mon Sep 17 00:00:00 2001
+From: Dot <dot@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 23:33:29 -0800
+Subject: [PATCH 2/6] Refine Tirpitz trial-edition static upperworks
+
+---
+ .../ships/de_tirpitz_1941/README.md           |  4 ++
+ .../ships/de_tirpitz_1941/tirpitz_exterior.gd | 68 +++++++++++++++++++
+ 2 files changed, 72 insertions(+)
+
+diff --git a/docs/references/ships/de_tirpitz_1941/README.md b/docs/references/ships/de_tirpitz_1941/README.md
+index 3e53ca2..97c4211 100644
+--- a/docs/references/ships/de_tirpitz_1941/README.md
++++ b/docs/references/ships/de_tirpitz_1941/README.md
+@@ -16,3 +16,7 @@
+ ## 试航版烟囱外轮廓复核
+ 
+ 重新读 NH 59655 的侧影：单烟囱帽在朝艏方向抬高，原场景画成平顶。本轮仅调整外壳、帽沿和深色顶盖之间的外观曲面；坡度为视觉估算。保持舰壳、舰桥、甲板、桅杆与其余场景不变。作废的 AI 装备图不作为任何点位依据。
++
++## 上层建筑与系泊外观复核
++
++以 NH 59668 与 NH 59655 可见外轮廓完善舰桥顶层、阶梯式侧平台、收纳吊艇臂、后舱窗及系泊件。细节几何为游戏外观估算；背舷、防空炮和副炮没有逐座核实，不写作历史定稿。不更改舰壳、作战或碰撞系统。
+diff --git a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+index 792d574..43d4569 100644
+--- a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
++++ b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+@@ -133,6 +133,7 @@ func _build_tirpitz() -> void:
+ 		10.95, 3.04, 11.35, 1.42, _steel, 0.91)
+ 	_boats(10.5, roof, -3.1, 3.22, 9.66)
+ 	_boats(10.5, roof, 18.05, 2.9, 9.05)
++	_build_archival_upperwork(roof)
+ 
+ 
+ func _add_gallery_returns(p: Vector3, width: float, length: float) -> void:
+@@ -363,3 +364,70 @@ func _build_weather_rails() -> void:
+ 				_spar("Rail middle line", previous - Vector3.UP * height * 0.48,
+ 					top - Vector3.UP * height * 0.48, 0.10, _trim)
+ 			previous = top
++
++
++func _build_archival_upperwork(roof: float) -> void:
++	# Circa-1941 photos establish these silhouettes; local scale is illustrative.
++	_group = _layer("UpperworkDetails")
++	var crown := Vector3(0.0, roof + 21.38, -20.9)
++	_octagon("Bridge crown sill", crown + Vector3.UP * 0.22,
++		5.9, 0.44, 4.8, 0.83, _steel, 0.90)
++	_octagon("Bridge crown enclosure", crown + Vector3.UP * 1.06,
++		4.6, 1.42, 3.7, 0.75, _upper, 0.77)
++	_box("Bridge crown dark face", crown + Vector3(0.0, 1.37, -1.73),
++		Vector3(2.27, 0.40, 0.18), _glass)
++	_octagon("Bridge crown cap", crown + Vector3.UP * 1.85,
++		4.1, 0.29, 3.5, 0.81, _upper, 0.86)
++	for side: float in [-1.0, 1.0]:
++		for row: Vector2 in [Vector2(-31.4, 4.0), Vector2(-12.0, 6.1), Vector2(17.1, 3.0)]:
++			var p := Vector3(side * 9.2, roof + row.y, row.x)
++			_octagon("Upperwork side platform", p,
++				5.16, 0.43, 4.7, 0.84, _upper, 0.92)
++			_octagon("Stepped side casing", Vector3(side * 8.05, roof + row.y * 0.5 - 0.08, row.x),
++				4.28, row.y, 3.72, 0.65, _steel, 0.88)
++			for q: float in [-1.51, 0.0, 1.51]:
++				_spar("Platform stanchion", p + Vector3(side * 2.24, 0.21, q),
++					p + Vector3(side * 2.24, 1.01, q), 0.095, _trim)
++			_spar("Platform outer handrail", p + Vector3(side * 2.24, 1.01, -1.51),
++				p + Vector3(side * 2.24, 1.01, 1.51), 0.105, _trim)
++
++		# The prominent diagonal booms are unmistakable on the early photos.
++		var foot := Vector3(side * 7.45, roof + 0.05, 11.8)
++		_pipe("Boat crane base", foot + Vector3.UP * 0.22,
++			0.52, 1.55, 1.49, 0.96, _upper)
++		_pipe("Boat crane pedestal", foot + Vector3.UP * 1.59,
++			2.55, 1.20, 0.98, 1.0, _steel)
++		var low := foot + Vector3(0.0, 3.0, -0.7)
++		var high := Vector3(side * 13.0, roof + 13.15, -10.1)
++		_spar("Stowed crane boom lower edge", low, high, 0.33, _steel)
++		_spar("Stowed crane boom upper edge", low + Vector3.UP * 0.85,
++			high + Vector3.UP * 0.24, 0.32, _trim)
++		for i: int in range(5):
++			var a := float(i) / 5.0
++			var b := float(i + 1) / 5.0
++			_spar("Crane boom lattice", low.lerp(high, a),
++				(low + Vector3.UP * 0.85).lerp(high + Vector3.UP * 0.24, b), 0.14, _steel)
++
++	_group = _layer("AftDeckDetail")
++	var aft := Vector3(0.0, roof + 2.90, 28.1)
++	_octagon("Aft navigation cabin roof", aft,
++		11.25, 0.31, 11.61, 1.3, _upper, 0.99)
++	for side: float in [-1.0, 1.0]:
++		_box("Aft cabin side lights", aft + Vector3(side * 5.44, -0.74, -0.30),
++			Vector3(0.14, 0.50, 4.50), _glass)
++		for offset: float in [-1.55, -0.52, 0.52, 1.55]:
++			_box("Aft cabin window mullion", aft + Vector3(side * 5.54, -0.74, offset - 0.30),
++				Vector3(0.09, 0.59, 0.14), _trim)
++		var p := Vector3(side * 7.4, roof - 0.07, 31.4)
++		_octagon("Aft side locker", p + Vector3.UP * 0.67,
++			2.52, 1.34, 2.10, 0.32, _steel, 0.92)
++		_octagon("Aft side locker lid", p + Vector3.UP * 1.40,
++			2.43, 0.23, 2.02, 0.31, _upper, 0.96)
++		for z: float in [-92.0, 94.0, 111.0]:
++			var x: float = side * absf(_section_at(z, side)[5].x) * 0.69
++			var on_deck := Vector3(x, _deck_height(z), z)
++			_box("Mooring fairlead bed", on_deck + Vector3.UP * 0.17,
++				Vector3(1.25, 0.37, 1.66), _steel)
++			for off: float in [-0.43, 0.43]:
++				_pipe("Mooring fairlead horn", on_deck + Vector3(0.0, 0.51, off),
++					0.57, 0.31, 0.29, 0.9, _trim)
+-- 
+2.56.1
+
+
+From f667f01f8771640b6db4c4c33665f6b3bde5d513 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 04:53:32 -0800
+Subject: [PATCH 3/6] Close Tirpitz weather rails around the stern deck
+
+---
+ .../ships/de_tirpitz_1941/README.md           |  7 ++-
+ .../ships/de_tirpitz_1941/tirpitz_exterior.gd | 28 ++++++++++
+ tools/tirpitz_exterior/verify_stern_rail.gd   | 54 +++++++++++++++++++
+ 3 files changed, 88 insertions(+), 1 deletion(-)
+ create mode 100644 tools/tirpitz_exterior/verify_stern_rail.gd
+
+diff --git a/docs/references/ships/de_tirpitz_1941/README.md b/docs/references/ships/de_tirpitz_1941/README.md
+index 97c4211..00d65d3 100644
+--- a/docs/references/ships/de_tirpitz_1941/README.md
++++ b/docs/references/ships/de_tirpitz_1941/README.md
+@@ -3,7 +3,7 @@
+ 恢复 118 艘原始外观归档的提尔皮茨专属场景及上层建筑。沿用原有舰级船壳基线，不用俾斯麦号场景改名。以本舰试航照核对上扬舰艏、两层前伸舰桥、单烟囱与后方高桅的相对顺序；补齐两层舰桥栏杆的侧向收尾，保持两层宽度和高度错落。
+ 
+ - 主证：[NH 59668 档案页](https://www.history.navy.mil/content/history/nhhc/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59668.html)及[图像镜像](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h59000/h59668.jpg)，档案标注约 1941 年 3 月试航，左艏斜照。画面不能独立确认背舷、艉甲板细件或真正顶视比例。
+-- `tirpitz-ai-three-view.jpg` 从本舰照片生成，只用作外轮廓与舰桥体量参照。舰艉收束和俯视甲板装备有推定，部分装备跨视图不一致；未用于配置或定尺寸。
++- `tirpitz-ai-three-view.jpg` 为已作废的外观草图。舰艉收束和俯视甲板装备有推定，部分装备跨视图不一致；不再作为建模或验收依据。
+ - `tirpitz-godot-review.jpg` 是同一模型的四个实拍角度。本轮交付原版静态船体和上层建筑，未装甲板武器或增加任何作战机制，背舷和后甲板附件不作历史定稿。
+ - Godot 4.7.2：425 个有效网格，船壳模型包围 251.00 × 35.92 m（项目尺度）；连续甲板、主要建筑落座、两层舰桥平台与德国分组通过。展厅 50/50 加载，全展厅 1,523 项检查，0 错误。历史长度资料覆盖率与通过加载分开统计。
+ 
+@@ -20,3 +20,8 @@
+ ## 上层建筑与系泊外观复核
+ 
+ 以 NH 59668 与 NH 59655 可见外轮廓完善舰桥顶层、阶梯式侧平台、收纳吊艇臂、后舱窗及系泊件。细节几何为游戏外观估算；背舷、防空炮和副炮没有逐座核实，不写作历史定稿。不更改舰壳、作战或碰撞系统。
++
++
++## 艉端甲板收边
++
++以 NH 59655 核对艉端较低、沿甲板线收束的侧影。原展厅模型两边舷栏止于同一横截面，船尾留有截断。沿本舰现有甲板曲线做细栏杆回接，在艉端形成连续轮廓，保留原艉锚、甲板和舰体外壳。左右各段小件间距为游戏外观估算；NH 59655 不是正俯视照片，NH 59672 的新旧编目不一致，均不足以确定 1941 年 3 月精确栏杆布置。未用姊妹舰或作废 AI 图补写不可见装备。
+diff --git a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+index 43d4569..e7330dd 100644
+--- a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
++++ b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+@@ -38,6 +38,7 @@ func _ready() -> void:
+ 	_build_tirpitz()
+ 	_build_weather_fittings()
+ 	_build_weather_rails()
++	_build_stern_rail_return()
+ 	_build_centerline_displays()
+ 	_build_stern_fitting()
+ 
+@@ -366,6 +367,33 @@ func _build_weather_rails() -> void:
+ 			previous = top
+ 
+ 
++func _build_stern_rail_return() -> void:
++	# Continue the existing weather rail around the tapering deck edge.
++	# The photograph resolves the low silhouette, not the spacing of posts.
++	_group = _layer("SternRailReturn")
++	var start: float = _half_length() * 0.968
++	var height := 1.02
++	var points := PackedVector3Array()
++	for side: float in [-1.0, 1.0]:
++		var side_points := PackedVector3Array()
++		for z: float in [start, 122.75, 124.3, 125.05]:
++			var p: Vector3 = _section_at(z, side)[5]
++			p.x -= side * 0.25
++			side_points.append(p)
++		if side > 0.0:
++			side_points.reverse()
++		points.append_array(side_points)
++	var top := Vector3.UP * height
++	var middle := Vector3.UP * height * 0.52
++	for index: int in range(1, points.size()):
++		var a: Vector3 = points[index - 1]
++		var b: Vector3 = points[index]
++		_spar("Stern upper rail return", a + top, b + top, 0.14, _trim)
++		_spar("Stern middle rail return", a + middle, b + middle, 0.10, _trim)
++		if index < points.size() - 1:
++			_spar("Stern seated rail post", b - Vector3.UP * 0.13, b + top, 0.13, _trim)
++
++
+ func _build_archival_upperwork(roof: float) -> void:
+ 	# Circa-1941 photos establish these silhouettes; local scale is illustrative.
+ 	_group = _layer("UpperworkDetails")
+diff --git a/tools/tirpitz_exterior/verify_stern_rail.gd b/tools/tirpitz_exterior/verify_stern_rail.gd
+new file mode 100644
+index 0000000..11d4259
+--- /dev/null
++++ b/tools/tirpitz_exterior/verify_stern_rail.gd
+@@ -0,0 +1,54 @@
++extends SceneTree
++
++const SHIP := preload("res://scenes/ships/de_tirpitz_1941/tirpitz_1941.tscn")
++
++func _initialize() -> void:
++	call_deferred("_check")
++
++func _check() -> void:
++	var ship := SHIP.instantiate() as Node3D
++	root.add_child(ship)
++	await process_frame
++	var aft := ship.get_node("SternRailReturn") as Node3D
++	var upper: Array[MeshInstance3D] = []
++	var middle: Array[MeshInstance3D] = []
++	var posts := 0
++	for part: MeshInstance3D in aft.get_children():
++		if str(part.name).begins_with("Stern upper rail return"):
++			upper.append(part)
++		elif str(part.name).begins_with("Stern middle rail return"):
++			middle.append(part)
++		elif str(part.name).begins_with("Stern seated rail post"):
++			var end := part.position.y - (part.mesh as BoxMesh).size.z * 0.5
++			var edge: Vector3 = ship._section_at(part.position.z, signf(part.position.x))[5]
++			if absf(edge.x) - absf(part.position.x) < 0.16 or absf(end - edge.y + 0.13) > 0.001:
++				return _fail("post beyond deck edge or not seated")
++			posts += 1
++	if upper.size() != 7 or middle.size() != 7 or posts != 6:
++		return _fail("missing components")
++	for run: Array[MeshInstance3D] in [upper, middle]:
++		for i in range(run.size() - 1):
++			if not _end(run[i], 1.0).is_equal_approx(_end(run[i + 1], -1.0)):
++				return _fail("disconnected segments")
++		if _end(run[0], -1.0).z < 121.0 or _end(run[-1], 1.0).z > 122.0:
++			return _fail("rail does not terminate at weather rail")
++		for side: float in [-1.0, 1.0]:
++			var terminal: Vector3 = _end(run[0], -1.0) if side < 0.0 else _end(run[-1], 1.0)
++			var found := false
++			for previous: MeshInstance3D in ship.get_node("WeatherRails").get_children():
++				if not str(previous.name).begins_with("Rail handline" if run == upper else "Rail middle line"):
++					continue
++				if _end(previous, 1.0).is_equal_approx(terminal):
++					found = true
++					break
++			if not found:
++				return _fail("no shared terminal with existing weather rail")
++	print("TIRPITZ_STERN_RAIL_OK rails=14 posts=6")
++	quit()
++
++func _end(part: MeshInstance3D, side: float) -> Vector3:
++	return part.position + part.basis.z * ((part.mesh as BoxMesh).size.z * 0.5 * side)
++
++func _fail(reason: String) -> void:
++	printerr("TIRPITZ_STERN_RAIL_FAILED: ", reason)
++	quit(1)
+-- 
+2.56.1
+
+
+From e349e05e5ddc09eac49fdceafa18a88ede34b072 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 05:11:23 -0800
+Subject: [PATCH 4/6] Restore Tirpitz trials bow staff from dated photographs
+
+---
+ .../ships/de_tirpitz_1941/README.md           | 10 +++++-
+ .../ships/de_tirpitz_1941/tirpitz_exterior.gd | 13 +++++++
+ tools/tirpitz_exterior/verify_bow_staff.gd    | 35 +++++++++++++++++++
+ 3 files changed, 57 insertions(+), 1 deletion(-)
+ create mode 100644 tools/tirpitz_exterior/verify_bow_staff.gd
+
+diff --git a/docs/references/ships/de_tirpitz_1941/README.md b/docs/references/ships/de_tirpitz_1941/README.md
+index 00d65d3..c595bd2 100644
+--- a/docs/references/ships/de_tirpitz_1941/README.md
++++ b/docs/references/ships/de_tirpitz_1941/README.md
+@@ -10,7 +10,7 @@
+ ## 中线与艉锚外观迭代
+ 
+ - 原有试航照 NH 59668 保留为版本基准；[NH 59655](https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/h59000/h59655.jpg) 为约 1941 年侧视，核对前后两高两低的静态轮廓。四处由本舰场景放置并复用既有德舰展厅资产；视觉位置为估算，不是实物测绘。没有运行时功能。
+-- [NH 59672 现行美国海军历史档案](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59672.html) 标为提尔皮茨、约 1940–41 年，而旧镜像印了俾斯麦。依现行编目作为次级外观依据，只取相对艉部的可见锚形，不声称拍于同一次试航。复用现有惰性锚具，不开真实孔洞。`tirpitz-stern-concept.jpg` 是由该图生成的外观草案，不是史证。
++- [NH 59672 现行美国海军历史档案](https://www.history.navy.mil/our-collections/photography/numerical-list-of-images/nhhc-series/nh-series/NH-59000/NH-59672.html) 标为提尔皮茨、约 1940–41 年，而旧镜像印了俾斯麦。因身份冲突，现不以该图作为本舰证据；保留原有惰性锚具，试航期确切状态待核。`tirpitz-stern-concept.jpg` 是由该图生成的外观草案，不是史证。
+ - `tirpitz-centerline-stern-godot.jpg` 为 Godot 实际截图。4 处静态件通过相邻包围盒检查，艉锚朝向与场景结构核验通过，船壳约 251.00 × 35.92 m（项目尺度）未改。侧舷细件及武装仍未定稿。
+ 
+ ## 试航版烟囱外轮廓复核
+@@ -25,3 +25,11 @@
+ ## 艉端甲板收边
+ 
+ 以 NH 59655 核对艉端较低、沿甲板线收束的侧影。原展厅模型两边舷栏止于同一横截面，船尾留有截断。沿本舰现有甲板曲线做细栏杆回接，在艉端形成连续轮廓，保留原艉锚、甲板和舰体外壳。左右各段小件间距为游戏外观估算；NH 59655 不是正俯视照片，NH 59672 的新旧编目不一致，均不足以确定 1941 年 3 月精确栏杆布置。未用姊妹舰或作废 AI 图补写不可见装备。
++
++
++## 试航前甲板旗杆与后续照片核对
++
++- 约 3 月的 NH 59668 左艏斜照中可见艏端细杆。根据可见轮廓补甲板中线旗杆和底座，仅作外观；高度和位置不作史料测绘数据。
++- [1941 年 4 月 26 日的试航靠泊照片](https://s3.eu-central-1.amazonaws.com/coverpubl-gnb/601404D/SP/ZS601404.pdf)（封面照片，第 5 页署名 Robert Gehringer 收藏）可交叉核对艏端细旗杆、栏杆及舰桥外轮廓。靠泊照片中的缆绳不直接照搬到航行外观。封面没有提供完整后甲板视角。
++- 德国联邦档案馆 1941 年 5 月：[Bild 134-C2584](https://bild.bundesarchiv.de/device_barch/dev1/2019/10-25/ef/a8/file77oruj9neyg9intyd5u.jpg)只用于舰端投影与桅杆轮廓对读；[Bild 134-C2585](https://bild.bundesarchiv.de/device_barch/dev2/2019/10-27/a4/27/file77pqrnp8iv91kawaula4.jpg)为近侧视，可比舰艏至艉线和上层建筑高低，不足以确认单件点位；[Bild 134-C2586](https://bild.bundesarchiv.de/device_barch/dev1/2019/10-25/7a/9f/file77ordnxernmu1039bfm.jpg)有遮挡，不补写未见细节。均为后续交叉资料，不回填到 3 月。
++- 目前没有同一时段清晰俯视原照；背舷、舷侧吊艇与艉部个别细件阵列继续待核。最终三视图应由同一已验收场景等比例输出，档案照片独立标注。
+diff --git a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+index e7330dd..b5522dc 100644
+--- a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
++++ b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+@@ -37,6 +37,7 @@ func _ready() -> void:
+ 	_build_portlights()
+ 	_build_tirpitz()
+ 	_build_weather_fittings()
++	_build_trials_bow_staff()
+ 	_build_weather_rails()
+ 	_build_stern_rail_return()
+ 	_build_centerline_displays()
+@@ -316,6 +317,18 @@ func _build_weather_fittings() -> void:
+ 		3.6 * scale_ratio, 0.55 * scale_ratio, 0.15, 0.40)
+ 
+ 
++func _build_trials_bow_staff() -> void:
++	# NH 59668 shows the slender foredeck staff in the trials silhouette.
++	# The 26 April photograph corroborates the form, not precise dimensions.
++	_group = _layer("TrialsBowStaff")
++	var z := -_half_length() + 3.3
++	var y := _deck_height(z)
++	_pipe("Bow staff socket", Vector3(0.0, y + 0.13, z),
++		0.45, 0.29, 0.25, 1.0, _steel)
++	_spar("Bow staff", Vector3(0.0, y + 0.17, z),
++		Vector3(0.0, y + 4.95, z + 0.11), 0.13, _trim)
++
++
+ func _section_at(z: float, side: float) -> PackedVector3Array:
+ 	var stations: Array[Vector4] = _stations()
+ 	for index: int in range(stations.size() - 1):
+diff --git a/tools/tirpitz_exterior/verify_bow_staff.gd b/tools/tirpitz_exterior/verify_bow_staff.gd
+new file mode 100644
+index 0000000..632ca04
+--- /dev/null
++++ b/tools/tirpitz_exterior/verify_bow_staff.gd
+@@ -0,0 +1,35 @@
++extends SceneTree
++
++const SHIP := preload("res://scenes/ships/de_tirpitz_1941/tirpitz_1941.tscn")
++
++func _initialize() -> void:
++	call_deferred("_check")
++
++func _check() -> void:
++	var ship := SHIP.instantiate() as Node3D
++	root.add_child(ship)
++	await process_frame
++	var layer := ship.get_node_or_null("TrialsBowStaff")
++	if layer == null:
++		return _fail("missing static staff layer")
++	var socket := layer.get_node_or_null("Bow staff socket") as MeshInstance3D
++	var staff := layer.get_node_or_null("Bow staff") as MeshInstance3D
++	if socket == null or staff == null or layer.get_child_count() != 2:
++		return _fail("missing decoration components")
++	var deck_y: float = ship._deck_height(socket.position.z)
++	var staff_end := staff.position - staff.basis.z * (staff.mesh as BoxMesh).size.z * 0.5
++	var bow: float = -ship._half_length()
++	if absf(socket.position.x) > .001 or socket.position.z <= bow or socket.position.z > bow + 5.0:
++		return _fail("socket is off center or beyond forward deck")
++	if socket.position.y - (socket.mesh as CylinderMesh).height * 0.5 > deck_y:
++		return _fail("socket floats above deck")
++	if staff_end.distance_to(socket.position) > .16:
++		return _fail("staff is disconnected from socket")
++	if staff.position.y <= staff_end.y or not is_finite(staff_end.y):
++		return _fail("invalid vertical staff")
++	print("TIRPITZ_BOW_STAFF_OK connected=2")
++	quit()
++
++func _fail(reason: String) -> void:
++	printerr("TIRPITZ_BOW_STAFF_FAILED: ", reason)
++	quit(1)
+-- 
+2.56.1
+
+
+From 89a7e86317102ade47f1415f7cd7c62d5840bc93 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 08:28:52 -0800
+Subject: [PATCH 5/6] Review Tirpitz side silhouettes with standalone static
+ displays
+
+---
+ .../de/centerline_twin_display.gd             |  4 ++-
+ .../shared_exterior/de/open_aa_display.gd     | 24 +++++++++++++
+ .../shared_exterior/de/open_aa_display.tscn   |  6 ++++
+ .../shared_exterior/de/side_twin_display.gd   | 13 +++++++
+ .../shared_exterior/de/side_twin_display.tscn |  6 ++++
+ .../ships/de_tirpitz_1941/README.md           |  6 ++++
+ .../ships/de_tirpitz_1941/tirpitz_exterior.gd | 15 ++++++++
+ .../tirpitz_exterior/verify_side_displays.gd  | 36 +++++++++++++++++++
+ 8 files changed, 109 insertions(+), 1 deletion(-)
+ create mode 100644 assets/naval/weapons/shared_exterior/de/open_aa_display.gd
+ create mode 100644 assets/naval/weapons/shared_exterior/de/open_aa_display.tscn
+ create mode 100644 assets/naval/weapons/shared_exterior/de/side_twin_display.gd
+ create mode 100644 assets/naval/weapons/shared_exterior/de/side_twin_display.tscn
+ create mode 100644 tools/tirpitz_exterior/verify_side_displays.gd
+
+diff --git a/assets/naval/weapons/shared_exterior/de/centerline_twin_display.gd b/assets/naval/weapons/shared_exterior/de/centerline_twin_display.gd
+index bb64de9..9dd70d0 100644
+--- a/assets/naval/weapons/shared_exterior/de/centerline_twin_display.gd
++++ b/assets/naval/weapons/shared_exterior/de/centerline_twin_display.gd
+@@ -19,7 +19,7 @@ func _paint(hex: String) -> StandardMaterial3D:
+ 	return material
+ 
+ func _shell(label: String, bottom: float, top: float, width: float, depth: float, cut: float,
+-		taper: float, material: StandardMaterial3D) -> void:
++		taper: float, material: StandardMaterial3D, flat_faces: bool = false) -> void:
+ 	var a := width * 0.5
+ 	var b := depth * 0.5
+ 	var section := PackedVector2Array([
+@@ -33,6 +33,8 @@ func _shell(label: String, bottom: float, top: float, width: float, depth: float
+ 		hi.append(Vector3(p.x * taper, top, p.y * taper))
+ 	var surface := SurfaceTool.new()
+ 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
++	if flat_faces:
++		surface.set_smooth_group(-1)
+ 	for i: int in range(lo.size()):
+ 		var j := (i + 1) % lo.size()
+ 		for p: Vector3 in [lo[i], lo[j], hi[j], lo[i], hi[j], hi[i],
+diff --git a/assets/naval/weapons/shared_exterior/de/open_aa_display.gd b/assets/naval/weapons/shared_exterior/de/open_aa_display.gd
+new file mode 100644
+index 0000000..32d2af5
+--- /dev/null
++++ b/assets/naval/weapons/shared_exterior/de/open_aa_display.gd
+@@ -0,0 +1,24 @@
++extends "res://assets/naval/weapons/shared_exterior/de/centerline_twin_display.gd"
++## Display-only generic open shield silhouette. Not a dated mount identification.
++
++func _ready() -> void:
++	var casing := _paint("#5d727f")
++	var edge := _paint("#788b95")
++	var shade := _paint("#344751")
++	_shell("Low stand", 0.0, 0.24, 1.90, 1.85, 0.35, 1.0, shade, true)
++	_shell("Central solid plinth", 0.22, 0.93, 1.20, 1.34, 0.28, 0.82, casing, true)
++	_slab("Front shield", Vector3(0, 0.99, -0.56), Vector3(1.59, 0.87, 0.16), edge)
++	for side: float in [-1.0, 1.0]:
++		_slab("Short side return", Vector3(side * 0.71, 0.83, -0.27), Vector3(0.13, 0.63, 0.63), casing)
++		_rod("Solid silhouette detail", Vector3(side * 0.27, 1.25, -0.48),
++			Vector3(side * 0.27, 1.60, -1.92), 0.10, 0.065, casing)
++
++func _slab(label: String, p: Vector3, dimensions: Vector3, paint: Material) -> void:
++	var mesh := BoxMesh.new()
++	mesh.size = dimensions
++	var part := MeshInstance3D.new()
++	part.name = label
++	part.mesh = mesh
++	part.position = p
++	part.material_override = paint
++	add_child(part)
+diff --git a/assets/naval/weapons/shared_exterior/de/open_aa_display.tscn b/assets/naval/weapons/shared_exterior/de/open_aa_display.tscn
+new file mode 100644
+index 0000000..b718351
+--- /dev/null
++++ b/assets/naval/weapons/shared_exterior/de/open_aa_display.tscn
+@@ -0,0 +1,6 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://assets/naval/weapons/shared_exterior/de/open_aa_display.gd" id="1"]
++
++[node name="ExteriorDisplay" type="Node3D"]
++script = ExtResource("1")
+diff --git a/assets/naval/weapons/shared_exterior/de/side_twin_display.gd b/assets/naval/weapons/shared_exterior/de/side_twin_display.gd
+new file mode 100644
+index 0000000..2b200a7
+--- /dev/null
++++ b/assets/naval/weapons/shared_exterior/de/side_twin_display.gd
+@@ -0,0 +1,13 @@
++extends "res://assets/naval/weapons/shared_exterior/de/centerline_twin_display.gd"
++## Closed solid silhouette for the game gallery; no runtime behavior or real mechanism.
++
++func _ready() -> void:
++	var casing := _paint("#5d727f")
++	var top := _paint("#788b95")
++	var shade := _paint("#344751")
++	_shell("Low round-profile base", 0.0, 0.36, 3.42, 3.55, 0.70, 1.0, shade, true)
++	_shell("Low faceted casing", 0.32, 1.59, 4.12, 4.56, 0.65, 0.93, casing, true)
++	_shell("Sloped shoulders", 1.57, 2.03, 3.83, 4.23, 0.61, 0.77, top, true)
++	for x: float in [-0.62, 0.62]:
++		_rod("Dark collar", Vector3(x, 1.16, -1.98), Vector3(x, 1.20, -2.55), 0.25, 0.20, shade)
++		_rod("Solid twin-profile detail", Vector3(x, 1.18, -2.46), Vector3(x, 1.33, -5.14), 0.17, 0.10, casing)
+diff --git a/assets/naval/weapons/shared_exterior/de/side_twin_display.tscn b/assets/naval/weapons/shared_exterior/de/side_twin_display.tscn
+new file mode 100644
+index 0000000..9cd9c14
+--- /dev/null
++++ b/assets/naval/weapons/shared_exterior/de/side_twin_display.tscn
+@@ -0,0 +1,6 @@
++[gd_scene load_steps=2 format=3]
++
++[ext_resource type="Script" path="res://assets/naval/weapons/shared_exterior/de/side_twin_display.gd" id="1"]
++
++[node name="ExteriorDisplay" type="Node3D"]
++script = ExtResource("1")
+diff --git a/docs/references/ships/de_tirpitz_1941/README.md b/docs/references/ships/de_tirpitz_1941/README.md
+index c595bd2..41d0374 100644
+--- a/docs/references/ships/de_tirpitz_1941/README.md
++++ b/docs/references/ships/de_tirpitz_1941/README.md
+@@ -33,3 +33,9 @@
+ - [1941 年 4 月 26 日的试航靠泊照片](https://s3.eu-central-1.amazonaws.com/coverpubl-gnb/601404D/SP/ZS601404.pdf)（封面照片，第 5 页署名 Robert Gehringer 收藏）可交叉核对艏端细旗杆、栏杆及舰桥外轮廓。靠泊照片中的缆绳不直接照搬到航行外观。封面没有提供完整后甲板视角。
+ - 德国联邦档案馆 1941 年 5 月：[Bild 134-C2584](https://bild.bundesarchiv.de/device_barch/dev1/2019/10-25/ef/a8/file77oruj9neyg9intyd5u.jpg)只用于舰端投影与桅杆轮廓对读；[Bild 134-C2585](https://bild.bundesarchiv.de/device_barch/dev2/2019/10-27/a4/27/file77pqrnp8iv91kawaula4.jpg)为近侧视，可比舰艏至艉线和上层建筑高低，不足以确认单件点位；[Bild 134-C2586](https://bild.bundesarchiv.de/device_barch/dev1/2019/10-25/7a/9f/file77ordnxernmu1039bfm.jpg)有遮挡，不补写未见细节。均为后续交叉资料，不回填到 3 月。
+ - 目前没有同一时段清晰俯视原照；背舷、舷侧吊艇与艉部个别细件阵列继续待核。最终三视图应由同一已验收场景等比例输出，档案照片独立标注。
++
++## 侧舷静态外观：副炮试装与防空罩样件
++
++- NH 59655 的近侧视可用来核对低矮有罩的舷侧轮廓；NH 59668 可看见近舷局部，但上层结构遮挡，没有给出可靠的两舷俯视位置。此次试装六座独立的静态副炮外观，分前、中、后对称排列；具体横向点位、方向和对称性是游戏外观估算，不是史实验收结果。
++- 建立独立的通用开式防空罩静态样件，用于后续对读。现有试航图没有足够像素与角度逐个分辨小型安装件，不将此样件当作本舰某型或用它补齐阵列，也不把上层原有的空平台计为完成的防空炮。
++- 此轮没有调整战斗、控制、碰撞或数据参数。Godot 逐个检查副炮外观网格、落座、甲板边和甲板室余量；全展厅加载通过不等于外形和历史配置定稿。
+diff --git a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+index b5522dc..762bbdd 100644
+--- a/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
++++ b/scenes/ships/de_tirpitz_1941/tirpitz_exterior.gd
+@@ -2,6 +2,7 @@ extends "res://scenes/ships/visual_study/ship_exterior_geometry.gd"
+ ## Static gallery silhouettes in display units, based on the selected photographs.
+ 
+ const CENTERLINE_DISPLAY := preload("res://assets/naval/weapons/shared_exterior/de/centerline_twin_display.tscn")
++const SIDE_TWIN_DISPLAY := preload("res://assets/naval/weapons/shared_exterior/de/side_twin_display.tscn")
+ const STOWED_ANCHOR := preload("res://assets/naval/deck_fittings/stowed_anchor.tscn")
+ 
+ const CAPITAL_HULL: Array[Vector4] = [
+@@ -41,6 +42,7 @@ func _ready() -> void:
+ 	_build_weather_rails()
+ 	_build_stern_rail_return()
+ 	_build_centerline_displays()
++	_build_side_displays()
+ 	_build_stern_fitting()
+ 
+ 
+@@ -67,6 +69,19 @@ func _build_centerline_displays() -> void:
+ 		mounts.add_child(unit)
+ 
+ 
++func _build_side_displays() -> void:
++	var layer := _layer("SideExteriorDisplays")
++	# Game-art placements from the low assemblies visible in profile.
++	# Symmetry and precise seats are visual assumptions, not archival measurements.
++	for side: float in [-1.0, 1.0]:
++		for z: float in [-33.0, -6.0, 32.0]:
++			var unit := SIDE_TWIN_DISPLAY.instantiate() as Node3D
++			unit.name = "%sSide%d" % ["Port" if side < 0.0 else "Starboard", roundi(z + 40.0)]
++			unit.position = Vector3(side * 14.3, _deck_height(z) - 0.035, z)
++			unit.rotation.y = PI if z > 0.0 else 0.0
++			layer.add_child(unit)
++
++
+ func _build_stern_fitting() -> void:
+ 	var layer := _layer("SternFittings")
+ 	# External silhouette only; the ship shell is not cut.
+diff --git a/tools/tirpitz_exterior/verify_side_displays.gd b/tools/tirpitz_exterior/verify_side_displays.gd
+new file mode 100644
+index 0000000..be11295
+--- /dev/null
++++ b/tools/tirpitz_exterior/verify_side_displays.gd
+@@ -0,0 +1,36 @@
++extends SceneTree
++
++const SHIP := preload("res://scenes/ships/de_tirpitz_1941/tirpitz_1941.tscn")
++const OPEN_SHIELD := preload("res://assets/naval/weapons/shared_exterior/de/open_aa_display.tscn")
++
++func _initialize() -> void:
++	call_deferred("_check")
++
++func _check() -> void:
++	var ship := SHIP.instantiate() as Node3D
++	root.add_child(ship)
++	var layer := ship.get_node_or_null("SideExteriorDisplays") as Node3D
++	var study := OPEN_SHIELD.instantiate() as Node3D
++	root.add_child(study)
++	if layer == null or layer.get_child_count() != 6 or study.get_child_count() != 7:
++		return _fail("incomplete side display or shield sample")
++	var count := 0
++	for unit: Node3D in layer.get_children():
++		var seat: float = ship._deck_height(unit.position.z)
++		var base := unit.get_node_or_null("Low round-profile base") as MeshInstance3D
++		if base == null or absf(unit.position.y - seat) > .05 or unit.get_child_count() != 7:
++			return _fail("missing mesh or bad seating at " + str(unit.name))
++		for piece: MeshInstance3D in unit.get_children():
++			var bounds := (unit.transform * piece.transform) * piece.get_aabb()
++			for i: int in range(8):
++				var corner := bounds.get_endpoint(i)
++				var deck_edge: Vector3 = ship._section_at(corner.z, signf(unit.position.x))[5]
++				if absf(corner.x) > absf(deck_edge.x) - .45 or absf(corner.x) < 11.85:
++					return _fail("outer rail or deckhouse clearance at " + str(unit.name))
++			count += 1
++	print("TIRPITZ_SIDE_DISPLAYS_OK instances=6 meshes=", count, " unmounted_shield_sample=1")
++	quit()
++
++func _fail(reason: String) -> void:
++	printerr("TIRPITZ_SIDE_DISPLAYS_FAILED: ", reason)
++	quit(1)
+-- 
+2.56.1
+
+
+From 5c4cd8f097e01119b2fb7db8c36e1c0e9244a1d6 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 09:41:25 -0800
+Subject: [PATCH 6/6] Refine Tirpitz static side casings and deck seating
+
+---
+ .../shared_exterior/de/open_aa_display.gd     | 10 +++--
+ .../shared_exterior/de/side_twin_display.gd   | 45 +++++++++++++++++--
+ .../ships/de_tirpitz_1941/README.md           |  2 +
+ .../tirpitz_exterior/verify_side_displays.gd  | 10 ++++-
+ 4 files changed, 60 insertions(+), 7 deletions(-)
+
+diff --git a/assets/naval/weapons/shared_exterior/de/open_aa_display.gd b/assets/naval/weapons/shared_exterior/de/open_aa_display.gd
+index 32d2af5..2639ae4 100644
+--- a/assets/naval/weapons/shared_exterior/de/open_aa_display.gd
++++ b/assets/naval/weapons/shared_exterior/de/open_aa_display.gd
+@@ -7,13 +7,16 @@ func _ready() -> void:
+ 	var shade := _paint("#344751")
+ 	_shell("Low stand", 0.0, 0.24, 1.90, 1.85, 0.35, 1.0, shade, true)
+ 	_shell("Central solid plinth", 0.22, 0.93, 1.20, 1.34, 0.28, 0.82, casing, true)
+-	_slab("Front shield", Vector3(0, 0.99, -0.56), Vector3(1.59, 0.87, 0.16), edge)
++	var front := _slab("Front shield", Vector3(0, 0.99, -0.56), Vector3(1.56, 0.87, 0.16), edge)
++	front.rotation.x = deg_to_rad(-12.0)
+ 	for side: float in [-1.0, 1.0]:
+-		_slab("Short side return", Vector3(side * 0.71, 0.83, -0.27), Vector3(0.13, 0.63, 0.63), casing)
++		var wing := _slab("Short side return", Vector3(side * 0.70, 0.85, -0.32), Vector3(0.13, 0.66, 0.61), casing)
++		wing.rotation.y = side * deg_to_rad(13.0)
++		wing.rotation.z = side * deg_to_rad(9.0)
+ 		_rod("Solid silhouette detail", Vector3(side * 0.27, 1.25, -0.48),
+ 			Vector3(side * 0.27, 1.60, -1.92), 0.10, 0.065, casing)
+ 
+-func _slab(label: String, p: Vector3, dimensions: Vector3, paint: Material) -> void:
++func _slab(label: String, p: Vector3, dimensions: Vector3, paint: Material) -> MeshInstance3D:
+ 	var mesh := BoxMesh.new()
+ 	mesh.size = dimensions
+ 	var part := MeshInstance3D.new()
+@@ -22,3 +25,4 @@ func _slab(label: String, p: Vector3, dimensions: Vector3, paint: Material) -> v
+ 	part.position = p
+ 	part.material_override = paint
+ 	add_child(part)
++	return part
+diff --git a/assets/naval/weapons/shared_exterior/de/side_twin_display.gd b/assets/naval/weapons/shared_exterior/de/side_twin_display.gd
+index 2b200a7..a2330d6 100644
+--- a/assets/naval/weapons/shared_exterior/de/side_twin_display.gd
++++ b/assets/naval/weapons/shared_exterior/de/side_twin_display.gd
+@@ -5,9 +5,48 @@ func _ready() -> void:
+ 	var casing := _paint("#5d727f")
+ 	var top := _paint("#788b95")
+ 	var shade := _paint("#344751")
+-	_shell("Low round-profile base", 0.0, 0.36, 3.42, 3.55, 0.70, 1.0, shade, true)
+-	_shell("Low faceted casing", 0.32, 1.59, 4.12, 4.56, 0.65, 0.93, casing, true)
+-	_shell("Sloped shoulders", 1.57, 2.03, 3.83, 4.23, 0.61, 0.77, top, true)
++	_shell("Low round-profile base", -0.07, 0.28, 3.73, 3.78, 0.83, 0.96, shade, true)
++	_casing(casing, top)
+ 	for x: float in [-0.62, 0.62]:
+ 		_rod("Dark collar", Vector3(x, 1.16, -1.98), Vector3(x, 1.20, -2.55), 0.25, 0.20, shade)
+ 		_rod("Solid twin-profile detail", Vector3(x, 1.18, -2.46), Vector3(x, 1.33, -5.14), 0.17, 0.10, casing)
++
++func _casing(side_paint: Material, roof_paint: Material) -> void:
++	# A closed stylized case with connected shoulders and a single roof.
++	var rings: Array[PackedVector3Array] = [
++		_outline(0.26, 2.03, -2.22, 2.20, .58, .69),
++		_outline(1.48, 1.95, -2.04, 2.12, .57, .70),
++		_outline(2.02, 1.61, -1.55, 1.69, .48, .54),
++	]
++	var mesh := ArrayMesh.new()
++	for layer: int in range(2):
++		var face := SurfaceTool.new()
++		face.begin(Mesh.PRIMITIVE_TRIANGLES)
++		face.set_smooth_group(-1)
++		for index: int in range(8):
++			var next := (index + 1) % 8
++			var lower := rings[layer]
++			var upper := rings[layer + 1]
++			var vertices: Array[Vector3] = [lower[index], lower[next], upper[next],
++				lower[index], upper[next], upper[index]]
++			if layer == 0:
++				vertices.append_array([Vector3(0, .26, 0), lower[next], lower[index]])
++			else:
++				vertices.append_array([Vector3(0, 2.02, 0), upper[index], upper[next]])
++			for vertex: Vector3 in vertices:
++				face.add_vertex(vertex)
++		face.generate_normals()
++		face.set_material(side_paint if layer == 0 else roof_paint)
++		face.commit(mesh)
++	var part := MeshInstance3D.new()
++	part.name = "Continuous chamfered casing"
++	part.mesh = mesh
++	add_child(part)
++
++func _outline(y: float, beam: float, front: float, rear: float,
++		front_cut: float, rear_cut: float) -> PackedVector3Array:
++	return PackedVector3Array([
++		Vector3(-beam + front_cut, y, front), Vector3(beam - front_cut, y, front),
++		Vector3(beam, y, front + front_cut), Vector3(beam, y, rear - rear_cut),
++		Vector3(beam - rear_cut, y, rear), Vector3(-beam + rear_cut, y, rear),
++		Vector3(-beam, y, rear - rear_cut), Vector3(-beam, y, front + front_cut)])
+diff --git a/docs/references/ships/de_tirpitz_1941/README.md b/docs/references/ships/de_tirpitz_1941/README.md
+index 41d0374..dec8f76 100644
+--- a/docs/references/ships/de_tirpitz_1941/README.md
++++ b/docs/references/ships/de_tirpitz_1941/README.md
+@@ -39,3 +39,5 @@
+ - NH 59655 的近侧视可用来核对低矮有罩的舷侧轮廓；NH 59668 可看见近舷局部，但上层结构遮挡，没有给出可靠的两舷俯视位置。此次试装六座独立的静态副炮外观，分前、中、后对称排列；具体横向点位、方向和对称性是游戏外观估算，不是史实验收结果。
+ - 建立独立的通用开式防空罩静态样件，用于后续对读。现有试航图没有足够像素与角度逐个分辨小型安装件，不将此样件当作本舰某型或用它补齐阵列，也不把上层原有的空平台计为完成的防空炮。
+ - 此轮没有调整战斗、控制、碰撞或数据参数。Godot 逐个检查副炮外观网格、落座、甲板边和甲板室余量；全展厅加载通过不等于外形和历史配置定稿。
++
++后续打磨：副炮罩改为单个封闭网格，连接低平顶盖与折角肩部，底座沿纵向检验与甲板接触；未把估算摆位更新为史实。两舷从同一 Godot 场景分别导出检查。防空罩样件压出后倾面和短侧翼，仅做辨识对照，不上舰；约 1941 年侧影、3 月试航左艏斜照与 5 月概览都不足以认定被遮挡的防空炮位置或型号。
+diff --git a/tools/tirpitz_exterior/verify_side_displays.gd b/tools/tirpitz_exterior/verify_side_displays.gd
+index be11295..f554bf0 100644
+--- a/tools/tirpitz_exterior/verify_side_displays.gd
++++ b/tools/tirpitz_exterior/verify_side_displays.gd
+@@ -18,8 +18,16 @@ func _check() -> void:
+ 	for unit: Node3D in layer.get_children():
+ 		var seat: float = ship._deck_height(unit.position.z)
+ 		var base := unit.get_node_or_null("Low round-profile base") as MeshInstance3D
+-		if base == null or absf(unit.position.y - seat) > .05 or unit.get_child_count() != 7:
++		if base == null or absf(unit.position.y - seat) > .05 or unit.get_child_count() != 6:
+ 			return _fail("missing mesh or bad seating at " + str(unit.name))
++		var casing := unit.get_node_or_null("Continuous chamfered casing") as MeshInstance3D
++		if casing == null or casing.mesh.get_surface_count() != 2:
++			return _fail("incomplete case or roof at " + str(unit.name))
++		var footprint: AABB = base.get_aabb()
++		for offset: float in [footprint.position.z, 0.0, footprint.end.z]:
++			var deck: float = ship._deck_height(unit.position.z + offset)
++			if unit.position.y + footprint.position.y > deck + .025 or unit.position.y + footprint.end.y < deck:
++				return _fail("base does not straddle deck plane at " + str(unit.name))
+ 		for piece: MeshInstance3D in unit.get_children():
+ 			var bounds := (unit.transform * piece.transform) * piece.get_aabb()
+ 			for i: int in range(8):
+-- 
+2.56.1
+
